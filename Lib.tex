@@ -1,0 +1,206 @@
+  % ============================================================
+  %                LIBRARY FILE  GENERAL PURPOSE 
+  % ============================================================
+
+
+  % -----------------Tự Thêm Vào Main.tex----------------------
+  % \documentclass[12pt,oneside,a4paper,english, vietnamese]{extarticle}
+  % \usepackage[main = vietnamese, english]{babel}
+  % \input{Lib/Lib.tex}
+
+  % \title{Latex Cơ Bản}
+
+  % \author{}
+  % \date{} 
+
+  % \begin{document}
+
+  % \maketitle
+
+  % Nếu muốn bỏ bìa thay vì title
+  % \includepdf[
+  %   pages=1,
+  %   fitpaper=true
+  % ]{\Gắn ảnh bìa}
+
+
+  % % Mục Lục
+  % \setcounter{page}{1}
+
+  % \tableofcontents
+  % \newpage
+
+  % \end{document}
+
+  % ---------------------------Duy------------------------------
+  \usepackage{caption}
+
+  % ---------------------- Gắn PDF -----------------------------
+  \usepackage{pdfpages}
+
+  % -------------------- Page Layout ---------------------------
+  \usepackage[
+      top=2cm,
+      bottom=2cm,
+      left=3cm,
+      right=2cm,
+      headheight=15pt,
+      includeheadfoot
+  ]{geometry}
+
+  \setlength{\parindent}{0pt}
+  \setlength{\parskip}{1em}
+
+  % -------------------- Math ----------------------------------
+  \usepackage{amsmath}
+  \usepackage{amsfonts}
+  \usepackage{amssymb}
+  \usepackage{amsthm}
+
+  % -------------------- Section Format ------------------------
+  \usepackage{titlesec}
+
+  \titleformat{\section}
+    {\fontsize{18}{22}\bfseries}{\thesection}{1em}{}
+  \titleformat{\subsection}
+    {\fontsize{16}{20}\bfseries}{\thesubsection}{1em}{}
+  \titleformat{\subsubsection}
+    {\fontsize{14}{18}\bfseries}{\thesubsubsection}{1em}{}
+
+  % Level 4 section
+  % \makeatletter
+  % \newcommand{\subsubsubsection}{\@startsection{paragraph}{4}{0pt}
+  %   {-1ex}{1ex}{\normalfont\normalsize\bfseries}}
+  % \makeatother
+
+  % -------------------- Lists --------------------------------
+  \usepackage{enumitem}
+  \usepackage{enumitem}
+  \newlist{steps}{enumerate}{1}
+  \setlist[steps]{label=Step \arabic*:, leftmargin=1.5cm}
+
+  % -------------------- Figures & Tables ----------------------
+  \usepackage{graphicx}
+  \usepackage{booktabs}
+  \usepackage{multirow}
+  \usepackage{float}
+    \floatstyle{boxed} 
+    \restylefloat{figure}
+  \usepackage{caption}
+  \usepackage{subcaption}
+  \usepackage{threeparttable}
+  \usepackage{array}
+  \usepackage{subcaption}
+  \usepackage{graphicx}
+  %---------------------------Viền Ảnh--------------------------
+\setlength{\fboxrule}{1pt}   
+\setlength{\fboxsep}{0pt}    
+  % -------------------- MATLAB / Code -------------------------
+  \usepackage{xcolor}
+  \usepackage{listings}
+  \usepackage{fontspec}
+  \usepackage[framed, numbered]{matlab-prettifier}
+
+  % MATLAB dùng Consolas (giống MATLAB trên Windows)
+  \setmonofont{Consolas}[Scale=MatchLowercase]
+
+  % ÉP matlab-prettifier dùng font monospace
+  \renewcommand{\mlttfamily}{\ttfamily}
+
+  \lstdefinestyle{MyMatlab}{
+    style=Matlab-editor,
+    basicstyle=\small\mlttfamily,
+    numbers=left,
+    numberstyle=\scriptsize,
+    breaklines=true,
+    frame=single
+  }
+
+  % Định nghĩa style cho C
+  \lstdefinestyle{MyCStyle}{
+      language=C,
+      basicstyle=\small\mlttfamily, % Sử dụng font Consolas bạn đã set
+      keywordstyle=\color{blue}\bfseries,
+      commentstyle=\color{green!50!black},
+      stringstyle=\color{red},
+      numbers=left,
+      numberstyle=\scriptsize,
+      stepnumber=1,
+      numbersep=8pt,
+      frame=single,
+      breaklines=true,
+      showstringspaces=false,
+      tabsize=4
+  }
+  % Định nghĩa style cho Assembly (8051) 
+% ================== 8051 Assembly Style ==================
+\lstdefinestyle{MyASM}{
+  basicstyle=\small\mlttfamily,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red},
+  numbers=left,
+  numberstyle=\scriptsize,
+  numbersep=8pt,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  showstringspaces=false,
+  tabsize=4,
+  % Keywords for 8051 Assembly
+  morekeywords={
+    MOV, SETB, CLR, CPL, INC, DEC, DJNZ, SJMP, JMP,
+    RRC, RLC, JNC, JC, JZ, JNZ,
+    ORG, END, EQU, DATA, CODE,
+    ACC, B, PSW, SP, DPTR,
+    R0, R1, R2, R3, R4, R5, R6, R7
+  },
+  % Comment style (; comment)
+  morecomment=[l]{;},
+}
+
+  % -------------------- Header & Footer -----------------------
+  \usepackage{fancyhdr}
+  \pagestyle{fancy}
+  \fancyhf{}
+
+  \makeatletter
+  \lhead{Team 5}
+  \makeatother
+  \cfoot{\thepage}
+
+  \renewcommand{\headrulewidth}{1pt}
+  \renewcommand{\footrulewidth}{1pt}
+
+  % Apply to plain pages
+  \fancypagestyle{plain}{
+    \fancyhf{}
+    \makeatletter
+    %Header
+    \lhead{}
+    \makeatother
+    \cfoot{\thepage}
+    \renewcommand{\headrulewidth}{1pt}
+  }
+
+  % -------------------- Hyperlinks ----------------------------
+  \usepackage{hyperref}
+  \usepackage{cleveref}
+  \hypersetup{
+    colorlinks=true,
+    linkcolor=black,   % mục lục, ref, cref
+    urlcolor=blue     % mục lục, ref, cref
+    %citecolor=black,   % citation
+  }
+
+  % -------------------- Utilities -----------------------------
+  \usepackage{tcolorbox}
+  \usepackage{wrapfig}
+  \usepackage{gensymb}
+  \usepackage{pifont}
+%-------------------------Schematic-----------------------------
+  \usepackage[siunitx, american]{circuitikz}
+  \usepackage[table,xcdraw]{xcolor} % Thư viện để tô màu hàng/cột
+%------------------------Flow Chart-----------------------------
+  \usepackage{tikz}
+  \usetikzlibrary{shapes.geometric, arrows}
