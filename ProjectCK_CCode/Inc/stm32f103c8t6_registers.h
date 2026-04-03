@@ -1,5 +1,5 @@
-#ifndef REGISTERS_H
-#define REGISTERS_H
+#ifndef STM32F103C8T6_REGISTERS_H
+#define STM32F103C8T6_REGISTERS_H
 
 // ---------------------------------------
 // 				RCC Clock
