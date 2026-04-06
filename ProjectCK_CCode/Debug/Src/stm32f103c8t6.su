@@ -1,0 +1,2 @@
+../Src/stm32f103c8t6.c:3:6:SPI1_Init	16	static
+../Src/stm32f103c8t6.c:84:15:SPI_Transmit_Receive	16	static
