@@ -1,25 +1,16 @@
-<<<<<<< Updated upstream:ProjectCK_CCode/Src/stm32f103c8t6_spi.c
+//<<<<<<< Updated upstream:ProjectCK_CCode/Src/stm32f103c8t6_spi.c
 #include "stm32f103c8t6_spi.h"
 
-=======
-#ifndef STM32F103C8T6_SPI_H
-#define STM32F103C8T6_SPI_H
+//=======
+//#ifndef STM32F103C8T6_SPI_H
+//#define STM32F103C8T6_SPI_H
 
 #include <stm32f103c8t6_registers.h>
 #include <stm32f103c8t6_macros.h>
 
 
-#define ENABLE_SPI_Interrupt_TX (SET_BIT(SPI_CR2,7))
-#define ENABLE_SPI_Interrupt_RX (SET_BIT(SPI_CR2,6))
-
-
-typedef struct{
-	unsigned char mode;
-	unsigned char role ;
-	unsigned char dataframe;
-	unsigned char baudrate;
-}SPI_config;
->>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
+extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
+//>>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
 void SPI1_Init(SPI_config *tmp ) {
 
  SET_BIT(RCC_APB2ENR, 12); // set CLK
@@ -47,7 +38,7 @@ void SPI1_Init(SPI_config *tmp ) {
  // 0 la slave
  // 1 la master
  	 CLR_BIT(SPI1_CR1, 2);
- 	 GPIOA_CRL &= ~(0xFFFF000 << 16);
+ 	 GPIOA_CRL &= ~(0xFFFF000);
 // 0xA = 1010 output mode max speed 2MHz
  if(0 == tmp->role)
 	 {
@@ -108,6 +99,23 @@ unsigned char SPI_Transmit_Receive(unsigned char data)
 
 	while (1 != GET_BIT(SPI1_SR, 0));
 
-	return (unsigned char*)SPI1_DR;
+	return (unsigned char)SPI1_DR;
 }
+void SPI1_Interrupt_Cofig()
+{
+	if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
 
+	ENABLE_SPI1_Interrupt_RXNEIE;
+}
+void SPI1_IRQHandler (void)
+{   unsigned int h;
+	if(TXE_SPI1 && (1 == TXEIE_SPI1))
+	{
+	SPI1_DR = data_spi;
+	DISABLE_SPI1_Interrupt_TXEIE ;
+	}
+	if(1 == RXNE_SPI1)
+		{ h = SPI1_DR;
+		// một cơ chế của SPI , cho phép báo hiệu rằng khi thanh ghi DR được đọc thì bit RXNIE sẽ được set về 0 :)))
+		 (void)h;}
+}
