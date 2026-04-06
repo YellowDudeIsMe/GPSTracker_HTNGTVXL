@@ -1,5 +1,25 @@
+<<<<<<< Updated upstream:ProjectCK_CCode/Src/stm32f103c8t6_spi.c
 #include "stm32f103c8t6_spi.h"
 
+=======
+#ifndef STM32F103C8T6_SPI_H
+#define STM32F103C8T6_SPI_H
+
+#include <stm32f103c8t6_registers.h>
+#include <stm32f103c8t6_macros.h>
+
+
+#define ENABLE_SPI_Interrupt_TX (SET_BIT(SPI_CR2,7))
+#define ENABLE_SPI_Interrupt_RX (SET_BIT(SPI_CR2,6))
+
+
+typedef struct{
+	unsigned char mode;
+	unsigned char role ;
+	unsigned char dataframe;
+	unsigned char baudrate;
+}SPI_config;
+>>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
 void SPI1_Init(SPI_config *tmp ) {
 
  SET_BIT(RCC_APB2ENR, 12); // set CLK
@@ -90,3 +110,4 @@ unsigned char SPI_Transmit_Receive(unsigned char data)
 
 	return (unsigned char*)SPI1_DR;
 }
+
