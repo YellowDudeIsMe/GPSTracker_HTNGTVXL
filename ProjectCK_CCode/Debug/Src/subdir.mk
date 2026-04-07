@@ -7,18 +7,21 @@
 C_SRCS += \
 ../Src/main.c \
 ../Src/module_sd.c \
+../Src/stm32f103c8t6_spi.c \
 ../Src/syscalls.c \
 ../Src/sysmem.c 
 
 OBJS += \
 ./Src/main.o \
 ./Src/module_sd.o \
+./Src/stm32f103c8t6_spi.o \
 ./Src/syscalls.o \
 ./Src/sysmem.o 
 
 C_DEPS += \
 ./Src/main.d \
 ./Src/module_sd.d \
+./Src/stm32f103c8t6_spi.d \
 ./Src/syscalls.d \
 ./Src/sysmem.d 
 
@@ -30,7 +33,7 @@ Src/%.o Src/%.su Src/%.cyclo: ../Src/%.c Src/subdir.mk
 clean: clean-Src
 
 clean-Src:
-	-$(RM) ./Src/main.cyclo ./Src/main.d ./Src/main.o ./Src/main.su ./Src/module_sd.cyclo ./Src/module_sd.d ./Src/module_sd.o ./Src/module_sd.su ./Src/syscalls.cyclo ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.cyclo ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su
+	-$(RM) ./Src/main.cyclo ./Src/main.d ./Src/main.o ./Src/main.su ./Src/module_sd.cyclo ./Src/module_sd.d ./Src/module_sd.o ./Src/module_sd.su ./Src/stm32f103c8t6_spi.cyclo ./Src/stm32f103c8t6_spi.d ./Src/stm32f103c8t6_spi.o ./Src/stm32f103c8t6_spi.su ./Src/syscalls.cyclo ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.cyclo ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su
 
 .PHONY: clean-Src
 

@@ -1,0 +1,3 @@
+../Src/module_sd.c:8:15:SPI_Transmit_Receive	3
+../Src/module_sd.c:23:15:SD_SendCommand	3
+../Src/module_sd.c:50:15:SD_Init	3
