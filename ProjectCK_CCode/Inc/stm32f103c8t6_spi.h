@@ -32,4 +32,6 @@ unsigned char SPI_Transmit_Receive(unsigned char data);
 
 void SPI1_Interrupt_Config();
 void SPI1_IRQHandler (void);
+
+
 #endif
