@@ -15,8 +15,6 @@
 #define RXNEIE_SPI1 (GET_BIT(SPI1_CR2,6))
 
 
-extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
-
 typedef enum {
 	SPI_SlaveRole = 0U,
 	SPI_MasterRole = 1U
@@ -32,6 +30,6 @@ typedef struct{
 void SPI1_Init(SPI_config *tmp);
 unsigned char SPI_Transmit_Receive(unsigned char data);
 
-void SPI1_Interrupt_Cofig();
+void SPI1_Interrupt_Config();
 void SPI1_IRQHandler (void);
 #endif
