@@ -15,10 +15,86 @@
  *
  ******************************************************************************
  */
+#include "stm32f103c8t6_spi.h"
+#include "module_sd.h"
+#include "stm32f103c8t6_registers.h"
 
-unsigned char data_spi;// bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
-int main(void)
-{
-    /* Loop forever */
-	for(;;);
+// 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
+unsigned int current_sector = 32928;
+
+// 2. Mảng bắt buộc 512 byte để gửi qua CMD24
+unsigned char tx_buffer[512];
+unsigned char tmp = 0;
+unsigned char init_status ;
+// ==========================================
+// CÁC HÀM TỰ VIẾT (THAY THẾ THƯ VIỆN C CHUẨN)
+// ==========================================
+
+// Tự viết hàm đếm độ dài chuỗi (Thay thế strlen)
+unsigned int custom_strlen(const char *str) {
+    unsigned int len = 0;
+    while (str[len] != '\0') {
+        len++;
+    }
+    return len;
+}
+
+// ==========================================
+// HÀM MAIN
+// ==========================================
+
+int main(void) {
+    // 3. KHỞI TẠO SPI BẰNG STRUCT CỦA NHÓM BẠN
+    SPI_config mySPI;
+    mySPI.mode = 0;        // Mode 0 (CPOL=0, CPHA=0) là chuẩn của thẻ SD
+    mySPI.role = 1;        // Master
+    mySPI.dataframe = 8;   // 8-bit
+    mySPI.baudrate = 256;  // Bắt đầu với tốc độ chậm nhất để Init cho an toàn
+
+    SPI1_Init(&mySPI);
+
+    // Bật Clock cho PORT C (Nếu muốn dùng PC13 nháy LED báo hiệu)
+    SET_BIT(RCC_APB2ENR, 4);
+    GPIOC_CRH &= ~(0xF << 20);
+    GPIOC_CRH |= (0x2 << 20); // PC13 Output Push-pull
+    SET_BIT(GPIOC_BSRR, 13);  // Tắt LED PC13 (Mức cao là tắt)
+
+    // 4. CHUẨN BỊ GÓI HÀNG 512 BYTE BẰNG TAY
+    // Chạy vòng lặp nhét mã Hex 0x20 (Khoảng trắng) vào 512 ô nhớ (Thay thế memset)
+    for (unsigned int i = 0; i < 512; i++) {
+        tx_buffer[i] = 0x20;
+    }
+
+    // Câu text test của bạn
+    char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!";
+
+    // Copy chữ vào mảng bằng tay (Thay thế memcpy)
+    unsigned int msg_length = custom_strlen(test_msg);
+    for (unsigned int i = 0; i < msg_length; i++) {
+        tx_buffer[i] = test_msg[i];
+    }
+
+    // 5. KHỞI ĐỘNG VÀ GHI THẺ NHỚ
+    init_status = SD_Init();
+    // Giả sử hàm SD_Init() của bạn trả về 0 là thành công
+    if (init_status == 0) {
+
+        // Bắn 512 byte xuống Sector vật lý! (Dùng hàm của nhóm bạn)
+        unsigned char result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+        if (result == 0xE5) {
+            // 0xE5: Thẻ nhớ đã chấp nhận Data!
+            // GHI THÀNH CÔNG -> Bật sáng LED PC13 để ăn mừng
+        	tmp = 0;
+        	SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
+        } else {
+        	tmp = 1;
+            // Ghi THẤT BẠI -> LED vẫn tắt
+        }
+    }
+
+    // 6. VÒNG LẶP VÔ TẬN
+    while(1) {
+        // Chỉ ghi 1 lần rồi kẹt ở đây, rút thẻ ra cắm vào máy tính check
+    }
 }
