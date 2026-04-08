@@ -14,7 +14,7 @@
 #define TXEIE_SPI1 (GET_BIT(SPI1_CR2,7))
 #define RXNEIE_SPI1 (GET_BIT(SPI1_CR2,6))
 
-
+extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
 typedef enum {
 	SPI_SlaveRole = 0U,
 	SPI_MasterRole = 1U
