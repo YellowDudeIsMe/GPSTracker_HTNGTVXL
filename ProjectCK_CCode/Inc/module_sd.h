@@ -19,13 +19,16 @@
 #define CMD17 17
 #define CMD24 24
 
-unsigned char SPI_Transmit_Receive(unsigned char data); //Dung de chuyen data
+#define CS_LOW()  (GPIOA_BSRR = (1 << 20)) // Reset PA4 (Kéo xuống 0)
+#define CS_HIGH() (GPIOA_BSRR = (1 << 4))  // Set PA4 (Kéo lên 1)
+
+//unsigned char SPI_Transmit_Receive(unsigned char data); //Dung de chuyen data
 unsigned char SD_SendCommand(unsigned char cmd, unsigned int arg, unsigned char crc); //Dong goi lenh (CMD0/8/55, ACMD41)
 unsigned char SD_Init(void);//Khoi tao SD
 //unsigned char SD_WriteSector(unsigned int sector, unsigned char *buffer);//Ghi data (CMD24)
 
 
-void SDCard_Read(unsigned char* dataBuffer);
-void SDCard_Write();
+unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer);
+unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer);
 
 #endif /* MODULE_SD_H_ */
