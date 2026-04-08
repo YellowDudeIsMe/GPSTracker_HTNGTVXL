@@ -16,6 +16,8 @@
 #define CMD24	24	//Ghi 1 khoi 512byte vao the
 #define CMD55	55	//Ho tro lenh ACMD41
 #define ACMD41	41	//Khoi tao bo nho Flash
+#define CMD17 17
+#define CMD24 24
 
 unsigned char SPI_Transmit_Receive(unsigned char data); //Dung de chuyen data
 unsigned char SD_SendCommand(unsigned char cmd, unsigned int arg, unsigned char crc); //Dong goi lenh (CMD0/8/55, ACMD41)
@@ -23,12 +25,7 @@ unsigned char SD_Init(void);//Khoi tao SD
 //unsigned char SD_WriteSector(unsigned int sector, unsigned char *buffer);//Ghi data (CMD24)
 
 
-
-#define CMD17 17
-#define CMD24 24
-
 void SDCard_Read(unsigned char* dataBuffer);
-
 void SDCard_Write();
 
 #endif /* MODULE_SD_H_ */
