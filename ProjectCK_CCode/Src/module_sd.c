@@ -75,19 +75,49 @@ unsigned char SD_Init(void) {
     return 0; // Xong giai đoạn Init
 }
 
-//unsigned char SD_WriteSector(unsigned int sector, unsigned char *buffer) {
-//    // ... (Code kéo CS xuống LOW) ...
-//
-//    // SỬ DỤNG CMD24: Lệnh yêu cầu ghi 1 block (512 byte)
-//    // Bạn truyền CMD24 vào 'cmd'. Tham số 'arg' lúc này chính là biến 'sector'
-//    // (VD: 8192) mà bạn muốn ghi đè lên.
-//    if (SD_SendCommand(CMD24, sector, 0x01) != 0x00) return 1;
-//
-//    // ... Gửi Start Token 0xFE ...
-//
-//    // ... Vòng lặp for nhét 512 byte (mảng buffer) qua SPI ...
-//
-//    // ... Đợi thẻ ghi xong và kéo CS lên HIGH ...
-//    return 0;
-//}
-//
+unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer) {
+	unsigned char res;
+	unsigned int i;
+
+	res = SD_SendCommand(CMD17, dataAddress, 0x00);
+	if (res != 0x00) return res; // error
+
+	do {
+	        res = SPI_Transmit_Receive(0xFF); // Pump the clock with 0xFF
+	} while (res != 0xFE);
+
+	for (i = 0; i < 512; i++) {
+		dataBuffer[i] = SPI_Transmit_Receive(0xFF);
+	}
+
+	SPI_Transmit_Receive(0xFF); // receive the CRC
+	SPI_Transmit_Receive(0xFF);
+
+	return res;
+}
+
+unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer) {
+	unsigned char res;
+	unsigned int i;
+
+	res = SD_SendCommand(CMD24, dataAddress, 0x00);
+	if (res != 0x00) return res; // error
+
+	res = SPI_Transmit_Receive(0xFF);
+	res = SPI_Transmit_Receive(0xFE);
+
+	for (i = 0; i < 512; i++) {
+		SPI_Transmit_Receive(dataBuffer[i]);
+	}
+
+	SPI_Transmit_Receive(0xFF); // send the CRC
+	SPI_Transmit_Receive(0xFF);
+
+
+	res = SPI_Transmit_Receive(0xFF);
+	if (READ_FIELD(res, 0, 4) == 0b00101) {
+		while (!SPI_Transmit_Receive(0xFF));
+	}
+
+	return res;
+}
