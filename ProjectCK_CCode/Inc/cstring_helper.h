@@ -5,7 +5,7 @@ unsigned long long strlen(const char* str);
 char* strset(char* str, char val, unsigned long long num);
 char* strrev(char* str);
 char* strcpy(char* des, const char* src);
-char* strshift(char* str, long long posShift);
+char* strmove(char* str, long long posShift);
 char* strcat(char* des, const char* src);
 const char* strstr(const char* str, const char* substr);
 

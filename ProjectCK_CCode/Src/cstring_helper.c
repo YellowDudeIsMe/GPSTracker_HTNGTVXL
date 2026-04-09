@@ -1,7 +1,7 @@
 #include "cstring_helper.h"
 
 unsigned long long strlen(const char* str) {
-	unsigned long len = 0;
+	unsigned long long len = 0;
 	while (*str++ != '\0') len++;
 	return len;
 }
@@ -31,26 +31,26 @@ char* strcpy(char* des, const char* src) {
 	return start;
 }
 
-char* strshift(char* str, long long posShift) {
-	char *start = str, *jumpP;
-	long long len = (long long)strlen(str);
+char* strmove(char* str, long long posShift) {
+	char *jumpP;
+	long long len;
+	if (posShift == 0) return str;
 
 	if (posShift < 0) {
-		for (jumpP = str; jumpP - str <= len; jumpP++)
+		for (len = (long long)strlen(str), jumpP = str; jumpP - str <= len; jumpP++)
 			jumpP[posShift] = *jumpP;
-	} else if (posShift > 0) {
-		for (; str - start < posShift; str++)
-			for (jumpP = str + (len - (str - start)) / posShift * posShift; jumpP >= start; jumpP -= posShift)
-				jumpP[posShift] = *jumpP;
+	} else {
+		for (len = (long long)strlen(str), jumpP = str + len; jumpP >= str; jumpP--)
+			jumpP[posShift] = *jumpP;
 	}
 
-	return start;
+	return str;
 }
 
 char* strcat(char* des, const char* src) {
 	while (*des != '\0') des++;
 	while (*src != '\0') *des++ = *src++;
-	*des++ = '\0';
+	*des = '\0';
 	return des;
 }
 
@@ -109,32 +109,31 @@ char* uint2str(unsigned long long num, char* resultBuffer) {
 	if (!num) *resultBuffer++ = '0'; // Handle zero
 	while (num) *resultBuffer++ = num % 10 + '0', num /= 10;
 	*resultBuffer = '\0';
-	return strrev(start); // Pass the saved start pointer
+	strrev(start); // Pass the saved start pointer
+	return resultBuffer;
 }
 
 char* int2str(long long num, char* resultBuffer) {
-	if (num < 0LL) return *resultBuffer = '-', uint2str(-num, resultBuffer + 1), resultBuffer;
+	if (num < 0LL) return *resultBuffer = '-', uint2str(-num, resultBuffer + 1);
 	else return uint2str(num, resultBuffer);
 }
 
 char* float2str(long double num, char decimalLen, char* resultBuffer) {
-	char *ptr = resultBuffer;
 	long double abs = num < 0.0L ? -num : num;
 	unsigned long long integerPart = abs;
 
-	if (num < 0.0L) *ptr++ = '-';
+	if (num < 0.0L) *resultBuffer++ = '-';
 
-	uint2str(integerPart, ptr);
-	while (*ptr) ptr++; // Advance pointer to the end of the integer part
+	resultBuffer = uint2str(integerPart, resultBuffer);
 
 	if (decimalLen > 0) {
-		*ptr++ = '.';
+		*resultBuffer++ = '.';
 		while (decimalLen--) {
 			abs = (abs - integerPart) * 10.0L;
 			integerPart = abs;
-			*ptr++ = integerPart + '0';
+			*resultBuffer++ = integerPart + '0';
 		}
-		*ptr = '\0';
+		*resultBuffer = '\0';
 	}
 
 	return resultBuffer;
