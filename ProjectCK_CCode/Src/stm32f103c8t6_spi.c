@@ -55,8 +55,8 @@ void SPI1_Init(SPI_config *tmp ) {
 	      GPIOA_BSRR = (1 << 4);
 	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
 	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
-	/* GPIOA_CRL |= (0x8U << 24); // Đổi 0x4 thành 0x8 (Input with Pull-up/Pull-down) cho PA6
-	      GPIOA_BSRR = (1 << 6);*/
+	 //GPIOA_CRL |= (0x8U << 24); // Đổi 0x4 thành 0x8 (Input with Pull-up/Pull-down) cho PA6
+	    //  GPIOA_BSRR = (1 << 6);
 	 GPIOA_CRL |= (0xAU << 28); // MOSI PA7
 	 switch(tmp->baudrate)
 	 {
