@@ -31,7 +31,7 @@ unsigned char SD_SendCommand(unsigned char cmd, unsigned int arg, unsigned char 
     do {
         response = SPI_Transmit_Receive(0xFF);
         timeout--;
-    } while ((response == 0xFF) && (timeout > 0));
+    } while (((response & 0x80) != 0) && (timeout > 0));
 
     return response; // Trả về kết quả (0x01, 0	x00, hoặc mã lỗi)
 }
@@ -78,14 +78,18 @@ unsigned char SD_Init(void) {
     }
 
     // 2. LỆNH CMD0: ÉP THẺ VÀO MODE SPI
+    do
+    {
     CS_LOW(); // Bắt đầu giao tiếp
     res = SD_SendCommand(CMD0, 0, 0x95);
     CS_HIGH(); // Tạm nghỉ
-    if(res != 0x01) return 1; // Thẻ không nhận mode SPI
+    SPI_Transmit_Receive(0xFF);
+    }while (res != 0x01) ; // Thẻ không nhận mode SPI
 
     // 3. LỆNH CMD8: KIỂM TRA ĐIỆN ÁP 3.3V
     CS_LOW();
     res = SD_SendCommand(CMD8, 0x000001AA, 0x87);
+
     // Phải đọc bỏ 4 byte rác (R7 Response) mà CMD8 trả về
     SPI_Transmit_Receive(0xFF);
     SPI_Transmit_Receive(0xFF);
@@ -94,7 +98,7 @@ unsigned char SD_Init(void) {
     CS_HIGH();
 
     // 4. LỆNH CMD55 + ACMD41: KHỞI ĐỘNG BỘ NHỚ FLASH
-    timeout = 0xFFFF; // Tránh vòng lặp vô tận gây treo chip
+    timeout = 0xFFFF;; // Tránh vòng lặp vô tận gây treo chip
     do {
         CS_LOW();
         SD_SendCommand(CMD55, 0, 0x01);
