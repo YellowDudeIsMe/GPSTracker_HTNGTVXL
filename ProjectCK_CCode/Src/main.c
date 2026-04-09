@@ -20,7 +20,7 @@
 #include "stm32f103c8t6_registers.h"
 
 // 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
-unsigned int current_sector = 32928;
+unsigned int current_sector = 34944;
 
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
@@ -66,7 +66,7 @@ int main(void) {
     }
 
     // Câu text test của bạn
-    char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!";
+    char test_msg[] = "BUI ANH TO!!!";
 
     // Copy chữ vào mảng bằng tay (Thay thế memcpy)
     unsigned int msg_length = custom_strlen(test_msg);

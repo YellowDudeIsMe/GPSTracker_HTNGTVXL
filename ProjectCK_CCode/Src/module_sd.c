@@ -69,6 +69,7 @@ unsigned char SD_Init(void) {
 unsigned char SD_Init(void) {
     unsigned char res;
     unsigned int timeout;
+	unsigned char res55;
 
     // 1. GIAI ĐOẠN ĐÁNH THỨC THẺ (80 XUNG CLOCK MỒI)
     // BẮT BUỘC CS PHẢI ĐANG Ở MỨC HIGH
@@ -78,10 +79,12 @@ unsigned char SD_Init(void) {
     }
 
     // 2. LỆNH CMD0: ÉP THẺ VÀO MODE SPI
-    CS_LOW(); // Bắt đầu giao tiếp
-    res = SD_SendCommand(CMD0, 0, 0x95);
-    CS_HIGH(); // Tạm nghỉ
-    if(res != 0x01) return 1; // Thẻ không nhận mode SPI
+    do {
+        CS_LOW(); // Bắt đầu giao tiếp
+        res = SD_SendCommand(CMD0, 0, 0x95);
+        CS_HIGH(); // Tạm nghỉ
+        SPI_Transmit_Receive(0xFF);
+    } while (res != 0x01); // Thẻ không nhận mode SPI
 
     // 3. LỆNH CMD8: KIỂM TRA ĐIỆN ÁP 3.3V
     CS_LOW();
@@ -97,7 +100,7 @@ unsigned char SD_Init(void) {
     timeout = 0xFFFF; // Tránh vòng lặp vô tận gây treo chip
     do {
         CS_LOW();
-        SD_SendCommand(CMD55, 0, 0x01);
+        res55 = SD_SendCommand(CMD55, 0, 0x01);
         CS_HIGH();
 
         SPI_Transmit_Receive(0xFF); // Bơm 1 nhịp clock nghỉ giữa 2 lệnh
@@ -157,21 +160,22 @@ unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataB
 
     // 3. Gửi Dummy Byte (cho thẻ nghỉ 1 nhịp)
 	SPI_Transmit_Receive(0xFF);
+	SPI_Transmit_Receive(0xFF);
 
     // 4. Gửi Start Block Token (0xFE) để báo hiệu "Bắt đầu bơm data"
 	SPI_Transmit_Receive(0xFE);
-
+	unsigned char lastCRC;
     // 5. Bơm 512 byte
 	for (i = 0; i < 512; i++) {
-		SPI_Transmit_Receive(dataBuffer[i]);
+		lastCRC = SPI_Transmit_Receive(dataBuffer[i]);
 	}
 
     // 6. Gửi 2 byte CRC (Bắt buộc gửi nhưng thẻ thường không quan tâm)
-	SPI_Transmit_Receive(0xFF);
-	SPI_Transmit_Receive(0xFF);
+	unsigned char crc_ret1 = SPI_Transmit_Receive(0xFF);
+	unsigned char crc_ret2 = SPI_Transmit_Receive(0xFF);
 
     // 7. Lấy mã phản hồi Data Response Token
-	res = SPI_Transmit_Receive(0xFF);
+	while ((res = SPI_Transmit_Receive(0xFF)) == 0xFF);
 
     // Kiểm tra 5 bit cuối có phải là 0b00101 (Tức là mã 0xE5 - Data Accepted)
 	if ((res & 0x1F) != 0x05) {
