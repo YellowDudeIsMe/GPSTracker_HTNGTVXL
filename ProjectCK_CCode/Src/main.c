@@ -20,10 +20,11 @@
 #include "stm32f103c8t6_registers.h"
 
 // 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
-unsigned int current_sector = 34944;
-
+unsigned int current_sector = 0;
+unsigned int sector_txt = 32896;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
+unsigned char tmp_buffer[512];
 unsigned char tmp = 0;
 unsigned char init_status ;
 // ==========================================
@@ -38,6 +39,44 @@ unsigned int custom_strlen(const char *str) {
     }
     return len;
 }
+unsigned long long str2uint(const char * str) {
+	unsigned long long ans = 0ULL;
+	while (*str != '\0') {
+		ans *= 10ULL;
+		ans += *str++ - '0';
+	}
+	return ans;
+}
+
+long long str2int(const char * str) {
+	if (*str == '+') return (long long)str2uint(str + 1);
+	else if (*str == '-') return -(long long)str2uint(str + 1);
+	else return (long long)str2uint(str);
+}
+
+long double str2float(const char * str) {
+	long double signFactor = 1.0L;
+	unsigned long long integerPart = 0ULL, decimalPart = 0ULL, decimalFactor = 1ULL;
+
+	if (*str == '-') signFactor = -1.0L, str++;
+	else if (*str == '+') str++;
+
+	while (*str != '\0' && *str != '.') {
+		integerPart *= 10ULL;
+		integerPart += *str++ - '0';
+	}
+
+	if (*str++ == '\0') return integerPart * signFactor;
+
+	while (*str != '\0') {
+		decimalPart *= 10ULL;
+        decimalFactor *= 10ULL;
+		decimalPart += *str++ - '0';
+	}
+
+	return ((long double)integerPart + (long double)decimalPart / (long double)decimalFactor) * signFactor;
+}
+
 
 // ==========================================
 // HÀM MAIN
@@ -78,7 +117,8 @@ int main(void) {
     init_status = SD_Init();
     // Giả sử hàm SD_Init() của bạn trả về 0 là thành công
     if (init_status == 0) {
-
+     unsigned char t = SDCard_ReadSingleBlock(sector_txt, tmp_buffer);
+      if(t == 0) current_sector = str2int(tmp_buffer);
         // Bắn 512 byte xuống Sector vật lý! (Dùng hàm của nhóm bạn)
         unsigned char result = SD_WriteSingleBlock(current_sector, tx_buffer);
 
