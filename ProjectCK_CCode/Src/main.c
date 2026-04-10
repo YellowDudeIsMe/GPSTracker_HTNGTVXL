@@ -24,7 +24,9 @@ unsigned int current_sector = 0;
 unsigned int sector_txt = 32896;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
-char tmp_buffer[512];
+char read_buffer[512];
+char* write_buffer;
+char uint2str_buffer[512];
 unsigned char tmp = 0;
 unsigned char init_status ;
 unsigned char read;
@@ -39,6 +41,19 @@ unsigned int custom_strlen(const char *str) {
         len++;
     }
     return len;
+}
+char* strrev(char* str) {
+	char *strtmp = str, *start = str, c;
+
+	if (!str || !*str) return str;
+
+	while (*str != '\0') str++;
+	while (strtmp < str) {
+		c = *strtmp;
+		*strtmp++ = *--str;
+		*str = c;
+	}
+	return start;
 }
 unsigned long long str2uint(const char * str) {
 	unsigned long long ans = 0ULL;
@@ -55,7 +70,14 @@ long long str2int(const char * str) {
 	else return (long long)str2uint(str);
 }
 
-
+char* uint2str(unsigned long long num, char* resultBuffer) {
+	char* start = resultBuffer;
+	if (!num) *resultBuffer++ = '0'; // Handle zero
+	while (num) *resultBuffer++ = num % 10 + '0', num /= 10;
+	*resultBuffer = '\0';
+	strrev(start); // Pass the saved start pointer
+	return resultBuffer;
+}
 
 // ==========================================
 // HÀM MAIN
@@ -96,8 +118,8 @@ int main(void) {
     init_status = SD_Init();
     // Giả sử hàm SD_Init() của bạn trả về 0 là thành công
     if (init_status == 0) {
-     read = SDCard_ReadSingleBlock(sector_txt, tmp_buffer);
-      if(read == 0) current_sector = str2int(tmp_buffer);
+     read = SDCard_ReadSingleBlock(sector_txt, read_buffer);
+      if(read == 0) current_sector = str2uint(read_buffer);
         // Bắn 512 byte xuống Sector vật lý! (Dùng hàm của nhóm bạn)
         unsigned char result = SD_WriteSingleBlock(current_sector, tx_buffer);
 
@@ -111,7 +133,8 @@ int main(void) {
             // Ghi THẤT BẠI -> LED vẫn tắt
         }
     }
-
+    uint2str(current_sector++, write_buffer);
+    SD_WriteSingleBlock(sector_txt, write_buffer);
     // 6. VÒNG LẶP VÔ TẬN
     while(1) {
         // Chỉ ghi 1 lần rồi kẹt ở đây, rút thẻ ra cắm vào máy tính check
