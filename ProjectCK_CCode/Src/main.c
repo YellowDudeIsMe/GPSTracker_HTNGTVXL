@@ -133,8 +133,9 @@ int main(void) {
             // Ghi THẤT BẠI -> LED vẫn tắt
         }
     }
-    uint2str(current_sector++, write_buffer);
-    SD_WriteSingleBlock(sector_txt, write_buffer);
+    //uint2str(current_sector++, write_buffer);
+    //SD_WriteSingleBlock(sector_txt, write_buffer);
+    SD_WriteSingleBlock(sector_txt, uint2str(current_sector++, write_buffer));
     // 6. VÒNG LẶP VÔ TẬN
     while(1) {
         // Chỉ ghi 1 lần rồi kẹt ở đây, rút thẻ ra cắm vào máy tính check
