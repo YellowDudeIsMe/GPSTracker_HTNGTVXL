@@ -125,22 +125,22 @@ unsigned char SD_Init(void) {
 unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer) {
 	unsigned char res;
 	unsigned int i;
-
+    CS_LOW();
 	res = SD_SendCommand(CMD17, dataAddress, 0x00);
-	if (res != 0x00) return res; // error
+	if (res != 0x00)  { CS_HIGH(); return res;} // error}
 
 	do {
 	        res = SPI_Transmit_Receive(0xFF); // Pump the clock with 0xFF
 	} while (res != 0xFE);
-
+	CS_HIGH();
 	for (i = 0; i < 512; i++) {
 		dataBuffer[i] = SPI_Transmit_Receive(0xFF);
 	}
-
+CS_HIGH();
 	SPI_Transmit_Receive(0xFF); // receive the CRC
 	SPI_Transmit_Receive(0xFF);
 
-	return res;
+	return 0;
 }
 
 // Nhớ đảm bảo bạn đã có define CS_LOW() và CS_HIGH() điều khiển chân PA4 nhé!
