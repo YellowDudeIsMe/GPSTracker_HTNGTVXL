@@ -25,7 +25,7 @@ unsigned int sector_txt = 32896;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
 char read_buffer[512];
-char* write_buffer;
+char write_buffer[512];
 char uint2str_buffer[512];
 unsigned char success = 2;
 unsigned char ok = 1;
@@ -78,7 +78,7 @@ char* uint2str(unsigned long long num, char* resultBuffer) {
 	while (num) *resultBuffer++ = num % 10 + '0', num /= 10;
 	*resultBuffer = '\0';
 	strrev(start); // Pass the saved start pointer
-	return resultBuffer;
+	return start;
 }
 
 // ==========================================
@@ -137,6 +137,10 @@ int main(void) {
             // GHI THÀNH CÔNG -> Bật sáng LED PC13 để ăn mừng
         	success = 0;
         	//SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
+        	current_sector++;
+        	for (unsigned int i = 0; i < 512; i++) {
+        	        write_buffer[i] = 0x20;
+        	    }
         } else {
         	success = 1;
             // Ghi THẤT BẠI -> LED vẫn tắt
@@ -144,9 +148,9 @@ int main(void) {
     }
     //uint2str(current_sector++, write_buffer);
     //SD_WriteSingleBlock(sector_txt, write_buffer);
-    ok = SD_WriteSingleBlock(sector_txt, uint2str(current_sector++, write_buffer));
+    ok = SD_WriteSingleBlock(sector_txt, uint2str(current_sector, write_buffer));
     if( ok == 0xE5) SET_BIT(GPIOC_BSRR, 13 + 16);
-    else ; // GHI THAT BAI
+    else success = 1; // GHI THAT BAI
 
     // 6. VÒNG LẶP VÔ TẬN
     while(1) {
