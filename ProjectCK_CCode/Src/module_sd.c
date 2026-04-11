@@ -140,6 +140,7 @@ unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* da
 	SPI_Transmit_Receive(0xFF); // receive the CRC
 	SPI_Transmit_Receive(0xFF);
     CS_HIGH();
+    SPI_Transmit_Receive(0xFF);
 	return 0;
 }
 
