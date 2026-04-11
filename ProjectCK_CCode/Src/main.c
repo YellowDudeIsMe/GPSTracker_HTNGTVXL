@@ -27,9 +27,11 @@ unsigned char tx_buffer[512];
 char read_buffer[512];
 char* write_buffer;
 char uint2str_buffer[512];
-unsigned char tmp = 0;
-unsigned char init_status ;
+unsigned char success = 2;
+unsigned char ok = 1;
+unsigned char init_status = 1 ;
 unsigned char read;
+unsigned char result;
 // ==========================================
 // CÁC HÀM TỰ VIẾT (THAY THẾ THƯ VIỆN C CHUẨN)
 // ==========================================
@@ -119,23 +121,33 @@ int main(void) {
     // Giả sử hàm SD_Init() của bạn trả về 0 là thành công
     if (init_status == 0) {
      read = SDCard_ReadSingleBlock(sector_txt, read_buffer);
-      if(read == 0) current_sector = str2uint(read_buffer);
+     if(read == 0)
+     {
+     for(unsigned int c = 0; c<512; c++)
+     {
+    	 if(read_buffer[c] > '9' || read_buffer[c] < '0') {read_buffer[c] = '\0'; break;}
+     }
+     read_buffer[511] = '\0';
+     current_sector = str2uint(read_buffer);}
         // Bắn 512 byte xuống Sector vật lý! (Dùng hàm của nhóm bạn)
-        unsigned char result = SD_WriteSingleBlock(current_sector, tx_buffer);
+        result = SD_WriteSingleBlock(current_sector, tx_buffer);
 
         if (result == 0xE5) {
             // 0xE5: Thẻ nhớ đã chấp nhận Data!
             // GHI THÀNH CÔNG -> Bật sáng LED PC13 để ăn mừng
-        	tmp = 0;
-        	SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
+        	success = 0;
+        	//SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
         } else {
-        	tmp = 1;
+        	success = 1;
             // Ghi THẤT BẠI -> LED vẫn tắt
         }
     }
     //uint2str(current_sector++, write_buffer);
     //SD_WriteSingleBlock(sector_txt, write_buffer);
-    SD_WriteSingleBlock(sector_txt, uint2str(current_sector++, write_buffer));
+    ok = SD_WriteSingleBlock(sector_txt, uint2str(current_sector++, write_buffer));
+    if( ok == 0xE5) SET_BIT(GPIOC_BSRR, 13 + 16);
+    else ; // GHI THAT BAI
+
     // 6. VÒNG LẶP VÔ TẬN
     while(1) {
         // Chỉ ghi 1 lần rồi kẹt ở đây, rút thẻ ra cắm vào máy tính check
