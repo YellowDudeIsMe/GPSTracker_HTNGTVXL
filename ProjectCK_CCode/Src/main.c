@@ -20,7 +20,7 @@
 #include "stm32f103c8t6_registers.h"
 
 // 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
-unsigned int current_sector = 0;
+unsigned int current_sector = 67200;
 unsigned int sector_txt = 32896;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
@@ -85,7 +85,8 @@ char* uint2str(unsigned long long num, char* resultBuffer) {
 // HÀM MAIN
 // ==========================================
 
-int main(void) {
+int main(void)
+{
     // 3. KHỞI TẠO SPI BẰNG STRUCT CỦA NHÓM BẠN
     SPI_config mySPI;
     mySPI.mode = 0;        // Mode 0 (CPOL=0, CPHA=0) là chuẩn của thẻ SD
@@ -106,9 +107,86 @@ int main(void) {
     for (unsigned int i = 0; i < 512; i++) {
         tx_buffer[i] = 0x20;
     }
+    // 1. CHUẨN BỊ CÂU TEXT (Bắt buộc phải có \r\n ở cuối để xuống dòng)
+        char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!\r\n";
+        unsigned int msg_length = custom_strlen(test_msg);
 
+        // ... (Khởi tạo thẻ SD) ...
+        init_status = SD_Init();
+        if (init_status == 0)
+        {
+            // 2. ĐỌC FILE PHỤ LÊN (ĐỂ LẤY SECTOR CHÍNH)
+            read = SDCard_ReadSingleBlock(sector_txt, read_buffer);
+            if(read == 0) {
+                for(unsigned int c = 0; c < 512; c++) {
+                    if(read_buffer[c] < '0' || read_buffer[c] > '9') {read_buffer[c] = '\0'; break;}
+                }
+                current_sector = str2uint(read_buffer);
+            }
+
+            // =========================================================
+            // THUẬT TOÁN ĐỌC - SỬA - GHI (READ - MODIFY - WRITE)
+            // =========================================================
+
+            // A. Đọc Sector dữ liệu hiện tại lên tx_buffer
+            SDCard_ReadSingleBlock(current_sector, tx_buffer);
+
+            // B. Tìm vị trí kết thúc của dữ liệu cũ (Tìm byte 0x00 hoặc 0xFF)
+            unsigned int end_pos = 0;
+            while (end_pos < 512 && tx_buffer[end_pos] != 0x00 && tx_buffer[end_pos] != 0xFF) {
+                end_pos++;
+            }
+
+            // C. Kiểm tra xem Sector này còn đủ chỗ nhét câu mới không?
+            if (end_pos + msg_length < 512) {
+                // C1. Nếu CÒN CHỖ -> Nối thẳng câu chữ vào đuôi dữ liệu cũ
+                for (unsigned int i = 0; i < msg_length; i++) {
+                    tx_buffer[end_pos + i] = test_msg[i];
+                }
+
+                // Xóa sạch các byte thừa phía sau thành 0x00 (Để Excel không in ra rác)
+                for (unsigned int i = end_pos + msg_length; i < 512; i++) {
+                    tx_buffer[i] = 0x00;
+                }
+
+                // Ghi đè lại chính Sector đó
+                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+                // GHI CHÚ: Lúc này ta KHÔNG TĂNG current_sector++
+                // vì ta vẫn đang dùng chung Sector cũ!
+
+            } else {
+                // C2. Nếu HẾT CHỖ (Sector đã đầy 512 byte) -> Nhảy sang Sector mới
+                current_sector++;
+
+                // Tạo mảng mới sạch sẽ tinh tươm
+                for (unsigned int i = 0; i < 512; i++) tx_buffer[i] = 0x00;
+
+                // Nhét câu chữ vào đầu mảng mới
+                for (unsigned int i = 0; i < msg_length; i++) {
+                    tx_buffer[i] = test_msg[i];
+                }
+
+                // Bắn xuống Sector mới
+                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+                // === VÀ BÂY GIỜ MỚI CẦN CẬP NHẬT LẠI FILE PHỤ ===
+                if (result == 0xE5) {
+                    for(int i = 0; i < 512; i++) uint2str_buffer[i] = 0x00;
+                    uint2str(current_sector, uint2str_buffer);
+                    SD_WriteSingleBlock(sector_txt, (unsigned char*)uint2str_buffer);
+                }
+            }
+
+            // =========================================================
+
+            if (result == 0xE5) {
+                SET_BIT(GPIOC_BSRR, 13 + 16); // Bật sáng LED PC13 ăn mừng
+            }
+        }
+        while(1) ;
     // Câu text test của bạn
-    char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!";
+   /* char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!\r\n";
 
     // Copy chữ vào mảng bằng tay (Thay thế memcpy)
     unsigned int msg_length = custom_strlen(test_msg);
@@ -136,8 +214,8 @@ int main(void) {
             // 0xE5: Thẻ nhớ đã chấp nhận Data!
             // GHI THÀNH CÔNG -> Bật sáng LED PC13 để ăn mừng
         	success = 0;
-        	//SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
-        	current_sector++;
+        	SET_BIT(GPIOC_BSRR, 13 + 16); // BSRR Reset bit
+        	/*current_sector++;
         	for (unsigned int i = 0; i < 512; i++) {
         	        write_buffer[i] = 0x20;
         	    }
@@ -148,12 +226,12 @@ int main(void) {
     }
     //uint2str(current_sector++, write_buffer);
     //SD_WriteSingleBlock(sector_txt, write_buffer);
-    ok = SD_WriteSingleBlock(sector_txt, uint2str(current_sector, write_buffer));
+   /* ok = SD_WriteSingleBlock(sector_txt, uint2str(current_sector, write_buffer));
     if( ok == 0xE5) SET_BIT(GPIOC_BSRR, 13 + 16);
-    else success = 1; // GHI THAT BAI
+    else success = 1;*/ // GHI THAT BAI
 
     // 6. VÒNG LẶP VÔ TẬN
-    while(1) {
+    /*while(1) {
         // Chỉ ghi 1 lần rồi kẹt ở đây, rút thẻ ra cắm vào máy tính check
-    }
+    }*/
 }
