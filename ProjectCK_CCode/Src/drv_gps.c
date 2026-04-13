@@ -1,10 +1,11 @@
 #include "drv_gps.h"
 
 GPS_LocationStruct GPS_ConvertNMEA2Location(const unsigned char* NMEAMessageBuffer) {
-	GPS_LocationStruct returnLocation;
+	GPS_LocationStruct returnLocation = {0.0, 0.0};
 	unsigned char coorStr[12], coorDecimalStr[12], isPositive, *dotPos;
 
 	NMEAMessageBuffer = strstr(NMEAMessageBuffer, "GPGGA,"); // jump to the identifier
+	if (*NMEAMessageBuffer == '\0') return returnLocation;
 	NMEAMessageBuffer += 6;
 	NMEAMessageBuffer = strstr(NMEAMessageBuffer, ",");
 	NMEAMessageBuffer++;
