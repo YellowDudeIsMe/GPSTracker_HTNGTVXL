@@ -1,19 +1,17 @@
-//<<<<<<< Updated upstream:ProjectCK_CCode/Src/stm32f103c8t6_spi.c
 #include "stm32f103c8t6_spi.h"
 
 //=======
-#ifndef STM32F103C8T6_SPI_H
-#define STM32F103C8T6_SPI_H
 
 #include <stm32f103c8t6_registers.h>
 #include <stm32f103c8t6_macros.h>
 
 
-extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
+unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
 //>>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
 void SPI1_Init(SPI_config *tmp ) {
 
  SET_BIT(RCC_APB2ENR, 12); // set CLK
+ SET_BIT(RCC_APB2ENR, 2); // Bật Clock IOPA (GPIOA)
  // Chonj mode
  if(0 == tmp->mode)
 	 {CLR_BIT(SPI1_CR1,0);
@@ -37,11 +35,12 @@ void SPI1_Init(SPI_config *tmp ) {
  // 0 la slave
  // 1 la master
  	 CLR_BIT(SPI1_CR1, 2);
- 	 GPIOA_CRL &= ~(0xFFFF000);
+ 	 GPIOA_CRL &= ~(0xFFFF0000);
 // 0xA = 1010 output mode max speed 2MHz
  if(0 == tmp->role)
 	 {
 	 GPIOA_CRL |= (0x4U << 16); //NSS slave select PA4
+	 GPIOA_BSRR = (1 << 4);
 	 GPIOA_CRL |= (0x4U << 20); // SCK PA5
 	 GPIOA_CRL |= (0xAU << 24); // MISO PA6
 	 GPIOA_CRL |= (0x4U << 28); // MOSI PA7
@@ -49,9 +48,14 @@ void SPI1_Init(SPI_config *tmp ) {
  else
 {
 	 SET_BIT(SPI1_CR1, 2);
-	 GPIOA_CRL |= (0xAU << 16); //NSS slave select PA4
+	 SPI1_CR1 |= (1 << 9) | (1 << 8);
+	 GPIOA_CRL |= (0x3U << 16); //NSS slave select PA4
+	 // THÊM DÒNG NÀY ĐỂ CS MẶC ĐỊNH LÀ HIGH KHI VỪA KHỞI ĐỘNG
+	      GPIOA_BSRR = (1 << 4);
 	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
 	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
+	 //GPIOA_CRL |= (0x8U << 24); // Đổi 0x4 thành 0x8 (Input with Pull-up/Pull-down) cho PA6
+	    //  GPIOA_BSRR = (1 << 6);
 	 GPIOA_CRL |= (0xAU << 28); // MOSI PA7
 	 switch(tmp->baudrate)
 	 {
@@ -69,7 +73,7 @@ void SPI1_Init(SPI_config *tmp ) {
  else SET_BIT(SPI1_CR1, 11);
 
  SET_BIT(SPI1_CR1, 6); // enable SPI
-}
+}}
 unsigned char SPI_Transmit_Receive(unsigned char data)
 {
 	while (0 == GET_BIT(SPI1_SR, 1));
@@ -97,4 +101,3 @@ void SPI1_IRQHandler (void)
 		 (void)h;
 		}
 }
-#endif
