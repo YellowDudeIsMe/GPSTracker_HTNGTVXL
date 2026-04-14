@@ -1,6 +1,6 @@
 #include "cstring_helper.h"
 
-unsigned long long strlen(const char* str) {
+unsigned long str_len(const char* str) {
 	unsigned long long len = 0;
 	while (*str++ != '\0') len++;
 	return len;
@@ -25,7 +25,7 @@ char* strrev(char* str) {
 	return start;
 }
 
-char* strcpy(char* des, const char* src) {
+char* str_cpy(char* des, const char* src) {
 	char* start = des;
 	if (src) while ((*des++ = *src++) != '\0'); // Copies the '\0' too
 	return start;
@@ -37,10 +37,10 @@ char* strmove(char* str, long long posShift) {
 	if (posShift == 0) return str;
 
 	if (posShift < 0) {
-		for (len = (long long)strlen(str), jumpP = str; jumpP - str <= len; jumpP++)
+		for (len = (long long)str_len(str), jumpP = str; jumpP - str <= len; jumpP++)
 			jumpP[posShift] = *jumpP;
 	} else {
-		for (len = (long long)strlen(str), jumpP = str + len; jumpP >= str; jumpP--)
+		for (len = (long long)str_len(str), jumpP = str + len; jumpP >= str; jumpP--)
 			jumpP[posShift] = *jumpP;
 	}
 
