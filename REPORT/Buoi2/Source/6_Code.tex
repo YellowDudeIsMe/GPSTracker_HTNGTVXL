@@ -1029,15 +1029,12 @@ int main(void)
                 // Shoot down the new Sector
                 result = SD_WriteSingleBlock(current_sector, tx_buffer);
 
-                //AND NOW WE NEED TO UPDATE THE SECONDARY FILE
                 if (result == 0xE5) {
                     for(int i = 0; i < 512; i++) uint2str_buffer[i] = 0x00;
                     uint2str(current_sector, uint2str_buffer);
                     SD_WriteSingleBlock(sector_txt, (unsigned char*)uint2str_buffer);
                 }
             }
-
-            // =========================================================
 
             if (result == 0xE5) {
                 SET_BIT(GPIOC_BSRR, 13 + 16); 
