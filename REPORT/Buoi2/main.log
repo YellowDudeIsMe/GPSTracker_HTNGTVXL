@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.25)  15 APR 2026 01:41
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2026.1.25)  15 APR 2026 01:50
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1132,14 +1132,19 @@ Overfull \hbox (1.4129pt too wide) in paragraph at lines 680--681
 []\TU/lmr/m/n/12 The macros \TU/Consolas(0)/m/n/12 WAIT_UNTIL_BIT_SET \TU/lmr/m/n/12 and \TU/Consolas(0)/m/n/12 WAIT_UNTIL_BIT_CLR \TU/lmr/m/n/12 implement simple polling mech-
  []
 
-[24] [25] [26] [27] [28] [29] [30] [31]) [32]
+[24] [25] [26] [27]
+Overfull \hbox (2.22772pt too wide) in paragraph at lines 872--873
+[]\TU/lmr/m/n/12 The function \TU/Consolas(0)/m/n/12 SD_WriteSingleBlock() \TU/lmr/m/n/12 writes a 512-byte block to the SD card using CMD24.
+ []
+
+[28] [29] [30] [31] [32] [33]) [34]
 \openout2 = `"Source/7_Result And Discussion.aux"'.
 
- (./Source/7_Result And Discussion.tex) [33
+ (./Source/7_Result And Discussion.tex) [35
 
 
 
-] [34
+] [36
 
 
 ] (./main.aux
@@ -1159,6 +1164,6 @@ Here is how much of TeX's memory you used:
  86139 multiletter control sequences out of 15000+600000
  634708 words of font info for 86 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 103i,17n,116p,711b,3003s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 103i,17n,116p,714b,3003s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (37 pages, 1046204 bytes).
+Output written on main.xdv (39 pages, 1104660 bytes).

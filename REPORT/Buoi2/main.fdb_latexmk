@@ -1,26 +1,26 @@
 # Fdb version 4
-["xdvipdfmx"] 1776192094.2722 "main.xdv" "main.pdf" "main" 1776192095.62982 0
-  "main.xdv" 1776192094 1046204 07f7b8e51687ef381bce16462cc5e41a "xelatex"
+["xdvipdfmx"] 1776192610.4281 "main.xdv" "main.pdf" "main" 1776192611.7755 0
+  "main.xdv" 1776192610 1104660 2611ad5708cfcfeec8d20472b5b285cd "xelatex"
   (generated)
   "main.pdf"
   (rewritten before read)
-["xelatex"] 1776192091.79886 "c:/Users/thang/Desktop/DUT Articles/Microprocessor Interfacing And Embedded System/Final Project/GPSTracker_HTNGTVXL/REPORT/Buoi2/main.tex" "main.xdv" "main" 1776192095.62295 0
+["xelatex"] 1776192608.01853 "c:/Users/thang/Desktop/DUT Articles/Microprocessor Interfacing And Embedded System/Final Project/GPSTracker_HTNGTVXL/REPORT/Buoi2/main.tex" "main.xdv" "main" 1776192611.7704 0
   "Image/Block Diagram.png" 1776093140 541723 3158f784701b28e52f5b117d5c777cab ""
   "Image/Bìa.pdf" 1776093130 165397 2f85c4387af11593e661caab5d4b7ffb ""
   "Lib/Lib.tex" 1776151200 5598 251d93a703edb2809d2b25dccbb26491 ""
-  "Source/1_Introduction.aux" 1776192093 1484 e3e773cf12dcf61de1cfed212ecbd870 "xelatex"
+  "Source/1_Introduction.aux" 1776192609 1484 e3e773cf12dcf61de1cfed212ecbd870 "xelatex"
   "Source/1_Introduction.tex" 1776039224 1962 be230c28adccc72e79486af64c83bce7 ""
-  "Source/2_Sensor Selection & Specification.aux" 1776192093 1391 6a6d8340f90567a3168327c8784888a0 "xelatex"
+  "Source/2_Sensor Selection & Specification.aux" 1776192609 1391 6a6d8340f90567a3168327c8784888a0 "xelatex"
   "Source/2_Sensor Selection & Specification.tex" 1776065614 763 f6e636b8e37f115d810df35c61b4b03a ""
-  "Source/3_System Design & Interfacing.aux" 1776192093 2007 39aa6e9d1a63e5be8363ad74d52174bc "xelatex"
+  "Source/3_System Design & Interfacing.aux" 1776192609 2007 39aa6e9d1a63e5be8363ad74d52174bc "xelatex"
   "Source/3_System Design & Interfacing.tex" 1776093201 1028 771e097c015e2ad2fefd8c6d4c1d5538 ""
-  "Source/4_SPI Protocol Implementation.aux" 1776192093 1380 068520772aeaee6ef43dc125a88b88c0 "xelatex"
+  "Source/4_SPI Protocol Implementation.aux" 1776192609 1380 068520772aeaee6ef43dc125a88b88c0 "xelatex"
   "Source/4_SPI Protocol Implementation.tex" 1776039224 833 6b2a429fc4ccdadb6fbed140e9bc68df ""
-  "Source/5_Firmware Implementation.aux" 1776192093 1388 18328469218dacb5fdda632212d95592 "xelatex"
+  "Source/5_Firmware Implementation.aux" 1776192609 1388 18328469218dacb5fdda632212d95592 "xelatex"
   "Source/5_Firmware Implementation.tex" 1776039224 847 d7e6ef600d06a5fa44b240088d008fd9 ""
-  "Source/6_Code.aux" 1776192094 3510 d1feb33945bbdc493d5349fc413bcb78 "xelatex"
-  "Source/6_Code.tex" 1776192091 48978 9187e0a9e917b984f0837faec1984d8f ""
-  "Source/7_Result And Discussion.aux" 1776192094 1111 1db5891d37906fc72761ab41d3d28fba "xelatex"
+  "Source/6_Code.aux" 1776192610 3510 a01a6e01c36cf3c1c64c104743896244 "xelatex"
+  "Source/6_Code.tex" 1776192607 55162 6bd5f3243f5c34c6eb06a32311982f78 ""
+  "Source/7_Result And Discussion.aux" 1776192610 1111 cc446dc192876d0376df1efee08759d7 "xelatex"
   "Source/7_Result And Discussion.tex" 1776065154 32 abb1e20e8ac36a6b9a11b14284570058 ""
   "c:/Users/thang/Desktop/DUT Articles/Microprocessor Interfacing And Embedded System/Final Project/GPSTracker_HTNGTVXL/REPORT/Buoi2/main.tex" 1776191024 820 5652791cceda9a99cb7d2e0f701b674c ""
   "d:/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1769276997 3524 cb3e574dea2d1052e39280babc910dc8 ""
@@ -240,10 +240,10 @@
   "d:/texlive/2025/texmf-dist/web2c/texmf.cnf" 1769273441 42213 4e2ca030e8e2640502016e9e45868dcb ""
   "d:/texlive/2025/texmf-var/web2c/xetex/xelatex.fmt" 1769283820 5948021 b7a8b0b9116cb9cc891a09e088303ed3 ""
   "d:/texlive/2025/texmf.cnf" 1769283654 713 e69b156964470283e0530f5060668171 ""
-  "main.aux" 1776192094 777 04b71e63ad0ddb64d7051d9cd02d62b9 "xelatex"
-  "main.out" 1776192094 5067 0988065562896e05be9ce40612a769f7 "xelatex"
+  "main.aux" 1776192610 777 47ab4d7686de16fb4e3ea38e20849d5d "xelatex"
+  "main.out" 1776192610 5067 0988065562896e05be9ce40612a769f7 "xelatex"
   "main.tex" 1776191024 820 5652791cceda9a99cb7d2e0f701b674c ""
-  "main.toc" 1776192094 2483 9ab7e889f793c4eb8750335c56ef5062 "xelatex"
+  "main.toc" 1776192610 2483 50927c83091c373ab67de94c89ec92bd "xelatex"
   (generated)
   "Source/1_Introduction.aux"
   "Source/2_Sensor Selection & Specification.aux"

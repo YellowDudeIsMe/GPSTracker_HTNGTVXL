@@ -856,6 +856,23 @@ unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataB
 	return 0xE5;
 }
 \end{lstlisting}
+
+In the header file, several SD card command macros are defined, such as \texttt{CMD0}, \texttt{CMD8}, \texttt{CMD17}, \texttt{CMD24}, \texttt{CMD55}, and \texttt{ACMD41}. These commands are part of the SD card SPI protocol and are used for initialization, voltage checking, data reading, data writing, and activating application-specific commands.
+
+The macros \texttt{CS\_LOW()} and \texttt{CS\_HIGH()} are used to control the Chip Select (CS) line via GPIO pin PA4. Pulling CS low starts communication with the SD card, while pulling it high ends the transaction.
+
+The function \texttt{SD\_SendCommand()} is responsible for sending a command packet to the SD card. Each command consists of a command byte, a 4-byte argument, and a CRC byte. Before sending the command, a dummy byte (0xFF) is transmitted to ensure proper synchronization. After sending the command, the function continuously reads responses from the card until a valid response is received or a timeout occurs. The response byte indicates the current state of the SD card.
+
+The function \texttt{SD\_Init()} initializes the SD card and prepares it for SPI communication. First, at least 80 clock pulses are generated with CS held high to wake up the card. Then, CMD0 is repeatedly sent until the card enters SPI mode (response 0x01). Next, CMD8 is used to verify that the card supports a 3.3V supply. The program reads and discards the additional response bytes associated with CMD8.
+
+After that, the initialization continues with a loop of CMD55 followed by ACMD41. This sequence activates the internal flash memory of the SD card. The loop continues until the card responds with 0x00, indicating that it is fully initialized and ready for operation. A timeout mechanism is included to prevent infinite looping in case of failure.
+
+The function \texttt{SDCard\_ReadSingleBlock()} reads a 512-byte data block from the SD card. It begins by selecting the card (CS low) and sending CMD17 with the target address. If the response indicates success, the function waits for a data token (0xFE), which signals the start of the data block. Then, 512 bytes are read sequentially into the provided buffer. Two additional bytes are read as CRC (although they are typically ignored). Finally, CS is set high to complete the transaction.
+
+The function \texttt{SD\_WriteSingleBlock()} writes a 512-byte block to the SD card using CMD24. After selecting the card and confirming that the card is ready, a dummy byte is sent, followed by a start token (0xFE). The function then transmits 512 bytes from the buffer. After sending two CRC bytes, the card returns a Data Response Token. The function checks whether the response indicates acceptance of the data.
+
+If the data is accepted, the program enters a busy-wait loop, continuously sending dummy bytes until the card finishes writing internally. During this time, the card returns 0x00. Once the card becomes idle again (returns 0xFF), the write operation is complete. The CS line is then released, and an additional dummy byte is sent to finalize the communication.
+
 %-----------------------------------------------------------------
 \subsection{Main Function}
 \subsubsection{Main Function}
@@ -1029,3 +1046,30 @@ int main(void)
         while(1) ;
     }
 \end{lstlisting}
+
+At the beginning, several global variables are defined. The variable \texttt{current\_sector} stores the current sector address where data will be written, while \texttt{sector\_txt} stores the address of a helper sector used to keep track of the latest written sector. A 512-byte buffer \texttt{tx\_buffer} is used for data transmission, as required by SD card block write operations. Additional buffers such as \texttt{read\_buffer}, \texttt{write\_buffer}, and \texttt{uint2str\_buffer} are used for data processing.
+
+Since no standard library functions are used, several utility functions are implemented manually. The function \texttt{custom\_strlen()} calculates the length of a string. The function \texttt{strrev()} reverses a string in place. The functions \texttt{str2uint()} and \texttt{str2int()} convert string representations into integer values. The function \texttt{uint2str()} converts an unsigned integer into a string format. These functions are essential for handling textual data stored on the SD card.
+
+In the \texttt{main()} function, the SPI peripheral is initialized using a configuration structure. The SPI is set to Mode 0 (CPOL = 0, CPHA = 0), configured as Master, with 8-bit data frames and a low baud rate for safe SD card initialization.
+
+Next, GPIOC is configured to control an LED on pin PC13. This LED is used as a visual indicator of successful operations. The pin is set as a push-pull output, and its initial state is turned off.
+
+A 512-byte buffer is prepared by filling it with the value \texttt{0x20} (space character). This ensures that the entire block is initialized before writing to the SD card. A test message string is defined, and its length is calculated using the custom string length function.
+
+The SD card is initialized using the function \texttt{SD\_Init()}. If initialization is successful, the program reads a helper sector (\texttt{sector\_txt}) to retrieve the last used sector address. The data read from this sector is filtered to keep only numeric characters and then converted into an integer using \texttt{str2uint()}.
+
+The core algorithm follows a Read-Modify-Write approach:
+
+\begin{itemize}
+    \item First, the current data sector is read into \texttt{tx\_buffer}.
+    \item Then, the program searches for the end of existing data by locating the first occurrence of \texttt{0x00} or \texttt{0xFF}.
+    \item If there is enough space remaining in the sector, the new message is appended to the existing data.
+    \item Otherwise, the program moves to the next sector, clears the buffer, and writes the message into a new sector.
+\end{itemize}
+
+After writing data using \texttt{SD\_WriteSingleBlock()}, the program checks the return value. If the result indicates success (0xE5), the LED connected to PC13 is turned on.
+
+If a new sector is used, the updated sector index is converted into a string and written back to the helper sector. This ensures that the next execution of the program continues from the correct sector.
+
+Finally, the program enters an infinite loop, as is typical in embedded systems, to prevent the program from exiting.
