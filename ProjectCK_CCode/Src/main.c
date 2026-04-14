@@ -18,6 +18,9 @@
 #include "stm32f103c8t6_spi.h"
 #include "stm32f103c8t6_macros.h"
 #include "stm32f103c8t6_registers.h"
+#include "cstring_helper.h"
+
+unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
 
 #define PB12 GET_BIT(GPIOB_IDR, 12)
 #define PB13 GET_BIT(GPIOB_ODR, 13)
@@ -25,11 +28,11 @@
 #define PB0 GET_BIT(GBIOB_IDR, 0)
 #define PR_PB0 GET_BIT(EXTI_PR, 0)
 
-#define DISABLE_SPI CLR(RCC_APB2ENR, 12)
+#define DISABLE_SPI CLR_BIT(RCC_APB2ENR, 12)
 #define CLEAR_PB12 GPIOB_IDR &= ~(1<<12)
 #define CLEAR_PB13 GPIOB_ODR &= ~(1<<13)
 SPI_config spi1;
-unsigned long long size;
+unsigned long size;
 char text[] = "ABCD";
 char feedback[] = "OK";
 void EXTI0_IRQHandler(void)
@@ -66,14 +69,14 @@ int main()
 	spi1.dataframe = 8;
 	spi1.baudrate =  32;
 
-	SPI1_Init(spi1);
+	SPI1_Init(&spi1);
 while(1)
 {
 	if(!spi1.role && 1 == PB13 && 0 == PB12)
 	{
 		DISABLE_SPI;
 		CLEAR_PB13;
-		SPI1_Init(spi1);
+		SPI1_Init(&spi1);
 	}
 	else if(1 == PB12 && 0 == PB13)
 	{
@@ -81,7 +84,7 @@ while(1)
 		spi1.role ^= 1U;
 		CLEAR_PB13;
 		CLEAR_PB12;
-		SPI_Init(spi1);
+		SPI1_Init(&spi1);
 	}
 	else
 	{
@@ -91,7 +94,7 @@ while(1)
 
 	if(SPI_SlaveRole == spi1.role)
 	{
-		size = strlen(text);
+		size = str_len(text);
 		for(unsigned int i = 0; i<size;i++)
 		{
 		SPI_Transmit_Receive(text[i]);
@@ -99,7 +102,7 @@ while(1)
 	}
 	else
 	{
-		size = strlen(feedback);
+		size = str_len(feedback);
 		for(unsigned int i = 0; i<size;i++)
 			{
 				SPI_Transmit_Receive(feedback[i]);
