@@ -1,12 +1,14 @@
 \section{Code}
 \subsection{Macro Files}
 
-% @Nguyễn Quang Thắng vào nhánh spi
+% @Nguyễn Quang Thắng vào nhánh module_sd
 % -Inc: module_sd, spi, registers, macros
 % -Src: module_sd, spi, main
+%.h chứa nguyên mẫu hàm .c chứa định nghĩa hàm / 
 %-----------------------------------------------------------------
+The reason why we split the files into \texttt{.c} file and \texttt{.h} file is an optimal method for improving system performance. The \texttt{.h}header file acts as an interface for declaring functions, allowing other modules to easily connect without needing to know the internal implementation details. Meanwhile, the \texttt{.c} file contains specific logic definitions, helping to secure the source code and separate the "contract" from the "implementation." This structure allows the compiler to work independently on each module, significantly reducing the time spent recompiling the entire project when minor changes occur. Importantly, this method prevents duplicate definition errors (Multiple Definition) when linking object files during the build process. Finally, file separation facilitates maintenance, upgrades, and reuse of the source code library in future projects. 
 \subsubsection{Macro File For SPI Configuration}
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration.}]
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration \texttt{.h} file.}]
 #ifndef STM32F103C8T6_SPI_H
 #define STM32F103C8T6_SPI_H
 
@@ -23,7 +25,7 @@
 #define TXEIE_SPI1 (GET_BIT(SPI1_CR2,7))
 #define RXNEIE_SPI1 (GET_BIT(SPI1_CR2,6))
 
-
+extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
 typedef enum {
 	SPI_SlaveRole = 0U,
 	SPI_MasterRole = 1U
@@ -45,10 +47,112 @@ void SPI1_IRQHandler (void);
 
 #endif
 \end{lstlisting}
-\newpage
+%-----------------------------------------------------------------
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration \texttt{.c} file.}]
+
+#include "stm32f103c8t6_spi.h"
+#include <stm32f103c8t6_registers.h>
+#include <stm32f103c8t6_macros.h>
+
+
+unsigned char data_spi; 
+
+void SPI1_Init(SPI_config *tmp ) {
+
+ SET_BIT(RCC_APB2ENR, 12); // set CLK
+ SET_BIT(RCC_APB2ENR, 2); // Bat Clock IOPA (GPIOA)
+ // Chonj mode
+ if(0 == tmp->mode)
+	 {CLR_BIT(SPI1_CR1,0);
+	 CLR_BIT(SPI1_CR1,1);}
+
+ else if (1 == tmp->mode) {
+	 SET_BIT(SPI1_CR1, 0);
+	 CLR_BIT(SPI1_CR1, 1);
+ }
+ else if (2 == tmp->mode)
+	 {
+	 CLR_BIT(SPI1_CR1, 0);
+	 SET_BIT(SPI1_CR1, 1);
+	 }
+ else // mode 3
+ {
+	 SET_BIT(SPI1_CR1, 0);
+	 SET_BIT(SPI1_CR1, 1);
+ }
+ // CHON SLAVE OR MASTER
+ // 0 la slave
+ // 1 la master
+ 	 CLR_BIT(SPI1_CR1, 2);
+ 	 GPIOA_CRL &= ~(0xFFFF0000);
+// 0xA = 1010 output mode max speed 2MHz
+ if(0 == tmp->role)
+	 {
+	 GPIOA_CRL |= (0x4U << 16); //NSS slave select PA4
+	 GPIOA_BSRR = (1 << 4);
+	 GPIOA_CRL |= (0x4U << 20); // SCK PA5
+	 GPIOA_CRL |= (0xAU << 24); // MISO PA6
+	 GPIOA_CRL |= (0x4U << 28); // MOSI PA7
+	 }
+ else
+{
+	 SET_BIT(SPI1_CR1, 2);
+	 SPI1_CR1 |= (1 << 9) | (1 << 8);
+	 GPIOA_CRL |= (0x3U << 16); //NSS slave select PA4
+	 // THÊM DÒNG NÀY ĐỂ CS MẶC ĐỊNH LÀ HIGH KHI VỪA KHỞI ĐỘNG
+	      GPIOA_BSRR = (1 << 4);
+	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
+	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
+	 //GPIOA_CRL |= (0x8U << 24); // Doi 0x4 thanh 0x8 (Input with Pull-up/Pull-down) cho PA6
+	    //  GPIOA_BSRR = (1 << 6);
+	 GPIOA_CRL |= (0xAU << 28); // MOSI PA7
+	 switch(tmp->baudrate)
+	 {
+	 case 2:   SPI1_CR1 &= ~(0x7U << 3);break;
+	 case 4:   SPI1_CR1 |= (0x1U << 3); break;
+	 case 8:   SPI1_CR1 |= (0x2U << 3); break;
+	 case 16:  SPI1_CR1 |= (0x3U << 3); break;
+	 case 32:  SPI1_CR1 |= (0x4U << 3); break;
+	 case 64:  SPI1_CR1 |= (0x5U << 3); break;
+	 case 128: SPI1_CR1 |= (0x6U << 3); break;
+	 default:  SPI1_CR1 |= (0x7U << 3); break;
+	 }
+ // Chon dataframe
+ if(8== tmp->dataframe) CLR_BIT(SPI1_CR1,11);
+ else SET_BIT(SPI1_CR1, 11);
+
+ SET_BIT(SPI1_CR1, 6); // enable SPI
+}}
+unsigned char SPI_Transmit_Receive(unsigned char data)
+{
+	while (0 == GET_BIT(SPI1_SR, 1));
+	SPI1_DR = data;
+
+	while (1 != GET_BIT(SPI1_SR, 0));
+
+	return (unsigned char)SPI1_DR;
+}
+void SPI1_Interrupt_Config()
+{
+	if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
+	ENABLE_SPI1_Interrupt_RXNEIE;
+}
+void SPI1_IRQHandler (void)
+{   unsigned int h;
+	if(TXE_SPI1 && (1 == TXEIE_SPI1))
+	{
+	SPI1_DR = data_spi;
+	DISABLE_SPI1_Interrupt_TXEIE ;
+	}
+	if(1 == RXNE_SPI1)
+		{ h = SPI1_DR;
+		 (void)h;
+		}
+}
+\end{lstlisting}
 %-----------------------------------------------------------------
 \subsubsection{Macro File For Registers}
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Registers.}]
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Registers \texttt{.h} file.}]
 #ifndef STM32F103C8T6_REGISTERS_H
 #define STM32F103C8T6_REGISTERS_H
 
@@ -300,138 +404,490 @@ void SPI1_IRQHandler (void);
 #define STK_VAL (*(volatile unsigned long *) (STK_BASE + 0x08))
 #define STK_LOAD (*(volatile unsigned long *) (STK_BASE + 0x04))
 
+// ---------------------------------------
+// 					AFIO
+// ---------------------------------------
+#define AFIO_BASE         0x40010000
+#define AFIO_EVCR         (*(volatile unsigned long *)(AFIO_BASE + 0x00))
+#define AFIO_MAPR         (*(volatile unsigned long *)(AFIO_BASE + 0x04))
+#define AFIO_EXTICR1      (*(volatile unsigned long *)(AFIO_BASE + 0x08))
+#define AFIO_EXTICR2      (*(volatile unsigned long *)(AFIO_BASE + 0x0C))
+#define AFIO_EXTICR3      (*(volatile unsigned long *)(AFIO_BASE + 0x10))
+#define AFIO_EXTICR4      (*(volatile unsigned long *)(AFIO_BASE + 0x14))
+#define AFIO_MAPR2        (*(volatile unsigned long *)(AFIO_BASE + 0x1C))
+
+// ---------------------------------------
+// 				NVIC
+// ---------------------------------------
+#define ICTR              (*(volatile unsigned long *)(0xE000E004))
+
+/* Interrupt Set-Enable Registers */
+#define NVIC_ISER0        (*(volatile unsigned long *)(0xE000E100))
+#define NVIC_ISER1        (*(volatile unsigned long *)(0xE000E104))
+#define NVIC_ISER2        (*(volatile unsigned long *)(0xE000E108))
+#define NVIC_ISER3        (*(volatile unsigned long *)(0xE000E10C))
+#define NVIC_ISER4        (*(volatile unsigned long *)(0xE000E110))
+#define NVIC_ISER5        (*(volatile unsigned long *)(0xE000E114))
+#define NVIC_ISER6        (*(volatile unsigned long *)(0xE000E118))
+#define NVIC_ISER7        (*(volatile unsigned long *)(0xE000E11C))
+
+/* Interrupt Clear-Enable Registers */
+#define NVIC_ICER0        (*(volatile unsigned long *)(0xE000E180))
+#define NVIC_ICER1        (*(volatile unsigned long *)(0xE000E184))
+#define NVIC_ICER2        (*(volatile unsigned long *)(0xE000E188))
+#define NVIC_ICER3        (*(volatile unsigned long *)(0xE000E18C))
+#define NVIC_ICER4        (*(volatile unsigned long *)(0xE000E190))
+#define NVIC_ICER5        (*(volatile unsigned long *)(0xE000E194))
+#define NVIC_ICER6        (*(volatile unsigned long *)(0xE000E198))
+#define NVIC_ICER7        (*(volatile unsigned long *)(0xE000E19C))
+
+/* Interrupt Set-Pending Registers */
+#define NVIC_ISPR0        (*(volatile unsigned long *)(0xE000E200))
+#define NVIC_ISPR1        (*(volatile unsigned long *)(0xE000E204))
+#define NVIC_ISPR2        (*(volatile unsigned long *)(0xE000E208))
+#define NVIC_ISPR3        (*(volatile unsigned long *)(0xE000E20C))
+#define NVIC_ISPR4        (*(volatile unsigned long *)(0xE000E210))
+#define NVIC_ISPR5        (*(volatile unsigned long *)(0xE000E214))
+#define NVIC_ISPR6        (*(volatile unsigned long *)(0xE000E218))
+#define NVIC_ISPR7        (*(volatile unsigned long *)(0xE000E21C))
+
+/* Interrupt Clear-Pending Registers */
+#define NVIC_ICPR0        (*(volatile unsigned long *)(0xE000E280))
+#define NVIC_ICPR1        (*(volatile unsigned long *)(0xE000E284))
+#define NVIC_ICPR2        (*(volatile unsigned long *)(0xE000E288))
+#define NVIC_ICPR3        (*(volatile unsigned long *)(0xE000E28C))
+#define NVIC_ICPR4        (*(volatile unsigned long *)(0xE000E290))
+#define NVIC_ICPR5        (*(volatile unsigned long *)(0xE000E294))
+#define NVIC_ICPR6        (*(volatile unsigned long *)(0xE000E298))
+#define NVIC_ICPR7        (*(volatile unsigned long *)(0xE000E29C))
+
+/* Interrupt Active Bit Registers */
+#define NVIC_IABR0        (*(volatile unsigned long *)(0xE000E300))
+#define NVIC_IABR1        (*(volatile unsigned long *)(0xE000E304))
+#define NVIC_IABR2        (*(volatile unsigned long *)(0xE000E308))
+#define NVIC_IABR3        (*(volatile unsigned long *)(0xE000E30C))
+#define NVIC_IABR4        (*(volatile unsigned long *)(0xE000E310))
+#define NVIC_IABR5        (*(volatile unsigned long *)(0xE000E314))
+#define NVIC_IABR6        (*(volatile unsigned long *)(0xE000E318))
+#define NVIC_IABR7        (*(volatile unsigned long *)(0xE000E31C))
+
 #endif
 \end{lstlisting}
+
 %-----------------------------------------------------------------
 \subsubsection{Macro File For Bitwise Manipulation Of Register}
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Bitwise Manipulation Of Register.}]
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Bitwise Manipulation Of Register \texttt{.h} file.}]
 #ifndef STM32F103C8T6_MACROS_H_
 #define STM32F103C8T6_MACROS_H_
+
+#define _bitmask_1(b1)   (1U << (b1))
+#define _bitmask_2(b1, b2)   (_bitmask_1(b1) | (1U << (b2)))
+#define _bitmask_3(b1, b2, b3)   (_bitmask_2(b1, b2) | (1U << (b3)))
+#define _bitmask_4(b1, b2, b3, b4)   (_bitmask_3(b1, b2, b3) | (1U << (b4)))
+#define _bitmask_5(b1, b2, b3, b4, b5)   (_bitmask_4(b1, b2, b3, b4) | (1U << (b5)))
+#define _bitmask_6(b1, b2, b3, b4, b5, b6)   (_bitmask_5(b1, b2, b3, b4, b5) | (1U << (b6)))
+#define _bitmask_7(b1, b2, b3, b4, b5, b6, b7)   (_bitmask_6(b1, b2, b3, b4, b5, b6) | (1U << (b7)))
+#define _bitmask_8(b1, b2, b3, b4, b5, b6, b7, b8)   (_bitmask_7(b1, b2, b3, b4, b5, b6, b7) | (1U << (b8)))
+#define _bitmask_9(b1, b2, b3, b4, b5, b6, b7, b8, b9)   (_bitmask_8(b1, b2, b3, b4, b5, b6, b7, b8) | (1U << (b9)))
+#define _bitmask_10(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10) (_bitmask_9(b1, b2, b3, b4, b5, b6, b7, b8, b9) | (1U << (b10)))
+#define _bitmask_11(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11) (_bitmask_10(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10) | (1U << (b11)))
+#define _bitmask_12(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12) (_bitmask_11(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11) | (1U << (b12)))
+#define _bitmask_13(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13) (_bitmask_12(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12) | (1U << (b13)))
+#define _bitmask_14(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14) (_bitmask_13(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13) | (1U << (b14)))
+#define _bitmask_15(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15) (_bitmask_14(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14) | (1U << (b15)))
+#define _bitmask_16(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16) (_bitmask_15(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15) | (1U << (b16)))
+#define _bitmask_17(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17) (_bitmask_16(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16) | (1U << (b17)))
+#define _bitmask_18(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18) (_bitmask_17(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17) | (1U << (b18)))
+#define _bitmask_19(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19) (_bitmask_18(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18) | (1U << (b19)))
+#define _bitmask_20(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20) (_bitmask_19(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19) | (1U << (b20)))
+#define _bitmask_21(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21) (_bitmask_20(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20) | (1U << (b21)))
+#define _bitmask_22(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22) (_bitmask_21(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21) | (1U << (b22)))
+#define _bitmask_23(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23) (_bitmask_22(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22) | (1U << (b23)))
+#define _bitmask_24(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24) (_bitmask_23(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23) | (1U << (b24)))
+#define _bitmask_25(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25) (_bitmask_24(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24) | (1U << (b25)))
+#define _bitmask_26(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26) (_bitmask_25(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25) | (1U << (b26)))
+#define _bitmask_27(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27) (_bitmask_26(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26) | (1U << (b27)))
+#define _bitmask_28(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28) (_bitmask_27(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27) | (1U << (b28)))
+#define _bitmask_29(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29) (_bitmask_28(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28) | (1U << (b29)))
+#define _bitmask_30(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30) (_bitmask_29(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29) | (1U << (b30)))
+#define _bitmask_31(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31) (_bitmask_30(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30) | (1U << (b31)))
+#define _bitmask_32(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31, b32) (_bitmask_31(b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b24, b25, b26, b27, b28, b29, b30, b31) | (1U << (b32)))
+
+#define _dispatcher_macro_bitmask(_1, _2, _3, _4, _5, _6, _7, _8, _9, _10, _11, _12, _13, _14, _15, _16, _17, _18, _19, _20, _21, _22, _23, _24, _25, _26, _27, _28, _29, _30, _31, _32, NAME, ...) NAME
+
+#define _bits(...) _dispatcher_macro_bitmask(__VA_ARGS__, _bitmask_32, _bitmask_31, _bitmask_30, _bitmask_29, _bitmask_28, _bitmask_27, _bitmask_26, _bitmask_25, _bitmask_24, _bitmask_23, _bitmask_22, _bitmask_21, _bitmask_20, _bitmask_19, _bitmask_18, _bitmask_17, _bitmask_16, _bitmask_15, _bitmask_14, _bitmask_13, _bitmask_12, _bitmask_11, _bitmask_10, _bitmask_9, _bitmask_8, _bitmask_7, _bitmask_6, _bitmask_5, _bitmask_4, _bitmask_3, _bitmask_2, _bitmask_1)(__VA_ARGS__)
+#define _field_bitmask(START, END) 0xFFFFFFFFU >> 31 - (END) & 0xFFFFFFFFU << (START)
+
+// ---------------------------------------
+// 				Useful macros
+// ---------------------------------------
 
 #define SET_BIT(REG32, BITPOS) ((REG32) |= 1U << (BITPOS))
 #define CLR_BIT(REG32, BITPOS) ((REG32) &= ~(1U << (BITPOS)))
 #define TOG_BIT(REG32, BITPOS) ((REG32) ^= 1U << (BITPOS))
 #define GET_BIT(REG32, BITPOS) ((REG32) >> (BITPOS) & 1U)
 
+#define SET_BITS(REG32, ...) ((REG32) |= _bits(__VA_ARGS__))
+#define CLR_BITS(REG32, ...) ((REG32) &= ~(_bits(__VA_ARGS__)))
+#define TOG_BITS(REG32, ...) ((REG32) ^= _bits(__VA_ARGS__))
+
+#define SET_ALL_BITS(REG32) ((REG32) = 0xFFFFFFFFU)
+#define CLR_ALL_BITS(REG32) ((REG32) = 0x00000000U)
+
+#define WAIT_UNTIL_BIT_SET(REG32, BITPOS) while(!GET_BIT(REG32, BITPOS))
+#define WAIT_UNTIL_BIT_CLR(REG32, BITPOS) while(GET_BIT(REG32, BITPOS))
+
+#define MODIFY_FIELD(REG32, START, END, VALUE) ((REG32) = (((REG32) & ~(_field_bitmask(START, END))) | ((VALUE) << (START) & _field_bitmask(START, END))))
+#define READ_FIELD(REG32, START, END) ((REG32) >> (START) & 0xFFFFFFFFU >> 31 - (END) + (START))
+
 #endif /* STM32F103C8T6_MACROS_H_ */
 \end{lstlisting}
+
 %-----------------------------------------------------------------
-\newpage
 \subsection{Main Files}
-\subsubsection{Implementation Of SPI1 Configuration And Communication Functions}
+\subsubsection{Implementation Of SPI1 Configuration And Communication Functions For Micro Card Adapter}
 
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={Implementation Of SPI1 Configuration And Communica-
-tion Functions.}]
+tion Functions For Micro Card Adapter \texttt{.h} file.}]
 
-#include "stm32f103c8t6_spi.h"
+#ifndef MODULE_SD_H_
+#define MODULE_SD_H_
+#include "stm32f103c8t6_macros.h"
+#include "stm32f103c8t6_SPI.h"
 
-//=======
-#ifndef STM32F103C8T6_SPI_H
-#define STM32F103C8T6_SPI_H
+#define CMD0	0 	//Reset the SD
+#define CMD8	8	//Kiem tra dien ap 3.3V
+#define CMD24	24	//Ghi 1 khoi 512byte vao the
+#define CMD55	55	//Ho tro lenh ACMD41
+#define ACMD41	41	//Khoi tao bo nho Flash
+#define CMD17 17
+#define CMD24 24
 
-#include <stm32f103c8t6_registers.h>
-#include <stm32f103c8t6_macros.h>
+#define CS_LOW()  (GPIOA_BSRR = (1 << 20)) // Reset PA4 (Clear to 0)
+#define CS_HIGH() (GPIOA_BSRR = (1 << 4))  // Set PA4 (Set to 1)
+
+unsigned char SD_SendCommand(unsigned char cmd, unsigned int arg, unsigned char crc); 
+unsigned char SD_Init(void);
 
 
-extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
-//>>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
-void SPI1_Init(SPI_config *tmp ) {
 
- SET_BIT(RCC_APB2ENR, 12); // set CLK
- // Chonj mode
- if(0 == tmp->mode)
-	 {CLR_BIT(SPI1_CR1,0);
-	 CLR_BIT(SPI1_CR1,1);}
+unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer);
+unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer);
 
- else if (1 == tmp->mode) {
-	 SET_BIT(SPI1_CR1, 0);
-	 CLR_BIT(SPI1_CR1, 1);
- }
- else if (2 == tmp->mode)
-	 {
-	 CLR_BIT(SPI1_CR1, 0);
-	 SET_BIT(SPI1_CR1, 1);
-	 }
- else // mode 3
- {
-	 SET_BIT(SPI1_CR1, 0);
-	 SET_BIT(SPI1_CR1, 1);
- }
- // CHON SLAVE OR MASTER
- // 0 la slave
- // 1 la master
- 	 CLR_BIT(SPI1_CR1, 2);
- 	 GPIOA_CRL &= ~(0xFFFF000);
-// 0xA = 1010 output mode max speed 2MHz
- if(0 == tmp->role)
-	 {
-	 GPIOA_CRL |= (0x4U << 16); //NSS slave select PA4
-	 GPIOA_CRL |= (0x4U << 20); // SCK PA5
-	 GPIOA_CRL |= (0xAU << 24); // MISO PA6
-	 GPIOA_CRL |= (0x4U << 28); // MOSI PA7
-	 }
- else
-{
-	 SET_BIT(SPI1_CR1, 2);
-	 GPIOA_CRL |= (0xAU << 16); //NSS slave select PA4
-	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
-	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
-	 GPIOA_CRL |= (0xAU << 28); // MOSI PA7
-	 switch(tmp->baudrate)
-	 {
-	 case 2:   SPI1_CR1 &= ~(0x7U << 3);break;
-	 case 4:   SPI1_CR1 |= (0x1U << 3); break;
-	 case 8:   SPI1_CR1 |= (0x2U << 3); break;
-	 case 16:  SPI1_CR1 |= (0x3U << 3); break;
-	 case 32:  SPI1_CR1 |= (0x4U << 3); break;
-	 case 64:  SPI1_CR1 |= (0x5U << 3); break;
-	 case 128: SPI1_CR1 |= (0x6U << 3); break;
-	 default:  SPI1_CR1 |= (0x7U << 3); break;
-	 }
- // Chon dataframe
- if(8== tmp->dataframe) CLR_BIT(SPI1_CR1,11);
- else SET_BIT(SPI1_CR1, 11);
+#endif /* MODULE_SD_H_ */
+\end{lstlisting}
 
- SET_BIT(SPI1_CR1, 6); // enable SPI
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Implementation Of SPI1 Configuration And Communica-
+tion Functions For Micro Card Adapter \texttt{.c} file.}]
+
+#include"module_sd.h"
+
+
+unsigned char SD_SendCommand(unsigned char cmd, unsigned int arg, unsigned char crc) {
+    unsigned char response;
+
+    SPI_Transmit_Receive(0xFF);
+
+    SPI_Transmit_Receive(cmd | 0x40);
+
+    SPI_Transmit_Receive((unsigned char)(arg >> 24));
+    SPI_Transmit_Receive((unsigned char)(arg >> 16));
+    SPI_Transmit_Receive((unsigned char)(arg >> 8));
+    SPI_Transmit_Receive((unsigned char)arg);
+
+    SPI_Transmit_Receive(crc);
+
+    unsigned int timeout = 1000;
+    do {
+        response = SPI_Transmit_Receive(0xFF);
+        timeout--;
+    } while (((response & 0x80) != 0) && (timeout > 0));
+
+    return response;
 }
-unsigned char SPI_Transmit_Receive(unsigned char data)
-{
-	while (0 == GET_BIT(SPI1_SR, 1));
-	SPI1_DR = data;
 
-	while (1 != GET_BIT(SPI1_SR, 0));
+unsigned char SD_Init(void) {
+    unsigned char res;
+    unsigned int timeout;
 
-	return (unsigned char)SPI1_DR;
+    CS_HIGH();
+    for(int i = 0; i < 10; i++) {
+        SPI_Transmit_Receive(0xFF); // 10 byte * 8 bit = 80 xung clock
+    }
+
+    do
+    {
+    CS_LOW(); 
+    res = SD_SendCommand(CMD0, 0, 0x95);
+    CS_HIGH(); 
+    SPI_Transmit_Receive(0xFF);
+    }while (res != 0x01) ; 
+
+    CS_LOW();
+    res = SD_SendCommand(CMD8, 0x000001AA, 0x87);
+
+    SPI_Transmit_Receive(0xFF);
+    SPI_Transmit_Receive(0xFF);
+    SPI_Transmit_Receive(0xFF);
+    SPI_Transmit_Receive(0xFF);
+    CS_HIGH();
+
+    timeout = 0xFFFF;;
+    do {
+        CS_LOW();
+        SD_SendCommand(CMD55, 0, 0x01);
+        CS_HIGH();
+
+        SPI_Transmit_Receive(0xFF); 
+
+        CS_LOW();
+        res = SD_SendCommand(ACMD41, 0x40000000, 0x01);
+        CS_HIGH();
+
+        timeout--;
+        if(timeout == 0) return 2; 
+
+    } while (res != 0x00); 
+
+    SPI_Transmit_Receive(0xFF);
+
+    return 0; 
 }
-void SPI1_Interrupt_Config()
-{
-	if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
-	ENABLE_SPI1_Interrupt_RXNEIE;
-}
-void SPI1_IRQHandler (void)
-{   unsigned int h;
-	if(TXE_SPI1 && (1 == TXEIE_SPI1))
-	{
-	SPI1_DR = data_spi;
-	DISABLE_SPI1_Interrupt_TXEIE ;
+
+
+unsigned char SDCard_ReadSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer) {
+	unsigned char res;
+	unsigned int i;
+   CS_LOW();
+	res = SD_SendCommand(CMD17, dataAddress, 0x00);
+	if (res != 0x00)  { CS_HIGH(); return res;}}
+
+	do {
+	        res = SPI_Transmit_Receive(0xFF); 
+	} while (res != 0xFE);
+
+	for (i = 0; i < 512; i++) {
+		dataBuffer[i] = SPI_Transmit_Receive(0xFF);
 	}
-	if(1 == RXNE_SPI1)
-		{ h = SPI1_DR;
-		
-		 (void)h;
-		}
+
+	SPI_Transmit_Receive(0xFF); 
+	SPI_Transmit_Receive(0xFF);
+    CS_HIGH();
+    SPI_Transmit_Receive(0xFF);
+	return 0;
 }
-#endif
+
+
+unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataBuffer) {
+	unsigned char res;
+	unsigned int i;
+
+    CS_LOW();
+
+	res = SD_SendCommand(CMD24, dataAddress, 0x00);
+	if (res != 0x00) {
+        CS_HIGH();
+        return res;
+    }
+
+	SPI_Transmit_Receive(0xFF);
+
+	SPI_Transmit_Receive(0xFE);
+
+	for (i = 0; i < 512; i++) {
+		SPI_Transmit_Receive(dataBuffer[i]);
+	}
+
+	SPI_Transmit_Receive(0xFF);
+	SPI_Transmit_Receive(0xFF);
+
+	res = SPI_Transmit_Receive(0xFF);
+
+	if ((res & 0x1F) != 0x05) {
+        CS_HIGH();
+		return res; 
+	}
+
+    
+    while (SPI_Transmit_Receive(0xFF) == 0x00);
+
+    CS_HIGH();
+
+    SPI_Transmit_Receive(0xFF);
+
+	return 0xE5;
+}
 \end{lstlisting}
 %-----------------------------------------------------------------
 \subsection{Main Function}
 \subsubsection{Main Function}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={Main Function.}]
 
-unsigned char data_spi;
+#include "stm32f103c8t6_spi.h"
+#include "module_sd.h"
+#include "stm32f103c8t6_registers.h"
+
+// 1. ENTER YOUR SECTOR COORDINATES HERE (Taken from HxD software)
+unsigned int current_sector = 67200;
+unsigned int sector_txt = 32896;
+// 2. The array is required to be 512 bytes long to send via CMD24.
+unsigned char tx_buffer[512];
+char read_buffer[512];
+char write_buffer[512];
+char uint2str_buffer[512];
+unsigned char success = 2;
+unsigned char ok = 1;
+unsigned char init_status = 1 ;
+unsigned char read;
+unsigned char result;
+// ==========================================
+// CUSTOM FUNCTIONS (AS A REPLACEMENT FOR THE STANDARD C LIBRARY)
+// ==========================================
+
+// Write function to count the length of a string (replace strlen).
+unsigned int custom_strlen(const char *str) {
+    unsigned int len = 0;
+    while (str[len] != '\0') {
+        len++;
+    }
+    return len;
+}
+char* strrev(char* str) {
+	char *strtmp = str, *start = str, c;
+
+	if (!str || !*str) return str;
+
+	while (*str != '\0') str++;
+	while (strtmp < str) {
+		c = *strtmp;
+		*strtmp++ = *--str;
+		*str = c;
+	}
+	return start;
+}
+unsigned long long str2uint(const char * str) {
+	unsigned long long ans = 0ULL;
+	while (*str != '\0') {
+		ans *= 10ULL;
+		ans += *str++ - '0';
+	}
+	return ans;
+}
+
+long long str2int(const char * str) {
+	if (*str == '+') return (long long)str2uint(str + 1);
+	else if (*str == '-') return -(long long)str2uint(str + 1);
+	else return (long long)str2uint(str);
+}
+
+char* uint2str(unsigned long long num, char* resultBuffer) {
+	char* start = resultBuffer;
+	if (!num) *resultBuffer++ = '0'; // Handle zero
+	while (num) *resultBuffer++ = num % 10 + '0', num /= 10;
+	*resultBuffer = '\0';
+	strrev(start); // Pass the saved start pointer
+	return start;
+}
+
+// ==========================================
+// MAIN FUNCTION
+// ==========================================
+
 int main(void)
 {
-    /* Loop forever */
-	for(;;);
-}
+    // 3. INITIALIZE SPI USING STRUCTURE
+    SPI_config mySPI;
+    mySPI.mode = 0;        // Mode 0 (CPOL=0, CPHA=0) is the standard for SD cards.
+    mySPI.role = 1;        // Master
+    mySPI.dataframe = 8;   // 8-bit
+    mySPI.baudrate = 256;  // Start with the slowest speed for safe initialization.
+
+    SPI1_Init(&mySPI);
+
+    //Turn on Clock for PORT C (If use PC13 to flash LED signals)
+    SET_BIT(RCC_APB2ENR, 4);
+    GPIOC_CRH &= ~(0xF << 20);
+    GPIOC_CRH |= (0x2 << 20); // PC13 Output Push-pull
+    SET_BIT(GPIOC_BSRR, 13);  // Turn off LED PC13 (High level means off)
+
+    // 4. PREPARE A 512-BYTE PACKET MANUALLY
+	// Run a loop to insert the Hex code 0x20 (space) into 512 memory locations (Replace memset)
+    for (unsigned int i = 0; i < 512; i++) {
+        tx_buffer[i] = 0x20;
+    }
+    // 1. PREPARE YOUR TEXT (A \r\n at the end is mandatory for a line break)
+        char test_msg[] = "HELLO BARE METAL STM32 - NO STANDARD LIBS - TEST 001!!!\r\n";
+        unsigned int msg_length = custom_strlen(test_msg);
+
+        // (Initialize SD card)
+        init_status = SD_Init();
+        if (init_status == 0)
+        {
+            // 2. READ THE SECONDARY FILE (TO GET THE MAIN SECTOR)
+            read = SDCard_ReadSingleBlock(sector_txt, read_buffer);
+            if(read == 0) {
+                for(unsigned int c = 0; c < 512; c++) {
+                    if(read_buffer[c] < '0' || read_buffer[c] > '9') {read_buffer[c] = '\0'; break;}
+                }
+                current_sector = str2uint(read_buffer);
+            }
+
+            // =========================================================
+            // READ-MODIFIED-WRITE ALGORITHM
+    		=========================================================
+
+            // A. Read the current data sector to tx_buffer SDCard_ReadSingleBlock(current_sector, tx_buffer)
+
+            // B. Find the end position of the old data (Look for byte 0x00 or 0xFF)
+            unsigned int end_pos = 0;
+            while (end_pos < 512 && tx_buffer[end_pos] != 0x00 && tx_buffer[end_pos] != 0xFF) {
+                end_pos++;
+            }
+
+            // C. Check if there's enough space in this sector to insert a new sentence.
+            if (end_pos + msg_length < 512) {
+                // C1. If there is still room -> directly append the text to the end of the old data.
+                for (unsigned int i = 0; i < msg_length; i++) {
+                    tx_buffer[end_pos + i] = test_msg[i];
+                }
+
+                // Remove all extra bytes to 0x00 (to prevent Excel from printing junk files).
+                for (unsigned int i = end_pos + msg_length; i < 512; i++) {
+                    tx_buffer[i] = 0x00;
+                }
+
+                // Overwrite that same Sector
+                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+            } else {
+                // C2. If there is NO MORE SPACE (Sector is full by 512 bytes) -> Jump to a new Sector
+                current_sector++;
+
+                // Create a clean, fresh new area.
+                for (unsigned int i = 0; i < 512; i++) tx_buffer[i] = 0x00;
+
+                // Insert text at the beginning of the new array.
+                for (unsigned int i = 0; i < msg_length; i++) {
+                    tx_buffer[i] = test_msg[i];
+                }
+
+                // Shoot down the new Sector
+                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+                //AND NOW WE NEED TO UPDATE THE SECONDARY FILE
+                if (result == 0xE5) {
+                    for(int i = 0; i < 512; i++) uint2str_buffer[i] = 0x00;
+                    uint2str(current_sector, uint2str_buffer);
+                    SD_WriteSingleBlock(sector_txt, (unsigned char*)uint2str_buffer);
+                }
+            }
+
+            // =========================================================
+
+            if (result == 0xE5) {
+                SET_BIT(GPIOC_BSRR, 13 + 16); 
+            }
+        }
+        while(1) ;
+    }
 \end{lstlisting}
