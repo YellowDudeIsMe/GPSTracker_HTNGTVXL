@@ -15,10 +15,96 @@
  *
  ******************************************************************************
  */
+#include "stm32f103c8t6_spi.h"
+#include "stm32f103c8t6_macros.h"
+#include "stm32f103c8t6_registers.h"
 
-unsigned char data_spi;// bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
-int main(void)
+#define PB12 GET_BIT(GPIOB_IDR, 12)
+#define PB13 GET_BIT(GPIOB_ODR, 13)
+#define PC13 GET_BIT(GPIOB_ODR, 13)
+#define PB0 GET_BIT(GBIOB_IDR, 0)
+#define PR_PB0 GET_BIT(EXTI_PR, 0)
+
+#define DISABLE_SPI CLR(RCC_APB2ENR, 12)
+#define CLEAR_PB12 GPIOB_IDR &= ~(1<<12)
+#define CLEAR_PB13 GPIOB_ODR &= ~(1<<13)
+SPI_config spi1;
+unsigned long long size;
+char text[] = "ABCD";
+char feedback[] = "OK";
+void EXTI0_IRQHandler(void)
 {
-    /* Loop forever */
-	for(;;);
+	if(1 == PR_PB0)
+	{
+	spi1.role ^= 1U;
+	GPIOB_ODR ^= (1<<13);
+	}
+	SET_BITS(EXTI_PR, 0);
+}
+int main()
+{
+	SET_BITS(RCC_APB2ENR, 0,3,4,12);
+	CLR_BITS(AFIO_EXTICR1, 0,1,2,3);
+	SET_BIT(AFIO_EXTICR1, 0);
+	CLR_BITS(GPIOB_CRL, 0,1,2,3);
+	SET_BIT(GPIOB_CRL, 3);
+	CLR_BITS(GPIOB_CRH, 16,17,18,19,20,21,22,23);
+	SET_BITS(GPIOB_CRH, 19); // SET PB12 la input
+	SET_BITS(GPIOB_ODR, 12); // SET PB12 la input pull up --> khi nhan nut keo xuong GND --> Falling edge
+	SET_BITS(GPIOB_CRH, 21); // SET PB13 la ouput
+	CLR_BITS(GPIOC_CRH, 20,21,22,23);
+	SET_BITS(GPIOC_CRH, 21); // SET PC13 la output
+
+	// CAU HINH EXTI LINE 0
+	SET_BITS(EXTI_IMR, 0);
+	SET_BITS(EXTI_FTSR, 0);
+	SET_BITS(EXTI_PR, 0);
+	SET_BITS(NVIC_ISER0, 6); // SET NVIC CHO LINE EXTI0
+
+	spi1.mode = 0;
+	spi1.role = SPI_SlaveRole;
+	spi1.dataframe = 8;
+	spi1.baudrate =  32;
+
+	SPI1_Init(spi1);
+while(1)
+{
+	if(!spi1.role && 1 == PB13 && 0 == PB12)
+	{
+		DISABLE_SPI;
+		CLEAR_PB13;
+		SPI1_Init(spi1);
+	}
+	else if(1 == PB12 && 0 == PB13)
+	{
+		DISABLE_SPI;
+		spi1.role ^= 1U;
+		CLEAR_PB13;
+		CLEAR_PB12;
+		SPI_Init(spi1);
+	}
+	else
+	{
+		CLEAR_PB13;
+		CLEAR_PB12;
+	}
+
+	if(SPI_SlaveRole == spi1.role)
+	{
+		size = strlen(text);
+		for(unsigned int i = 0; i<size;i++)
+		{
+		SPI_Transmit_Receive(text[i]);
+		}
+	}
+	else
+	{
+		size = strlen(feedback);
+		for(unsigned int i = 0; i<size;i++)
+			{
+				SPI_Transmit_Receive(feedback[i]);
+			}
+
+	}
+}
 }
