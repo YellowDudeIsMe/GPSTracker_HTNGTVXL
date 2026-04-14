@@ -6,7 +6,10 @@
 % -Src: module_sd, spi, main
 %.h chứa nguyên mẫu hàm .c chứa định nghĩa hàm / 
 %-----------------------------------------------------------------
-The reason why we split the files into \texttt{.c} file and \texttt{.h} file is an optimal method for improving system performance. The \texttt{.h}header file acts as an interface for declaring functions, allowing other modules to easily connect without needing to know the internal implementation details. Meanwhile, the \texttt{.c} file contains specific logic definitions, helping to secure the source code and separate the "contract" from the "implementation." This structure allows the compiler to work independently on each module, significantly reducing the time spent recompiling the entire project when minor changes occur. Importantly, this method prevents duplicate definition errors (Multiple Definition) when linking object files during the build process. Finally, file separation facilitates maintenance, upgrades, and reuse of the source code library in future projects. 
+The reason why we split the files into \texttt{.c} file and \texttt{.h} file is an optimal method for improving system performance. The header file (.h) contains macro definitions,
+data structures, and function prototypes, while the source file (.c) implements the SPI
+functionalities.
+
 \subsubsection{Macro File For SPI Configuration}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration \texttt{.h} file.}]
 #ifndef STM32F103C8T6_SPI_H
@@ -99,7 +102,7 @@ void SPI1_Init(SPI_config *tmp ) {
 	 SET_BIT(SPI1_CR1, 2);
 	 SPI1_CR1 |= (1 << 9) | (1 << 8);
 	 GPIOA_CRL |= (0x3U << 16); //NSS slave select PA4
-	 // THÊM DÒNG NÀY ĐỂ CS MẶC ĐỊNH LÀ HIGH KHI VỪA KHỞI ĐỘNG
+	 
 	      GPIOA_BSRR = (1 << 4);
 	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
 	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
@@ -150,6 +153,64 @@ void SPI1_IRQHandler (void)
 		}
 }
 \end{lstlisting}
+
+SPI (Serial Peripheral Interface) is a synchronous serial communication protocol that consists of one Master device and one or more Slave devices. The main signals include NSS (Chip Select), SCK (Clock), MOSI, and MISO.
+
+Several macros are defined to simplify interrupt control and status checking:
+
+\begin{itemize}
+    \item \texttt{ENABLE\_SPI1\_Interrupt\_TXEIE}: Enables interrupt when the transmit buffer is empty.
+    \item \texttt{ENABLE\_SPI1\_Interrupt\_RXNEIE}: Enables interrupt when data is received.
+    \item \texttt{TXE\_SPI1}: Checks if the transmit buffer is empty.
+    \item \texttt{RXNE\_SPI1}: Checks if received data is available.
+\end{itemize}
+
+The global variable \texttt{data\_spi} is declared for use in interrupt-based transmission.
+
+The enum \texttt{SPI\_role} defines whether the SPI operates as a Master or a Slave.
+
+The structure \texttt{SPI\_config} contains configuration parameters:
+\begin{itemize}
+    \item \texttt{mode}: SPI mode (0 to 3).
+    \item \texttt{role}: Master or Slave.
+    \item \texttt{dataframe}: Data size (8-bit or 16-bit).
+    \item \texttt{baudrate}: Communication speed.
+\end{itemize}
+
+The function \texttt{SPI1\_Init()} initializes the SPI1 peripheral based on the provided configuration.
+
+First, the clock for SPI1 and GPIOA is enabled by setting the corresponding bits in the RCC register.
+
+Next, the SPI mode (0–3) is configured by adjusting the CPOL and CPHA bits in the \texttt{SPI1\_CR1} register.
+
+Then, the device role is selected. If configured as Master, the MSTR bit is set and software management of NSS is enabled.
+
+GPIO pins PA4 to PA7 are configured for SPI functionality:
+\begin{itemize}
+    \item PA4: NSS (Chip Select)
+    \item PA5: SCK
+    \item PA6: MISO
+    \item PA7: MOSI
+\end{itemize}
+
+The baud rate is configured using the BR[2:0] bits in the \texttt{SPI1\_CR1} register, which determine the clock division factor.
+
+The data frame format is selected using the DFF bit:
+\begin{itemize}
+    \item 0: 8-bit data
+    \item 1: 16-bit data
+\end{itemize}
+
+Finally, the SPI peripheral is enabled by setting the SPE bit.
+
+The function \texttt{SPI\_Transmit\_Receive()} performs data transmission and reception using a polling mechanism. It waits until the transmit buffer is empty, writes data to the \texttt{SPI1\_DR} register, then waits until data is received. The received data is returned from the same register.
+
+The function \texttt{SPI1\_Interrupt\_Config()} enables SPI interrupts. The TXE interrupt is enabled when the transmit buffer is ready, and the RXNE interrupt is enabled when data is received.
+
+The interrupt handler \texttt{SPI1\_IRQHandler()} is executed when an SPI interrupt occurs. When the TXE flag is set, the data stored in \texttt{data\_spi} is written to the data register for transmission, and the TXE interrupt is disabled to prevent repeated triggering.
+
+When the RXNE flag is set, the received data is read from the \texttt{SPI1\_DR} register to clear the interrupt flag. A temporary variable is used to avoid compiler warnings.
+\newpage
 %-----------------------------------------------------------------
 \subsubsection{Macro File For Registers}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Registers \texttt{.h} file.}]
@@ -474,6 +535,45 @@ void SPI1_IRQHandler (void)
 #endif
 \end{lstlisting}
 
+This header file defines memory-mapped register addresses for the STM32F103C8T6 microcontroller. It provides direct access to hardware peripherals by mapping their registers to specific memory locations using pointer dereferencing.
+
+Each peripheral is assigned a base address, and individual registers are accessed by adding an offset to this base address. All registers are defined as \texttt{volatile unsigned long} pointers to ensure that the compiler does not optimize away repeated accesses, since these values may change due to hardware behavior.
+
+\vspace{0.5em}
+The Reset and Clock Control (RCC) section defines registers used to enable and configure peripheral clocks. For example, \texttt{RCC\_APB2ENR} and \texttt{RCC\_APB1ENR} are used to enable clock signals for peripherals connected to the APB2 and APB1 buses, respectively.
+
+\vspace{0.5em}
+The General Purpose Input/Output (GPIO) section defines registers for ports A, B, and C. Each port includes configuration registers (\texttt{CRL}, \texttt{CRH}), input data register (\texttt{IDR}), output data register (\texttt{ODR}), and bit set/reset register (\texttt{BSRR}). These registers allow configuration of pin modes and direct control of input/output signals.
+
+\vspace{0.5em}
+The USART/UART section defines registers for serial communication peripherals such as USART1, USART2, USART3, UART4, and UART5. Important registers include:
+\begin{itemize}
+    \item \texttt{SR}: Status register
+    \item \texttt{DR}: Data register
+    \item \texttt{BRR}: Baud rate register
+    \item \texttt{CR1, CR2, CR3}: Control registers
+\end{itemize}
+These registers are used to configure communication parameters and handle data transmission and reception.
+
+\vspace{0.5em}
+The SPI section defines registers for SPI1, SPI2, and SPI3 peripherals. Key registers include:
+\begin{itemize}
+    \item \texttt{CR1, CR2}: Control registers
+    \item \texttt{SR}: Status register
+    \item \texttt{DR}: Data register
+\end{itemize}
+These registers are essential for configuring SPI communication modes and managing data transfer.
+
+The I2C section provides register definitions for I2C1 and I2C2. These registers control start/stop conditions, addressing, data transfer, and status monitoring for I2C communication.
+
+The Timer (TIM) section defines registers for timers TIM1 to TIM4. These registers support various timing operations such as counting, input capture, output compare, and PWM generation. Key registers include control registers (\texttt{CR1, CR2}), status register (\texttt{SR}), prescaler (\texttt{PSC}), auto-reload register (\texttt{ARR}), and capture/compare registers (\texttt{CCR}).
+
+The SysTick timer section defines registers used for system timing and delay generation. The registers \texttt{STK\_CTRL}, \texttt{STK\_LOAD}, and \texttt{STK\_VAL} are used to configure and monitor the SysTick timer.
+
+The Alternate Function I/O (AFIO) section includes registers used to remap peripheral functions and configure external interrupt lines.
+
+Finally, the Nested Vectored Interrupt Controller (NVIC) section defines registers used to manage interrupts. These include registers for enabling/disabling interrupts (\texttt{ISER}, \texttt{ICER}), setting/clearing pending flags (\texttt{ISPR}, \texttt{ICPR}), and checking active interrupts (\texttt{IABR}).
+
 %-----------------------------------------------------------------
 \subsubsection{Macro File For Bitwise Manipulation Of Register}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For Bitwise Manipulation Of Register \texttt{.h} file.}]
@@ -542,6 +642,44 @@ void SPI1_IRQHandler (void)
 
 #endif /* STM32F103C8T6_MACROS_H_ */
 \end{lstlisting}
+
+This header file defines a collection of macros to simplify low-level register manipulation for the STM32F103C8T6 microcontroller. These macros provide an abstraction layer for bitwise operations, improving code readability and reducing repetitive operations when working directly with hardware registers.
+
+The first group of macros, named \texttt{\_bitmask\_n}, is used to generate bitmasks for multiple bit positions. Each macro combines individual bits using the bitwise OR operation. For example, \texttt{\_bitmask\_3(b1, b2, b3)} creates a mask with three bits set at positions \texttt{b1}, \texttt{b2}, and \texttt{b3}. These macros are defined recursively, where each macro builds upon the previous one.
+
+To support variable numbers of arguments, a dispatcher macro \texttt{\_dispatcher\_macro\_bitmask} is used. It selects the correct \texttt{\_bitmask\_n} macro depending on the number of parameters provided. The macro \texttt{\_bits(...)} serves as a user-friendly interface, allowing the programmer to generate a bitmask from an arbitrary number of bit positions.
+
+The macro \texttt{\_field\_bitmask(START, END)} generates a continuous bitmask from bit position \texttt{START} to \texttt{END}. This is useful when working with multi-bit fields inside registers.
+
+The second group of macros provides commonly used bit manipulation operations:
+
+\begin{itemize}
+    \item \texttt{SET\_BIT}: Sets a specific bit in a register.
+    \item \texttt{CLR\_BIT}: Clears a specific bit.
+    \item \texttt{TOG\_BIT}: Toggles a specific bit.
+    \item \texttt{GET\_BIT}: Reads the value of a specific bit.
+\end{itemize}
+
+These macros operate on 32-bit registers and use standard bitwise operators such as shift (\texttt{<<}) and AND/OR operations.
+
+Additional macros allow manipulation of multiple bits simultaneously:
+
+\begin{itemize}
+    \item \texttt{SET\_BITS}: Sets multiple bits using a generated bitmask.
+    \item \texttt{CLR\_BITS}: Clears multiple bits.
+    \item \texttt{TOG\_BITS}: Toggles multiple bits.
+\end{itemize}
+
+There are also macros for setting or clearing all bits of a register:
+
+\begin{itemize}
+    \item \texttt{SET\_ALL\_BITS}: Sets all bits to 1.
+    \item \texttt{CLR\_ALL\_BITS}: Clears all bits to 0.
+\end{itemize}
+
+The macros \texttt{WAIT\_UNTIL\_BIT\_SET} and \texttt{WAIT\_UNTIL\_BIT\_CLR} implement simple polling mechanisms. They repeatedly check a specific bit until it reaches the desired state, which is useful for synchronization with hardware events.
+
+Finally, the macros \texttt{MODIFY\_FIELD} and \texttt{READ\_FIELD} are used to manipulate multi-bit fields within a register. \texttt{MODIFY\_FIELD} clears the target field and writes a new value, while \texttt{READ\_FIELD} extracts the value of a field by shifting and masking.
 
 %-----------------------------------------------------------------
 \subsection{Main Files}
