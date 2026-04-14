@@ -37,6 +37,15 @@
 #define GPIOC_ODR (*(volatile unsigned long *) (GPIOC_BASE + 0x0C))
 #define GPIOC_BSRR (*(volatile unsigned long *) (GPIOC_BASE + 0x10))
 
+// EXTI
+#define EXTI_BASE 0x40010400
+#define EXTI_IMR   (*(volatile unsigned long *) (EXTI_BASE + 0x00))
+#define EXTI_EMR   (*(volatile unsigned long *) (EXTI_BASE + 0x04))
+#define EXTI_RTSR  (*(volatile unsigned long *) (EXTI_BASE + 0x08))
+#define EXTI_FTSR  (*(volatile unsigned long *) (EXTI_BASE + 0x0C))
+#define EXTI_SWIER (*(volatile unsigned long *) (EXTI_BASE + 0x10))
+#define EXTI_PR    (*(volatile unsigned long *) (EXTI_BASE + 0x14))
+
 // ---------------------------------------
 // 				U(S)ART
 // ---------------------------------------
