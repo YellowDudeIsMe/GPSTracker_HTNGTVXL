@@ -8,6 +8,7 @@
 #include "mcu_uart.h"
 
 void UART_Init(UART_Config *tmp) {
+	unsigned int baseAddress = tmp->baseAddress;
 	UART_Flag flags = tmp->flags;
 	UART_StopBit stopBit = tmp->stopBit;
 	unsigned int baudrate = tmp->baudrate;
@@ -15,13 +16,36 @@ void UART_Init(UART_Config *tmp) {
 	float USARTDIV_Raw;
 	unsigned int USARTDIV_Mantissa, USARTDIV_Fraction;
 
-	 SET_BIT(RCC_APB2ENR, 14); // set CLK
-	 SET_BIT(USART1_CR1, 13);  // enable USART1
+	switch (baseAddress) {
+		case USART1_BASE:
+			SET_BIT(RCC_APB2ENR, 14);
+			break;
+		case USART2_BASE:
+			SET_BIT(RCC_APB1ENR, 17);
+			break;
+		case USART3_BASE:
+			SET_BIT(RCC_APB1ENR, 18);
+			break;
+		case UART4_BASE:
+			SET_BIT(RCC_APB1ENR, 19);
+			break;
+		case UART5_BASE:
+			SET_BIT(RCC_APB1ENR, 20);
+			break;
+		default:
+			return;
+	}
 
-	 // Configure the pins for communication
+	if (baseAddress == USART1_BASE) SET_BIT(RCC_APB2ENR, 14);
+	else SET_BIT(RCC_APB1ENR) // set CLK
 
 
-	 // Configure the dataframe
+	SET_BIT(USART_CR1(baseAddress), 13);  // enable USART1
+
+	// Configure the pins for communication
+	USART_SR(baseAddress)
+
+	// Configure the dataframe
 	if (flags & UART_HAS_PARITY_BIT) {
 		if (flags & UART_IS_ODD_PARITY) {
 			SET_BIT(USART1_CR1, 9);

@@ -23,6 +23,7 @@ typedef enum {
 } UART_StopBit;
 
 typedef struct {
+	unsigned int baseAddress;
 	UART_Flag flags;
 	UART_StopBit stopBit;
 	unsigned int baudrate;
