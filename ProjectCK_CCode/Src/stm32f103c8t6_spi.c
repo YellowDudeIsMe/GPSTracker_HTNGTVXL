@@ -88,16 +88,16 @@ void SPI1_Interrupt_Config()
 	if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
 	ENABLE_SPI1_Interrupt_RXNEIE;
 }
-void SPI1_IRQHandler (void)
-{   unsigned int h;
-	if(TXE_SPI1 && (1 == TXEIE_SPI1))
-	{
-	SPI1_DR = data_spi;
-	DISABLE_SPI1_Interrupt_TXEIE ;
-	}
-	if(1 == RXNE_SPI1)
-		{ h = SPI1_DR;
-		// một cơ chế của SPI , cho phép báo hiệu rằng khi thanh ghi DR được đọc thì bit RXNIE sẽ được set về 0 :)))
-		 (void)h;
-		}
-}
+//void SPI1_IRQHandler (void)
+//{   unsigned int h;
+//	if(TXE_SPI1 && (1 == TXEIE_SPI1))
+//	{
+//	SPI1_DR = data_spi;
+//	DISABLE_SPI1_Interrupt_TXEIE ;
+//	}
+//	if(1 == RXNE_SPI1)
+//		{ h = SPI1_DR;
+//		// một cơ chế của SPI , cho phép báo hiệu rằng khi thanh ghi DR được đọc thì bit RXNIE sẽ được set về 0 :)))
+//		 (void)h;
+//		}
+//}

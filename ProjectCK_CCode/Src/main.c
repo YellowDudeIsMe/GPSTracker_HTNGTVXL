@@ -15,99 +15,98 @@
  *
  ******************************************************************************
  */
-#include "stm32f103c8t6_spi.h"
+//#include "stm32f103c8t6_spi.h"
 #include "stm32f103c8t6_macros.h"
 #include "stm32f103c8t6_registers.h"
 #include "cstring_helper.h"
 
-unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
+unsigned int displaySevenSeg(unsigned int val) {
+    const unsigned char hexCodeLookUpCommonCathode[16] = {
+        0x3F, /* 0 */
+        0x06, /* 1 */
+        0x5B, /* 2 */
+        0x4F, /* 3 */
+        0x66, /* 4 */
+        0x6D, /* 5 */
+        0x7D, /* 6 */
+        0x07, /* 7 */
+        0x7F, /* 8 */
+        0x6F, /* 9 */
+        0x77, /* A */
+        0x7C, /* b */
+        0x39, /* C */
+        0x5E, /* d */
+        0x79, /* E */
+        0x71  /* F */
+    };
 
-#define PB12 GET_BIT(GPIOB_IDR, 12)
-#define PB13 GET_BIT(GPIOB_ODR, 13)
-#define PC13 GET_BIT(GPIOB_ODR, 13)
-#define PB0 GET_BIT(GBIOB_IDR, 0)
-#define PR_PB0 GET_BIT(EXTI_PR, 0)
+    unsigned char i, bitVal, hexCode;
 
-#define DISABLE_SPI CLR_BIT(RCC_APB2ENR, 12)
-#define CLEAR_PB12 GPIOB_IDR &= ~(1<<12)
-#define CLEAR_PB13 GPIOB_ODR &= ~(1<<13)
-SPI_config spi1;
-unsigned long size;
-char text[] = "ABCD";
-char feedback[] = "OK";
-void EXTI0_IRQHandler(void)
-{
-	if(1 == PR_PB0)
-	{
-	spi1.role ^= 1U;
-	GPIOB_ODR ^= (1<<13);
-	}
-	SET_BITS(EXTI_PR, 0);
+    if (val > 15U) return 1U;
+    hexCode = hexCodeLookUpCommonCathode[val];
+
+    for (i = 0U; i <= 6U; i++, hexCode >>= 1U) {
+        bitVal = hexCode & 1U;
+
+        if (bitVal == 1U) GPIOA_BSRR = 1U << i;
+        else GPIOA_BSRR = 1U << (i + 16U);
+    }
+
+    return 0;
 }
+
+unsigned int display4SevenSeg(unsigned int valArr[4]) {
+    unsigned int i;
+    volatile unsigned int j;
+
+    for (i = 0U; i < 4U; i++) {
+        displaySevenSeg(valArr[i]);
+        for (j = 8U; j <= 11U; j++) {
+            if ((i + 8U) == j) GPIOA_BSRR = 1U << (j + 16U);
+            else GPIOA_BSRR = 1U << j;
+        }
+
+        j = 6000;
+        while (j--);
+    }
+
+    return 0;
+}
+
+//unsigned int ss_Init() {
+//    unsigned int i;
+//
+//    for (i = 0; i <= 6; i++) MODIFY_FIELD(GPIOA_CRL, i*4, i*4 + 3, 0b0010);
+//    for (i = 0; i <= 3; i++) MODIFY_FIELD(GPIOA_CRH, i*4, i*4 + 3, 0b0010);
+//
+//    return 0;
+//}
+
+unsigned int ss_Init() {
+    // 1. Configure PA0 to PA6 (Bits 0 to 27) as Output Push-Pull 2MHz (0b0010 -> 0x2)
+    // We use a mask of 0xF0000000 to strictly preserve PA7 (Bits 28-31)
+    GPIOA_CRL = (GPIOA_CRL & 0xF0000000) | 0x02222222;
+
+    // 2. Configure PA8 to PA11 (Bits 0 to 15) as Output Push-Pull 2MHz (0b0010 -> 0x2)
+    // We use a mask of 0xFFFF0000 to strictly preserve PA12-PA15 (Bits 16-31).
+    // THIS IS WHAT SAVES YOUR DEBUGGER!
+    GPIOA_CRH = (GPIOA_CRH & 0xFFFF0000) | 0x00002222;
+
+    return 0;
+}
+
 int main()
 {
-	SET_BITS(RCC_APB2ENR, 0,3,4,12);
-	CLR_BITS(AFIO_EXTICR1, 0,1,2,3);
-	SET_BIT(AFIO_EXTICR1, 0);
-	CLR_BITS(GPIOB_CRL, 0,1,2,3);
-	SET_BIT(GPIOB_CRL, 3);
-	CLR_BITS(GPIOB_CRH, 16,17,18,19,20,21,22,23);
-	SET_BITS(GPIOB_CRH, 19); // SET PB12 la input
-	SET_BITS(GPIOB_ODR, 12); // SET PB12 la input pull up --> khi nhan nut keo xuong GND --> Falling edge
-	SET_BITS(GPIOB_CRH, 21); // SET PB13 la ouput
-	CLR_BITS(GPIOC_CRH, 20,21,22,23);
+	SET_BITS(RCC_APB2ENR, 0,2,3,4,12);
 	SET_BITS(GPIOC_CRH, 21); // SET PC13 la output
 
-	// CAU HINH EXTI LINE 0
-	SET_BITS(EXTI_IMR, 0);
-	SET_BITS(EXTI_FTSR, 0);
-	SET_BITS(EXTI_PR, 0);
-	SET_BITS(NVIC_ISER0, 6); // SET NVIC CHO LINE EXTI0
+	ss_Init();
+	SET_BIT(GPIOC_BSRR, 13);
 
-	spi1.mode = 0;
-	spi1.role = SPI_SlaveRole;
-	spi1.dataframe = 8;
-	spi1.baudrate =  32;
-
-	SPI1_Init(&spi1);
 while(1)
 {
-	if(!spi1.role && 1 == PB13 && 0 == PB12)
-	{
-		DISABLE_SPI;
-		CLEAR_PB13;
-		SPI1_Init(&spi1);
-	}
-	else if(1 == PB12 && 0 == PB13)
-	{
-		DISABLE_SPI;
-		spi1.role ^= 1U;
-		CLEAR_PB13;
-		CLEAR_PB12;
-		SPI1_Init(&spi1);
-	}
-	else
-	{
-		CLEAR_PB13;
-		CLEAR_PB12;
-	}
-
-	if(SPI_SlaveRole == spi1.role)
-	{
-		size = str_len(text);
-		for(unsigned int i = 0; i<size;i++)
-		{
-		SPI_Transmit_Receive(text[i]);
-		}
-	}
-	else
-	{
-		size = str_len(feedback);
-		for(unsigned int i = 0; i<size;i++)
-			{
-				SPI_Transmit_Receive(feedback[i]);
-			}
-
-	}
+	unsigned int arr[4] = {1U, 2U, 3U, 4U};
+	display4SevenSeg(arr);
+	SET_BIT(GPIOC_BSRR, 13 + 16);
 }
 }
