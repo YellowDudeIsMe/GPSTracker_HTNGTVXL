@@ -28,19 +28,27 @@ unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRU
 #define PB0 GET_BIT(GBIOB_IDR, 0)
 #define PR_PB0 GET_BIT(EXTI_PR, 0)
 
-#define DISABLE_SPI CLR_BIT(RCC_APB2ENR, 12)
+#define DISABLE_SPI CLR_BIT(RCC_APB2ENR, 12), CLR_BIT(SPI1_CR1, 6)
+#define SET_PB12 SET_BITS(GPIOB_IDR, 12)
+#define SET_PB13 SET_BITS(GPIOB_ODR, 13)
+
 #define CLEAR_PB12 GPIOB_IDR &= ~(1<<12)
 #define CLEAR_PB13 GPIOB_ODR &= ~(1<<13)
+#define CLEAR_PC13 SET_BITS(GPIOC_ODR, 13)
+
+#define LED_PC13_ON CLR_BITS(GPIOC_ODR, 13)
+#define LED_PC13_OFF SET_BITS(GPIOC_ODR, 13)
 SPI_config spi1;
 unsigned long size;
 char text[] = "ABCD";
 char feedback[] = "OK";
+char error = 'F';
 void EXTI0_IRQHandler(void)
 {
 	if(1 == PR_PB0)
 	{
 	spi1.role ^= 1U;
-	GPIOB_ODR ^= (1<<13);
+	SET_PB13;
 	}
 	SET_BITS(EXTI_PR, 0);
 }
@@ -74,17 +82,18 @@ while(1)
 {
 	if(!spi1.role && 1 == PB13 && 0 == PB12)
 	{
-		DISABLE_SPI;
+		//DISABLE_SPI;
 		CLEAR_PB13;
 		SPI1_Init(&spi1);
 	}
 	else if(1 == PB12 && 0 == PB13)
 	{
 		DISABLE_SPI;
-		spi1.role ^= 1U;
+		//spi1.role ^= 1U;
 		CLEAR_PB13;
 		CLEAR_PB12;
-		SPI1_Init(&spi1);
+		//SPI1_Init(&spi1);
+		SPI_Transmit_Receive(error);
 	}
 	else
 	{
@@ -92,7 +101,7 @@ while(1)
 		CLEAR_PB12;
 	}
 
-	if(SPI_SlaveRole == spi1.role)
+	if(SPI_MasterRole == spi1.role)
 	{
 		size = str_len(text);
 		for(unsigned int i = 0; i<size;i++)
