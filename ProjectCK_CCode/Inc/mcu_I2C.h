@@ -7,7 +7,7 @@
 
 #ifndef MCU_I2C_H_
 #define MCU_I2C_H_
-struct I2C
+typedef struct
 {
 	unsigned char mode;
 	unsigned int clock;
