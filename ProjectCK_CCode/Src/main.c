@@ -25,7 +25,7 @@ unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRU
 #define PB12 GET_BIT(GPIOB_IDR, 12)
 #define PB13 GET_BIT(GPIOB_ODR, 13)
 #define PC13 GET_BIT(GPIOB_ODR, 13)
-#define PB0 GET_BIT(GBIOB_IDR, 0)
+#define PB0 GET_BIT(GPIOB_IDR, 0)
 #define PR_PB0 GET_BIT(EXTI_PR, 0)
 
 // NSS (PA15) khi Remap cần được đọc trạng thái nếu đóng vai Slave
@@ -215,12 +215,13 @@ while(1)
 	        }
 
 	        // --- ĐỌC ROLE ĐỐI PHƯƠNG ---
-	        your = (PB12 == 1) ? SPI_MasterRole : SPI_SlaveRole;
+	        your = (PB12 == 1) ? SPI_SlaveRole : SPI_MasterRole;
 
 	        // --- TRUYỀN NHẬN VÀ HIỂN THỊ ---
 	        if (my == your)
 	        {
 	            DISABLE_SPI;
+	            display4SevenSeg(error);
 	        }
 	        else
 	        {
