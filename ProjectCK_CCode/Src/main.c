@@ -44,7 +44,7 @@ SPI_role your = SPI_MasterRole;
 
 
 unsigned long size;
-char text[] = "ABCD";
+char text[] = {10, 11, 12, 13};
 char feedback[] = "OK";
 char error = 'F';
 void EXTI0_IRQHandler(void)
