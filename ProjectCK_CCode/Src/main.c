@@ -28,7 +28,10 @@ unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRU
 #define PB0 GET_BIT(GBIOB_IDR, 0)
 #define PR_PB0 GET_BIT(EXTI_PR, 0)
 
-#define DISABLE_SPI CLR_BIT(RCC_APB2ENR, 12), CLR_BIT(SPI1_CR1, 6)
+// NSS (PA15) khi Remap cần được đọc trạng thái nếu đóng vai Slave
+#define NSS_PIN GET_BIT(GPIOA_IDR, 15)
+
+#define DISABLE_SPI  CLR_BIT(SPI1_CR1, 6)
 #define ENABLE_SPI SET_BIT(RCC_APB2ENR, 12), SET_BIT(SPI1_CR1, 6)
 #define SET_PB13 SET_BITS(GPIOB_ODR, 13)
 
@@ -41,35 +44,133 @@ unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRU
 SPI_config spi1;
 SPI_role my = SPI_SlaveRole;
 SPI_role your = SPI_MasterRole;
-
+unsigned char button_flag = 0;
 
 unsigned long size;
 char text[] = {10, 11, 12, 13};
-char feedback[] = "OK";
-char error = 'F';
+char feedback[] = {1,0,12,14};
+char error[] = {15,15,15,15};
+void REMAP()
+{
+	CLR_BITS(AFIO_MAPR, 0,24,25,26);
+	SET_BITS(AFIO_MAPR, 0,25);
+	CLR_BITS(GPIOA_CRH, 28,29,30,31);
+	CLR_BITS(GPIOB_CRL, 12,13,14,15, 16,17,18,19, 20,21,22,23);
+	    if(my == SPI_MasterRole) {
+	        // Master: PB3(AF_PP), PB4(Input), PB5(AF_PP)
+	        SET_BITS(GPIOB_CRL, 13,15, 18, 21,23);
+	        SET_BITS(GPIOA_CRH, 29);
+	    } else {
+	        // Slave: PB3(Input), PB4(AF_PP), PB5(Input)
+	        SET_BITS(GPIOB_CRL, 14, 17,19, 22);
+	        SET_BITS(GPIOA_CRH, 30);
+	    }
+}
 void EXTI0_IRQHandler(void)
 {
 	if(1 == PR_PB0)
 	{
-	spi1.role ^= 1U;
-	SET_PB13;
-	SPI1_Init(&spi1);
+	//spi1.role ^= 1U;
+	//SET_PB13;
+		button_flag = 1;
 	}
 	SET_BITS(EXTI_PR, 0);
 }
+
+//--------------------------------------------------------------------------------------
+unsigned char displaySevenSeg(unsigned char val) {
+    const unsigned char hexCodeLookUpCommonCathode[16] = {
+        0x3F, /* 0 */
+        0x06, /* 1 */
+        0x5B, /* 2 */
+        0x4F, /* 3 */
+        0x66, /* 4 */
+        0x6D, /* 5 */
+        0x7D, /* 6 */
+        0x07, /* 7 */
+        0x7F, /* 8 */
+        0x6F, /* 9 */
+        0x77, /* A */
+        0x7C, /* b */
+        0x39, /* C */
+        0x5E, /* d */
+        0x79, /* E */
+        0x71  /* F */
+    };
+
+    unsigned char i, bitVal, hexCode;
+
+    if (val > 15U) return 1U;
+    hexCode = hexCodeLookUpCommonCathode[val];
+
+    for (i = 0U; i <= 6U; i++, hexCode >>= 1U) {
+        bitVal = hexCode & 1U;
+
+        if (bitVal == 1U) GPIOA_BSRR = 1U << i;
+        else GPIOA_BSRR = 1U << (i + 16U);
+    }
+
+    return 0;
+}
+
+unsigned char display4SevenSeg(unsigned char valArr[4]) {
+    unsigned int i;
+    volatile unsigned int j;
+
+    for (i = 0U; i < 4U; i++) {
+        displaySevenSeg(valArr[i]);
+        for (j = 8U; j <= 11U; j++) {
+            if ((i + 8U) == j) GPIOA_BSRR = 1U << (j + 16U);
+            else GPIOA_BSRR = 1U << j;
+        }
+
+        j = 6000;
+        while (j--);
+    }
+
+    return 0;
+}
+
+//unsigned int ss_Init() {
+//    unsigned int i;
+//
+//    for (i = 0; i <= 6; i++) MODIFY_FIELD(GPIOA_CRL, i*4, i*4 + 3, 0b0010);
+//    for (i = 0; i <= 3; i++) MODIFY_FIELD(GPIOA_CRH, i*4, i*4 + 3, 0b0010);
+//
+//    return 0;
+//}
+
+unsigned int ss_Init() {
+    // 1. Configure PA0 to PA6 (Bits 0 to 27) as Output Push-Pull 2MHz (0b0010 -> 0x2)
+    // We use a mask of 0xF0000000 to strictly preserve PA7 (Bits 28-31)
+    GPIOA_CRL = (GPIOA_CRL & 0xF0000000) | 0x02222222;
+
+    // 2. Configure PA8 to PA11 (Bits 0 to 15) as Output Push-Pull 2MHz (0b0010 -> 0x2)
+    // We use a mask of 0xFFFF0000 to strictly preserve PA12-PA15 (Bits 16-31).
+    // THIS IS WHAT SAVES YOUR DEBUGGER!
+    GPIOA_CRH = (GPIOA_CRH & 0xFFFF0000) | 0x00002222;
+
+    return 0;
+}
+//____________________________________________________________________________________________________________
+
+unsigned char buffer[4];
+
 int main()
 {
-	SET_BITS(RCC_APB2ENR, 0,3,4,12);
+	SET_BITS(RCC_APB2ENR, 0,2,3,4,12);
 	CLR_BITS(AFIO_EXTICR1, 0,1,2,3);
 	SET_BIT(AFIO_EXTICR1, 0);
-	CLR_BITS(GPIOB_CRL, 0,1,2,3);
+	CLR_BITS(GPIOB_CRL, 0,1,2,3); // PB0
 	SET_BIT(GPIOB_CRL, 3);
+	SET_BITS(GPIOB_ODR, 0); // SET PB0 la input pull up --> khi nhan nut keo xuong GND --> Falling edge
+
 	CLR_BITS(GPIOB_CRH, 16,17,18,19,20,21,22,23);
 	SET_BITS(GPIOB_CRH, 19); // SET PB12 la input
-	SET_BITS(GPIOB_ODR, 12); // SET PB12 la input pull up --> khi nhan nut keo xuong GND --> Falling edge
 	SET_BITS(GPIOB_CRH, 21); // SET PB13 la ouput
 	CLR_BITS(GPIOC_CRH, 20,21,22,23);
 	SET_BITS(GPIOC_CRH, 21); // SET PC13 la output
+
 
 	// CAU HINH EXTI LINE 0
 	SET_BITS(EXTI_IMR, 0);
@@ -83,11 +184,80 @@ int main()
 	spi1.baudrate =  32;
 
 	SPI1_Init(&spi1);
+	REMAP(spi1.role); // Thực hiện Remap SPI1 sang PB3,4,5, PA15
+	    ss_Init();
+
+	    my = SPI_SlaveRole;
+	    CLEAR_PB13;
+	    LED_PC13_OFF;
 while(1)
 {
-	if(1 == PB13 && 0 == PB12)
+	// --- XỬ LÝ NÚT NHẤN ĐỔI ROLE ---
+	        if (button_flag == 1)
+	        {
+	            for(volatile int d = 0; d < 500000; d++); // Chống dội phím
+	            DISABLE_SPI;
+
+	            if (my == SPI_SlaveRole) {
+	                my = SPI_MasterRole;
+	                SET_PB13;     // Báo cho bên kia biết mình là Master
+	                LED_PC13_ON;
+	            } else {
+	                my = SPI_SlaveRole;
+	                CLEAR_PB13;   // Báo cho bên kia biết mình là Slave
+	                LED_PC13_OFF;
+	            }
+
+	            spi1.role = my;
+	            SPI1_Init(&spi1);
+	            REMAP(spi1.role);
+	            button_flag = 0;
+	        }
+
+	        // --- ĐỌC ROLE ĐỐI PHƯƠNG ---
+	        your = (PB12 == 1) ? SPI_MasterRole : SPI_SlaveRole;
+
+	        // --- TRUYỀN NHẬN VÀ HIỂN THỊ ---
+	        if (my == your)
+	        {
+	            DISABLE_SPI;
+	        }
+	        else
+	        {
+	            ENABLE_SPI;
+	            if (my == SPI_MasterRole)
+	            {
+	                // Kéo PA15 (NSS mềm) xuống báo hiệu Master gọi
+	                CLR_BITS(GPIOA_ODR, 15);
+	                for(volatile int nop = 0; nop < 100; nop++);
+
+	                for(unsigned int i = 0; i < 4; i++) {
+	                    buffer[i] = SPI_Transmit_Receive(text[i]);
+	                }
+
+	                SET_BITS(GPIOA_ODR, 15); // Nhả NSS
+	                display4SevenSeg(buffer); // Hiện data nhận được từ Slave
+
+	                // Delay 500ms để ổn định chu kỳ hiển thị
+	                for(volatile int wait = 0; wait < 1000000; wait++);
+	            }
+	            else // NẾU LÀ SLAVE
+	            {
+	                // Chờ Master kéo PA15 (NSS) xuống mới truyền nhận
+	                if (NSS_PIN == 0)
+	                {
+	                    for(unsigned int i = 0; i < 4; i++) {
+	                        buffer[i] = SPI_Transmit_Receive(feedback[i]);
+	                    }
+	                    while(NSS_PIN == 0); // Đợi Master kết thúc frame
+	                }
+	                display4SevenSeg(buffer); // Hiện data nhận được từ Master
+	            }
+	        }
+	/*if(1 == PB13 && 0 == PB12)
 	{
-		//DISABLE_SPI;
+		DISABLE_SPI;
+		SPI1_Init(&spi1);
 		my = !my;
 		CLEAR_PB13;
 
@@ -100,7 +270,7 @@ while(1)
 		CLEAR_PB12;
 		your = !your;
 		//SPI1_Init(&spi1);
-		SPI_Transmit_Receive(error);
+		SPI_Transmit_Receive(error[4]);
 	}
 	else
 	{
@@ -113,20 +283,23 @@ while(1)
 
 	if(SPI_MasterRole == spi1.role)
 	{
+		LED_PC13_ON;
 		size = str_len(text);
 		for(unsigned int i = 0; i<size;i++)
 		{
-		SPI_Transmit_Receive(text[i]);
+		buffer[i] = SPI_Transmit_Receive(text[i]);
 		}
+		display4SevenSeg(buffer);
 	}
 	else
 	{
+		LED_PC13_OFF;
 		size = str_len(feedback);
 		for(unsigned int i = 0; i<size;i++)
 			{
-				SPI_Transmit_Receive(feedback[i]);
+			buffer[i] = SPI_Transmit_Receive(feedback[i]);
 			}
-
-	}
+		display4SevenSeg(buffer);
+	}*/
 }
 }
