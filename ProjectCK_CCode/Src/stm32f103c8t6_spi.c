@@ -73,7 +73,8 @@ void SPI1_Init(SPI_config *tmp ) {
  else SET_BIT(SPI1_CR1, 11);
 
  SET_BIT(SPI1_CR1, 6); // enable SPI
-}}
+}
+}
 unsigned char SPI_Transmit_Receive(unsigned char data)
 {
 	while (0 == GET_BIT(SPI1_SR, 1));
