@@ -14,6 +14,9 @@
 #define TXEIE_SPI1 (GET_BIT(SPI1_CR2,7))
 #define RXNEIE_SPI1 (GET_BIT(SPI1_CR2,6))
 
+#define CS_HIGH GPIOA_BSRR = (1 << 4);
+#define CS_LOW GPIOA_BSRR = (1 << 4+16);
+
 
 typedef enum {
 	SPI_SlaveRole = 0U,
