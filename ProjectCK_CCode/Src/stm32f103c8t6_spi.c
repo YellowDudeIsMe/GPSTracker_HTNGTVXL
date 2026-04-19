@@ -2,8 +2,7 @@
 #include "stm32f103c8t6_spi.h"
 
 //=======
-#ifndef STM32F103C8T6_SPI_H
-#define STM32F103C8T6_SPI_H
+
 
 #include <stm32f103c8t6_registers.h>
 #include <stm32f103c8t6_macros.h>
@@ -42,6 +41,7 @@ void SPI1_Init(SPI_config *tmp ) {
  if(0 == tmp->role)
 	 {
 	 GPIOA_CRL |= (0x4U << 16); //NSS slave select PA4
+	 CS_HIGH; // CS MẶC ĐỊNH LÀ HIGH KHI VỪA KHỞI ĐỘNG
 	 GPIOA_CRL |= (0x4U << 20); // SCK PA5
 	 GPIOA_CRL |= (0xAU << 24); // MISO PA6
 	 GPIOA_CRL |= (0x4U << 28); // MOSI PA7
@@ -50,6 +50,7 @@ void SPI1_Init(SPI_config *tmp ) {
 {
 	 SET_BIT(SPI1_CR1, 2);
 	 GPIOA_CRL |= (0xAU << 16); //NSS slave select PA4
+	 CS_HIGH; // CS MẶC ĐỊNH LÀ HIGH KHI VỪA KHỞI ĐỘNG
 	 GPIOA_CRL |= (0xAU << 20); // SCK PA5
 	 GPIOA_CRL |= (0x4U << 24); // MISO PA6
 	 GPIOA_CRL |= (0xAU << 28); // MOSI PA7
@@ -69,6 +70,7 @@ void SPI1_Init(SPI_config *tmp ) {
  else SET_BIT(SPI1_CR1, 11);
 
  SET_BIT(SPI1_CR1, 6); // enable SPI
+}
 }
 unsigned char SPI_Transmit_Receive(unsigned char data)
 {
@@ -97,4 +99,24 @@ void SPI1_IRQHandler (void)
 		 (void)h;
 		}
 }
-#endif
+// Hàm REMMAP su dung thay the cho cac chan SPI1
+void REMAP_SPI1(SPI_config *tmp)
+{
+	CLR_BITS(AFIO_MAPR, 0,24,25,26);
+	SET_BITS(AFIO_MAPR, 0,25);
+	CLR_BITS(GPIOA_CRH, 28,29,30,31);
+	CLR_BITS(GPIOB_CRL, 12,13,14,15, 16,17,18,19, 20,21,22,23);
+	    if(tmp->role == SPI_MasterRole)
+	    {
+	        // Master: PB3(AF_PP), PB4(Input), PB5(AF_PP)
+	        SET_BITS(GPIOB_CRL, 13,15, 18, 21,23);
+	        SET_BITS(GPIOA_CRH, 29);
+	    }
+	    else
+	    {
+	        // Slave: PB3(Input), PB4(AF_PP), PB5(Input)
+	        SET_BITS(GPIOB_CRL, 14, 17,19, 22);
+	        SET_BITS(GPIOA_CRH, 31); // PA15 Input Pull-up
+	        SET_BITS(GPIOA_ODR, 15); // Đảm bảo PA15 kéo lên 1 chống nhiễu
+	    }
+}
