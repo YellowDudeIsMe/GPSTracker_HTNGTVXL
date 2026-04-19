@@ -41,14 +41,17 @@ unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRU
 
 #define LED_PC13_ON CLR_BITS(GPIOC_ODR, 13)
 #define LED_PC13_OFF SET_BITS(GPIOC_ODR, 13)
+
+unsigned char read_data = 0;
+
 SPI_config spi1;
 SPI_role my = SPI_SlaveRole;
 SPI_role your = SPI_MasterRole;
-unsigned char button_flag = 0;
+volatile unsigned char button_flag = 0;
 
 unsigned long size;
-char text[] = {10, 11, 12, 13};
-char feedback[] = {1,0,12,14};
+unsigned char text[] = {1,10, 11, 12};
+unsigned char feedback[] = {0,1,12,14};
 char error[] = {15,15,15,15};
 void REMAP()
 {
@@ -63,7 +66,8 @@ void REMAP()
 	    } else {
 	        // Slave: PB3(Input), PB4(AF_PP), PB5(Input)
 	        SET_BITS(GPIOB_CRL, 14, 17,19, 22);
-	        SET_BITS(GPIOA_CRH, 30);
+	        SET_BITS(GPIOA_CRH, 31); // PA15 Input Pull-up
+	                SET_BITS(GPIOA_ODR, 15); // Đảm bảo PA15 neo ở 1 chống nhiễu
 	    }
 }
 void EXTI0_IRQHandler(void)
@@ -181,7 +185,7 @@ int main()
 	spi1.mode = 0;
 	spi1.role = SPI_SlaveRole;
 	spi1.dataframe = 8;
-	spi1.baudrate =  32;
+	spi1.baudrate =  128;
 
 	SPI1_Init(&spi1);
 	REMAP(spi1.role); // Thực hiện Remap SPI1 sang PB3,4,5, PA15
@@ -195,7 +199,7 @@ while(1)
 	// --- XỬ LÝ NÚT NHẤN ĐỔI ROLE ---
 	        if (button_flag == 1)
 	        {
-	            for(volatile int d = 0; d < 500000; d++); // Chống dội phím
+	            for(volatile int d = 0; d < 500; d++); // Chống dội phím
 	            DISABLE_SPI;
 
 	            if (my == SPI_SlaveRole) {
@@ -211,11 +215,12 @@ while(1)
 	            spi1.role = my;
 	            SPI1_Init(&spi1);
 	            REMAP(spi1.role);
+	            ss_Init();
 	            button_flag = 0;
 	        }
 
 	        // --- ĐỌC ROLE ĐỐI PHƯƠNG ---
-	        your = (PB12 == 1) ? SPI_SlaveRole : SPI_MasterRole;
+	        your = (PB12 == 1) ? SPI_MasterRole : SPI_SlaveRole;
 
 	        // --- TRUYỀN NHẬN VÀ HIỂN THỊ ---
 	        if (my == your)
@@ -243,17 +248,26 @@ while(1)
 	                for(volatile int wait = 0; wait < 1000000; wait++);
 	            }
 	            else // NẾU LÀ SLAVE
-	            {
-	                // Chờ Master kéo PA15 (NSS) xuống mới truyền nhận
-	                if (NSS_PIN == 0)
-	                {
-	                    for(unsigned int i = 0; i < 4; i++) {
-	                        buffer[i] = SPI_Transmit_Receive(feedback[i]);
-	                    }
-	                    while(NSS_PIN == 0); // Đợi Master kết thúc frame
-	                }
-	                display4SevenSeg(buffer); // Hiện data nhận được từ Master
-	            }
+	            {SPI1_DR = feedback[0];
+	            if (NSS_PIN == 0) // Khi Master vừa kéo chân CS xuống để bắt đầu giao tiếp
+	            	            {
+	            	                // ----> ĐÂY LÀ ĐOẠN FIX LỖI LỆCH BYTE <----
+	            	                // 1. Nạp trước byte ĐẦU TIÊN vào DR ngay lập tức trước khi Master đánh xung Clock
+
+
+	            	                for(unsigned int i = 0; i < 4; i++) {
+	            	                    // 2. Chờ cờ RXNE (nhận đủ 1 byte từ Master)
+	            	                    while (1 != GET_BIT(SPI1_SR, 0));
+
+	            	                    // 3. Đọc data nhận được cất vào buffer
+	            	                    buffer[i] = SPI1_DR;
+
+	            	                    // 4. NGAY LẬP TỨC nạp sẵn byte TIẾP THEO vào DR để chờ nhịp Clock tiếp theo
+	            	                    if (i < 3) SPI1_DR = feedback[i+1];
+	            	                }
+	            	                while(NSS_PIN == 0); // Đợi Master kết thúc frame
+	            	            }
+	            	            display4SevenSeg(buffer);
 	        }
 	/*if(1 == PB13 && 0 == PB12)
 	{
@@ -302,5 +316,7 @@ while(1)
 			}
 		display4SevenSeg(buffer);
 	}*/
+	        }
 }
+
 }
