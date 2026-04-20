@@ -8,15 +8,24 @@
 #ifndef MCU_I2C_H_
 #define MCU_I2C_H_
 
+//extern unsigned char address_slave;
+typedef enum {
+	I2C_StandardMode = 0U,
+	I2C_FastMode = 1U
+}I2C_Mode;
+typedef enum {
+	I2C_Master = 0U,
+	I2C_Slave = 1U
+}I2C_Role;
 typedef struct
 {
-	unsigned char mode;
+	I2C_Mode mode;
 	// mode = 0 --> Standard mode
 	// mode = 1 --> Fast mode
 	unsigned int clock; // gia tri tan so cua ABP1 (max 36MHz)
 	unsigned char address;
 }I2C_Config;
 void I2C_Init(I2C_Config *tmp);
-unsigned char Master_Transmit(unsigned char data);
-unsigned char Master_Recieve(unsigned char address);
+unsigned char Master_Transmit(unsigned char data, unsigned char address_slave);
+unsigned char Master_Recieve(unsigned char address, unsigned char address_slave);
 #endif /* MCU_I2C_H_ */
