@@ -20,12 +20,12 @@
 // I2C1_SR1
 #define GENERATED_START (1 == GET_BIT(I2C1_SR1, 0))
 #define ADDR (GET_BIT(I2C1_SR1, 1))
-#define BYTE_DONE (1 == GET_BIT(I2C1_SR1, 2))
-#define Slave_Saw_STOP (GET_BIT(I2C1_SR1, 4))
-#define RxNE (1 == GET_BIT(I2C1_SR1, 6))
-#define TxE (0 == GET_BIT(I2C1_SR1, 7))
-#define ACK (0 == GET_BIT(I2C1_SR1, 10))
-
+#define BYTE_DONE (1 == GET_BIT(I2C1_SR1, 2)) // bit BTF: Byte transfer finished
+#define Slave_Saw_STOP (GET_BIT(I2C1_SR1, 4)) // STOPF: Stop detection (slave mode)
+#define RxNE (1 == GET_BIT(I2C1_SR1, 6)) // Data register not empty (receivers)
+#define TxE (0 == GET_BIT(I2C1_SR1, 7)) //  Data register empty (transmitters)
+#define ACK (0 == GET_BIT(I2C1_SR1, 10)) // AF: Acknowledge failure
+// 0: No acknowledge failure, 1: Acknowledge failure
 #define DATA I2C1_DR // 8 byte
 
 // I2C1_SR2
@@ -34,27 +34,41 @@
 #define MASTER_MODE (1 == GET_BIT(I2C1_SR2, 0))
 #define TRA (GET_BIT(I2C1_SR2, 2))
 
-
 // I2C1_CCR
-#define I2C_STANDARD_MODE (CLR_BITS(I2C1_CCR, 15))
-#define I2C_FAST_MODE SET_BITS(I2C1_CCR, 15);
+#define SET_I2C_STANDARD_MODE (CLR_BITS(I2C1_CCR, 15))
+#define SET_I2C_FAST_MODE SET_BITS(I2C1_CCR, 15);
 #define STANDARD_MODE (0 == GET_BIT(I2C1_CCR, 15))
 #define FAST_MODE (1 == GET_BIT(I2C1_CCR, 15))
 #define DUTY (1 == GET_BIT(I2C1_CCR, 14)) //  chỉ giành cho FAST MODE
-#define CCR_Value(REG32, DATA) ((REG32) |= ((DATA)<<0))
-#define FPCLK1 8000000
-#define F_SM 200000
-#define F_FM 400000
-#define RISE_TIME_SCL_SMODE 1/1000000 // 1000ns
-#define RISE_TIME_SCL_FMODE 3/10000000 // 300ns
+#define ENABLE_DUTY_CYCLE_16_9 (SET_BITS(I2C1_CCR, 14))// chi sai voi dieu kien Fast mode,
+#define ENABLE_DUTY_CYCLE_2_1 (CLR_BITS(I2C1_CCR, 14))//  neu trong Standard mode thi bit nay khong quan trong, bo qua
+#define CCR_Value(DATA) (I2C1_CCR |= ((DATA)<<0)) // tinh toan gia tri CCR de gan vao thanh ghi I2C1_CCR
+#define FPCLK1 8000000 // Fclk1 8MHz (default)
+#define F_SM 200000 // Max frequency cua Standard mode 200kHz
+#define F_FM 400000 // Max frequency cua Fast mode 400kHz
+#define RISE_TIME_SCL_SMODE 1/1000000 // 1000ns --> Max rise time cua SM
+#define FALL_TIME_SCL_SMODE 3/10000000 // 300ns --> Max fall time cua SM
+#define RISE_TIME_SCL_FMODE 3/10000000 // 300ns --> Max rise time cua FM
+#define FALL_TIME_SCL_FMODE 3/10000000 // 300ns --> Max fall time cua FM
 
-#define TRISE_SM(REG32,FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_SMODE)/(1/FREQUENCY))+1))
-#define TRISE_FM(REG32,FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_FMODE)/(1/FREQUENCY))+1))
+//  Maximum rise time in Fm/Sm mode (Master mode)
+// These bits should provide the maximum duration of the SCL feedback loop in master mode.
+// The purpose is to keep a stable SCL frequency whatever the SCL rising edge duration.
+// These bits must be programmed with the maximum SCL rise time given in the I2C bus
+// specification, incremented by 1.
+// For instance: in Sm mode, the  maximum allowed SCL rise time is 1000 ns.
+// If, in the I2C_CR2 register, the value of FREQ[5:0] bits is equal to 0x08 and TPCLK1 = 125 ns
+// therefore the TRISE[5:0] bits must be programmed with 09h.
+// (1000 ns / 125 ns = 8 + 1)
+#define TRISE_SM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_SMODE)/(1/FREQUENCY))+1))
+#define TRISE_FM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_FMODE)/(1/FREQUENCY))+1))
 
 // chon dia chi neu chip la slave
-#define ADDRESS_7bit(adresss)  (I2C1_OAR1 |= ((adresss) << 1))
-#define ADDRESS_10bit(adresss) (I2C1_OAR1 |= ((adresss) << 0))
+#define ADDRESS_7bit(addresss)  (I2C1_OAR1 |= ((addresss) << 1))
+#define ADDRESS_10bit(addresss) (I2C1_OAR1 |= ((addresss) << 0))
+
 #define ADDMODE (GET_BIT(I2C1_OAR1, 15))
+// Bit ADDMODE kiem tra xem da gui dia chi slave thanh cong hay chua, neu roi thi set len 1
 
 
 
@@ -64,7 +78,12 @@ typedef struct
 	// mode = 0 --> Standard mode
 	// mode = 1 --> Fast mode
 	unsigned int clock; // gia tri tan so cua ABP1 (max 36MHz)
-	unsigned char adress;
+	unsigned char address;
+	// đặt địa chỉ nếu là slave, nếu là master thì address = 0
+	unsigned char duty;
+	// chi sai voi dieu kien Fast mode, neu i trong Standard mode thi bit nay khong quan trong, bo qua
+	// duty = 0 , Tlow = 2*Thigh
+	// duty = 1 , Tlow chiem 16 phan, Thigh chiem 9 phan
 }I2C_Config1;
 
 void I2C1_Init(I2C_Config *tmp)
@@ -76,28 +95,28 @@ void I2C1_Init(I2C_Config *tmp)
 	// Chon mode hoat dong cho master
 	// mode = 0 --> Standard mode
 	// mode = 1 --> Fast mode
-	if(1 == tmp->mode) {I2C_FAST_MODE;}
+	if(1 == tmp->mode) {SET_I2C_FAST_MODE;}
 
-	else {I2C_STANDARD_MODE;}
+	else {SET_I2C_STANDARD_MODE;}
 
 	if(FAST_MODE)
 	{
-	if(!DUTY) 	{CCR_Value(I2C1_CCR, (FPCLK1/(3*F_FM)));}
-	else {CCR_Value(I2C1_CCR, (FPCLK1/(25*F_FM)));}
-	TRISE_FM(I2C1_TRISE,freq);
+	if(!DUTY) 	{CCR_Value(FPCLK1/(3*F_FM));}
+	else {CCR_Value(FPCLK1/(25*F_FM));}
+	TRISE_FM(freq);
 	}
 	else
 	{
-		CCR_Value(I2C1_CCR, (FPCLK1/(2*F_SM)));
-		TRISE_SM(I2C1_TRISE,freq);
+		CCR_Value(FPCLK1/(2*F_SM));
+		TRISE_SM(freq);
 	}
 
-if(0 != tmp->adress)
+if(0 != tmp->address)
 {
 	CLR_BITS(GPIOB_CRL, 26,27,28,29,30,31);
 	SET_BITS(GPIOB_CRL, 26,30);
-	if(0 == ADDMODE) {ADDRESS_7bit(tmp->adress);}
-	else {ADDRESS_10bit(tmp->adress);}
+	if(0 == ADDMODE) {ADDRESS_7bit(tmp->address);}
+	else {ADDRESS_10bit(tmp->address);}
 }
 else
 {
@@ -117,39 +136,48 @@ unsigned char Master_Transmit(unsigned char data)
 
 	else if(!TxE) I2C1_DR = data;
 
-	if(!ACK) return 2;
+	if(!ACK && !BYTE_DONE) return 2;
+
 	else SEND_STOP;
 
 	return 0;
 
 }
-unsigned char Master_Recieve(unsigned char address)
+// parameter của hàm này sẽ là địa chỉ của slave mà master muốn đọc được , như ở đây ta đang cấu hình là 7 bit
+// trong hàm có xử lý để biến đổi thành 8bit, bit LSB thường là 0 / 1
+// 0 : Write
+// 1 : Read
+// 0 là để thực hiện chức năng gửi tới slave
+// Mục đích là trước tiên  phải gọi tới con slave nào mà master muốn đọc, slave để truyền data ngược lại.
+unsigned char Master_Receive(unsigned char address)
 {
-	unsigned char new_address = ((address<<1)|0);  // ghi 0 vao LSB để gửi data tới slave
-	unsigned char read;
-	while(BUSY) {;}
-	if(!BUSY)
-	SEND_START;
+	unsigned char new_address = ((address<<1)|0);  // ghi 0 vao LSB để gửi data tới slave.
+	unsigned int read_buffer;
+	while(BUSY) {;} // chờ nếu bus đang truyền điện
+	if(!BUSY) // kiểm tra bus nếu bus đang không communication
+	SEND_START; //bắt đầu gửi data
 
-	if(!GENERATED_START) return 1;
+	if(!GENERATED_START) return 1; // check lỗi nếu, START không gửi được thì thoát hàm
 
-	else if(!TxE) I2C1_DR = new_address;
+	else if(!TxE) I2C1_DR = new_address; // Send address to slave, để yêu cầu slave hoạt động
 	else ;
 
 	new_address |= (1<<0); // ghi 1 vao LSB để đọc data từ slave
-	if(!ACK) return 2;
+
+	if(!ACK) return 2;// kiểm tra xem slave có nhận được data , nếu thất bại thoát hàm
 	else if(!TxE && ACK){
-		SEND_START;
-		I2C1_DR = new_address;
+		SEND_START; // gửi start lại lần nữa
+		I2C1_DR = new_address; // gửi lại 1 lần nữa, nhưng lần này là yêu cầu đọc data
 	}
 	else ;
 
-	if(1 == ADDR)
-		{DISABLE_ACK;
-		read = ADDR; // doc SR1 de clear bit ADDR
-		read = TRA; // doc SR2 de clear bit ADDR
+	if(1 == ADDR) // kiểm tra xem địa chỉ đã được gửi thành công chưa
+		{
+		if(BYTE_DONE) DISABLE_ACK;
+	    (void)I2C1_SR1; // doc SR1 de clear bit ADDR
+		(void)I2C1_SR2; // doc SR2 de clear bit ADDR
+		if(RxNE) read_buffer = I2C1_DR;
 		SEND_STOP;
 		}
 	return (unsigned char)I2C1_DR;
-
 }
