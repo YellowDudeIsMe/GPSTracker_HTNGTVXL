@@ -36,10 +36,6 @@ void UART_Init(UART_Config *tmp) {
 			return;
 	}
 
-	if (baseAddress == USART1_BASE) SET_BIT(RCC_APB2ENR, 14);
-	else SET_BIT(RCC_APB1ENR) // set CLK
-
-
 	SET_BIT(USART_CR1(baseAddress), 13);  // enable USART1
 
 	// Configure the pins for communication
