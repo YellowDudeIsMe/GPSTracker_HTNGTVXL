@@ -14,7 +14,7 @@ typedef struct
 	// mode = 0 --> Standard mode
 	// mode = 1 --> Fast mode
 	unsigned int clock; // gia tri tan so cua ABP1 (max 36MHz)
-	unsigned char adress;
+	unsigned char address;
 }I2C_Config;
 void I2C_Init(I2C_Config *tmp);
 unsigned char Master_Transmit(unsigned char data);
