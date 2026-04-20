@@ -31,10 +31,10 @@ typedef struct {
 
 void UART_Init(UART_Config *tmp);
 
-void UART_Transmit_Byte(unsigned char data);
-unsigned char UART_Receive_Byte();
+void UART_Transmit_Byte(UART_Config *tmp, unsigned char data);
+unsigned char UART_Receive_Byte(UART_Config *tmp);
 
-void UART_Transmit_Buffer(unsigned char *data, unsigned int len);
-void UART_Receive_Buffer(unsigned char *buffer, unsigned int len);
+void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len);
+void UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len);
 
 #endif /* MCU_UART_H_ */
