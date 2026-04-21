@@ -1,0 +1,9 @@
+\section{Introduction}
+
+The core challenge of this project lies in the development of a versatile communication environment that supports Dynamic Role Switching. The key technical features include:
+\begin{itemize}
+    \item [--] Physical Layer: Utilization of the standard four-wire SPI interface, including SCK (Serial Clock), MOSI (Master Out Slave In), MISO (Master In Slave Out), and NSS (Slave Select) for robust data synchronization.
+    \item [--] Role Management: Each board is equipped with a physical push-button. By leveraging external interrupts (EXTI), the system allows users to toggle the device status between Master and Slave modes in real-time.
+    \item [--] Cross-Platform Compatibility: The project ensures seamless data exchange between different STM32 families by matching logic levels, frame formats (CPOL/CPHA), and baud rate prescalers to account for the disparity in system clock speeds.
+\end{itemize}
+%-----------------------------------------------------------------

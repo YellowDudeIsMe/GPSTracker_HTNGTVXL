@@ -1,0 +1,349 @@
+\section*{Lab 1}
+\subsection*{Requirement}
+\begin{table}[h]
+\centering
+\caption{Laboratory requirement}
+\label{tab:logic-led}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\rowcolor[HTML]{C0C0C0} 
+\textbf{Button State} & \textbf{LED 1 (Red)} & \textbf{LED 2 (Yellow)} & \textbf{LED 3 (Green)} \\ \hline
+IDLE (No push)           & Toggle every 3s            & Off                  & Off                   \\ \hline
+Push 2 buttons               & On                     & On                 & On                  \\ \hline
+Only push LEFT button           & Toggle every 1s            & On                & Off                   \\ \hline
+Only push RIGHT button           & Off                      & Off                  & On                  \\ \hline
+\end{tabular}
+\end{table}
+
+%-----------------------------------------------------------------
+\subsection*{Flow Chart}
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=\linewidth]{Image/FlowChart.png}
+    \caption{Flow Chart}
+    \label{}
+\end{figure}
+\newpage
+%-----------------------------------------------------------------
+\subsection*{Schematic}
+
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=\linewidth]{Image/Board.png}
+    \caption{The real circuit}
+    \label{}
+\end{figure}
+
+\newpage
+%-----------------------------------------------------------------
+\subsection*{Code}
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={}]
+// LAB1
+
+// Macros
+#define SET_BIT(REG32, BITPOS) ((REG32) |= 1U << (BITPOS))
+#define CLR_BIT(REG32, BITPOS) ((REG32) &= ~(1U << (BITPOS)))
+#define TOG_BIT(REG32, BITPOS) ((REG32) ^= 1U << (BITPOS))
+#define GET_BIT(REG32, BITPOS) ((REG32) >> (BITPOS) & 1U)
+
+// Thanh ghi
+#define RCC_BASE 0x40021000
+#define RCC_APB2ENR (*( volatile unsigned long *) (RCC_BASE + 0x18))
+#define RCC_CFGR (*( volatile unsigned long *) (RCC_BASE + 0x04))
+
+#define GPIOB_BASE 0x40010C00
+#define GPIOB_CRH (*( volatile unsigned long *) (GPIOB_BASE + 0x04))
+#define GPIOB_IDR (*( volatile unsigned long *) (GPIOB_BASE + 0x08))
+#define GPIOB_ODR (*( volatile unsigned long *) (GPIOB_BASE + 0x0C))
+
+#define STK_BASE 0xE000E010
+#define STK_CTRL (*(volatile unsigned long *) (STK_BASE + 0x00))
+#define STK_VAL (*(volatile unsigned long *) (STK_BASE + 0x08))
+#define STK_LOAD (*(volatile unsigned long *) (STK_BASE + 0x04))
+
+// LED State enum
+typedef enum
+{
+    LED_OFF = 0,
+    LED_ON  = 1
+} LED_State;
+
+// LED struct
+typedef struct
+{
+    int ODR_BitPos;
+
+    LED_State currState;
+    LED_State prevState;
+
+    int delayToggle;
+    int startTickToggle;
+} LED;
+
+// Variables
+LED LED1, LED2, LED3;
+int current_ms = 0;
+
+void ControlLED(LED *pLED)
+{
+    if (LED_ON == pLED->currState)
+    {
+        if (0 < pLED->delayToggle)
+        {
+            if ((current_ms - pLED->startTickToggle) >= pLED->delayToggle)
+            {
+                TOG_BIT(GPIOB_ODR, pLED->ODR_BitPos);
+                pLED->startTickToggle = current_ms;
+            }
+        }
+        else
+        {
+            SET_BIT(GPIOB_ODR, pLED->ODR_BitPos);
+        }
+    }
+    else
+    {
+        CLR_BIT(GPIOB_ODR, pLED->ODR_BitPos);
+    }
+}
+
+void ConfigLED(LED *pLED, LED_State newState, int delayToggle)
+{
+    pLED->currState = newState;
+    pLED->delayToggle = delayToggle;
+}
+
+int main()
+{
+    {
+        SET_BIT(RCC_APB2ENR, 3);
+
+        // SysTick timer
+        RCC_CFGR &= ~(0xF << 0);
+        SET_BIT(STK_CTRL, 0);
+        CLR_BIT(STK_CTRL, 1);
+        CLR_BIT(STK_CTRL, 2);
+        CLR_BIT(STK_CTRL, 16);
+        STK_VAL = 0;
+        STK_LOAD = 999;
+
+        // LED1
+        GPIOB_CRH &= ~(0xF << 0);
+        SET_BIT(GPIOB_CRH, 1);
+        LED1.ODR_BitPos = 8;
+
+        // LED2
+        GPIOB_CRH &= ~(0xF << 4);
+        SET_BIT(GPIOB_CRH, 5);
+        LED2.ODR_BitPos = 9;
+
+        // LED3
+        GPIOB_CRH &= ~(0xF << 8);
+        SET_BIT(GPIOB_CRH, 9);
+        LED3.ODR_BitPos = 10;
+
+        // Pushbutton1
+        GPIOB_CRH &= ~(0xF << 12);
+        SET_BIT(GPIOB_CRH, 15);
+        CLR_BIT(GPIOB_ODR, 11);
+
+        // Pushbutton2
+        GPIOB_CRH &= ~(0xF << 16);
+        SET_BIT(GPIOB_CRH, 19);
+        CLR_BIT(GPIOB_ODR, 12);
+    }
+
+    while (1)
+    {
+        if (1 == GET_BIT(STK_CTRL, 16))
+        {
+            current_ms++;
+            CLR_BIT(STK_CTRL, 16);
+        }
+
+        int button1IsON = GET_BIT(GPIOB_IDR, 11);
+        int button2IsON = GET_BIT(GPIOB_IDR, 12);
+
+        LED1.prevState = LED1.currState;
+        LED2.prevState = LED2.currState;
+        LED3.prevState = LED3.currState;
+
+        if (!button1IsON && !button2IsON)
+        {
+            ConfigLED(&LED1, LED_ON, 3000);
+            ConfigLED(&LED2, LED_OFF, 0);
+            ConfigLED(&LED3, LED_OFF, 0);
+        }
+        else if (!button1IsON && button2IsON)
+        {
+            ConfigLED(&LED1, LED_OFF, 0);
+            ConfigLED(&LED2, LED_OFF, 0);
+            ConfigLED(&LED3, LED_ON, 0);
+        }
+        else if (button1IsON && !button2IsON)
+        {
+            ConfigLED(&LED1, LED_ON, 1000);
+            ConfigLED(&LED2, LED_ON, 0);
+            ConfigLED(&LED3, LED_OFF, 0);
+        }
+        else
+        {
+            ConfigLED(&LED1, LED_ON, 0);
+            ConfigLED(&LED2, LED_ON, 0);
+            ConfigLED(&LED3, LED_ON, 0);
+        }
+
+        ControlLED(&LED1);
+        ControlLED(&LED2);
+        ControlLED(&LED3);
+    }
+}
+
+
+\end{lstlisting}
+%-----------------------------------------------------------------
+
+%-----------------------------------------------------------------
+\subsection*{Code Explanation}
+The program utilizes four fundamental macros to perform atomic-like operations on 32-bit registers using bitwise logic. This ensures that only the targeted bit is modified:
+\begin{itemize}
+    \item \textbf{SET\_BIT(REG, POS)}: $(REG \lor (1 \ll POS))$. Sets the bit at position $POS$ to 1.
+    \item \textbf{CLR\_BIT(REG, POS)}: $(REG \land \sim(1 \ll POS))$. Resets the bit at position $POS$ to 0.
+    \item \textbf{TOG\_BIT(REG, POS)}: $(REG \oplus (1 \ll POS))$. Flips the state of the bit.
+    \item \textbf{GET\_BIT(REG, POS)}: $((REG \gg POS) \land 1)$. Isolates and reads the state of a single bit.
+\end{itemize}
+
+
+
+\begin{itemize}
+    \item \textbf{RCC\_APB2ENR}: Located at offset $0x18$. The command \texttt{SET\_BIT(RCC\_APB2ENR, 3)} enables the clock for \textbf{GPIOB}. In STM32 architecture, peripherals are disabled by default to save power; they must be clocked before use.
+\end{itemize}
+
+
+\begin{itemize}
+    \item \textbf{GPIOB\_CRH}: Configuration Register High. This register controls pins 8-15. Each pin is allocated 4 bits to define its mode (Input/Output/Analog) and speed. 
+    \item \textbf{GPIOB\_IDR}: Input Data Register. A read-only register that reflects the logic level (High/Low) of the physical pins.
+    \item \textbf{GPIOB\_ODR}: Output Data Register. Writing to this register sets the output voltage of the pins.
+\end{itemize}
+
+
+\begin{itemize}
+    \item \textbf{STK\_CTRL}: Control and Status Register. Bit 0 enables the counter, while Bit 16 (\texttt{COUNTFLAG}) is used as a timing reference.
+    \item \textbf{STK\_LOAD}: The reload value. Setting this to 999 creates a cycle of 1000 counts.
+    \item \textbf{STK\_VAL}: Current counter value. Writing any value to it resets it to 0.
+\end{itemize}
+
+
+
+
+The system uses the SysTick flag to increment a millisecond counter (\texttt{current\_ms}). The frequency of the increment is defined by:
+\begin{equation}
+f_{tick} = \frac{f_{clk}}{STK\_LOAD + 1}
+\end{equation}
+When the timer reaches zero, Bit 16 of \texttt{STK\_CTRL} is set, signaling the program to increment the timebase.
+
+
+The function \texttt{ControlLED} implements a non-blocking delay. If a LED is set to "ON" with a \texttt{delayToggle} value $D > 0$, it toggles only when:
+\begin{equation}
+(current\_ms - startTickToggle) \ge D
+\end{equation}
+This allows the CPU to process button inputs and multiple LED states simultaneously without being stuck in a \texttt{wait()} loop.
+
+
+The firmware evaluates the inputs from PB11 and PB12 to update the LED configurations:
+
+\begin{center}
+\begin{tabular}{|m{2cm}|m{2cm}|c|c|c|}
+\hline
+\textbf{Button 1} & \textbf{Button 2} & \textbf{LED 1} & \textbf{LED 2} & \textbf{LED 3} \\ \hline
+Pressed (0) & Pressed (0) & Toggle (3s) & OFF & OFF \\ \hline
+Pressed (0) & Released (1) & OFF & OFF & ON \\ \hline
+Released (1) & Pressed (0) & Toggle (1s) & ON & OFF \\ \hline
+Released (1) & Released (1) & ON & ON & ON \\ \hline
+\end{tabular}
+\end{center}
+
+
+%fig2
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/BlockDiagram.png}
+    \caption{STM32F103xx performance line block diagram}
+\end{figure}
+
+%fig3
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/PortBitConfig.png}
+    \caption{Port bit configuration table}
+\end{figure}
+
+%fig4
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/APB2ENR.png}
+    \caption{AHB peripheral clock enable register (RCC\_AHBENR)}
+\end{figure}
+
+%fig5
+\begin{figure}[htbp]
+     \centering
+     % --- Ảnh trên (Sơ đồ Bit Prescaler) ---
+     \begin{subfigure}[b]{0.95\textwidth}
+         \centering
+         \includegraphics[width=\textwidth]{Image/ClockConfig.png}
+         \caption{Cấu hình bộ chia AHB Clock (HPRE)}
+     \end{subfigure}
+     
+     \vspace{0.5cm} % Khoảng trống dọc giữa hai ảnh (có thể tùy chỉnh)
+    
+     
+     % --- Ảnh dưới (Sơ đồ thanh ghi RCC_CFGR) ---
+     \begin{subfigure}[b]{0.95\textwidth}
+         \centering
+         \includegraphics[width=\textwidth]{Image/ClockConfig1.png}
+         \caption{Cấu trúc thanh ghi RCC\_CFGR}
+     \end{subfigure}
+     
+     \caption{Clock configuration register (RCC\_CFGR)}
+     \label{fig:rcc_config_vertical}
+\end{figure}
+%fig6
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/Port_CRH.png}
+    \caption{Port configuration register high (GPIOx\_CRH)}
+\end{figure}
+%fig7
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/GPIO_IDR.png}
+    \caption{Port input data register (GPIOx\_IDR)}
+\end{figure}
+%fig8
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.7\linewidth]{Image/GPIO_ODR.png}
+    \caption{Port output data register (GPIOx\_ODR)}
+\end{figure}
+%fig9
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/STK_CTRL.png}
+    \caption{SysTick control and status register (STK\_CTR)L}
+\end{figure}
+%fig10
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/STK_LOAD.png}
+    \caption{SysTick reload value register (STK\_LOAD)}
+\end{figure}
+%fig11
+\begin{figure} [H]
+    \centering
+    \includegraphics[width=0.98\linewidth]{Image/STK_VAL.png}
+    \caption{SysTick current value register (STK\_VAL)}
+\end{figure}
+
+%-----------------------------------------------------------------
+
