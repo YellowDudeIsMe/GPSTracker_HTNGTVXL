@@ -21,20 +21,23 @@ void UART_Init(UART_Config *tmp) {
 		case USART1_BASE:
 			SET_BIT(RCC_APB2ENR, 14);
 			SET_BIT(RCC_APB2ENR, 2);
-			MODIFY_FIELD(GPIO_CRH(baseAddress), 4, 7, 0b1010);
-			MODIFY_FIELD(GPIO_CRH(baseAddress), 8, 11, 0b1000);
+			MODIFY_FIELD(GPIO_CRH(GPIOA_BASE), 4, 7, 0b1010);
+			MODIFY_FIELD(GPIO_CRH(GPIOA_BASE), 8, 11, 0b1000);
+			GPIO_BSRR(GPIOA_BASE) = 1U << 10;
 			break;
 		case USART2_BASE:
 			SET_BIT(RCC_APB1ENR, 17);
 			SET_BIT(RCC_APB2ENR, 2);
-			MODIFY_FIELD(GPIO_CRL(baseAddress), 8, 11, 0b1010);
-			MODIFY_FIELD(GPIO_CRL(baseAddress), 12, 15, 0b1000);
+			MODIFY_FIELD(GPIO_CRL(GPIOA_BASE), 8, 11, 0b1010);
+			MODIFY_FIELD(GPIO_CRL(GPIOA_BASE), 12, 15, 0b1000);
+			GPIO_BSRR(GPIOA_BASE) = 1U << 3;
 			break;
 		case USART3_BASE:
 			SET_BIT(RCC_APB1ENR, 18);
 			SET_BIT(RCC_APB2ENR, 3);
-			MODIFY_FIELD(GPIO_CRH(baseAddress), 8, 11, 0b1010);
-			MODIFY_FIELD(GPIO_CRH(baseAddress), 12, 15, 0b1000);
+			MODIFY_FIELD(GPIO_CRH(GPIOB_BASE), 8, 11, 0b1010);
+			MODIFY_FIELD(GPIO_CRH(GPIOB_BASE), 12, 15, 0b1000);
+			GPIO_BSRR(GPIOB_BASE) = 1U << 11;
 			break;
 		default:
 			return;
@@ -81,6 +84,9 @@ void UART_Transmit_Byte(UART_Config *tmp, unsigned char data) {
 unsigned char UART_Receive_Byte(UART_Config *tmp) {
 	unsigned int baseAddress = tmp->baseAddress;
 
+	// Clear ORE by reading SR (already done by GET_BIT) and then reading DR
+	if (GET_BIT(USART_SR(baseAddress), 3)) (void)READ_FIELD(USART_DR(baseAddress), 0, 7);
+
 	while (GET_BIT(USART_SR(baseAddress), 5) == 0);
 
 	return READ_FIELD(USART_DR(baseAddress), 0, 7);
@@ -90,14 +96,14 @@ void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int le
 	if (len == 0) return;
 	do {
 		UART_Transmit_Byte(tmp, *data);
-	} while (--len || *data++ != endIndicator);
+	} while (--len && *data++ != endIndicator);
 }
 
 unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator) {
-	if (len == 0) return;
+	if (len == 0) return buffer;
 	do {
 		*buffer = UART_Receive_Byte(tmp);
-	} while (--len || *buffer++ != endIndicator);
+	} while (--len && *buffer++ != endIndicator);
 
 	return buffer;
 }
