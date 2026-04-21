@@ -44,6 +44,7 @@ void UART_Init(UART_Config *tmp) {
 	}
 
 	SET_BIT(USART_CR1(baseAddress), 13);  // enable USART
+	SET_BIT(USART_CR1(baseAddress), 2);
 
 	// Configure the dataframe
 	if (flags & UART_HAS_PARITY_BIT) {

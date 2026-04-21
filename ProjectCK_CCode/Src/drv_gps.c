@@ -4,7 +4,7 @@ GPS_LocationStruct GPS_ConvertNMEA2Location(const unsigned char* NMEAMessageBuff
 	GPS_LocationStruct returnLocation = {0.0, 0.0};
 	unsigned char coorStr[12], coorDecimalStr[12], isPositive, *dotPos, *tmpPointer;
 
-	NMEAMessageBuffer = strstr(NMEAMessageBuffer, "GPGGA,"); // jump to the identifier
+	NMEAMessageBuffer = strstr(NMEAMessageBuffer, "GNGGA,"); // jump to the identifier
 	if (*NMEAMessageBuffer == '\0') return returnLocation;
 	NMEAMessageBuffer += 6;
 
