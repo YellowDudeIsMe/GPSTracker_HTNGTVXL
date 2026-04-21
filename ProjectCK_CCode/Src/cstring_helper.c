@@ -54,7 +54,7 @@ unsigned char* strcat(unsigned char* des, const unsigned char* src) {
 	return des;
 }
 
-const unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
+unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 	unsigned long i = 0, j;
 	if (substr[0] == '\0') return str;
 	while (str[i] != '\0') {

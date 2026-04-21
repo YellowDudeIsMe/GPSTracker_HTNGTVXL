@@ -7,7 +7,7 @@ unsigned char* strrev(unsigned char* str);
 unsigned char* strcpy(unsigned char* des, const unsigned char* src);
 unsigned char* strmove(unsigned char* str, long long posShift);
 unsigned char* strcat(unsigned char* des, const unsigned char* src);
-const unsigned char* strstr(const unsigned char* str, const unsigned char* substr);
+unsigned char* strstr(const unsigned char* str, const unsigned char* substr);
 
 void* memcpy(void* des, const void* src, long long n);
 
