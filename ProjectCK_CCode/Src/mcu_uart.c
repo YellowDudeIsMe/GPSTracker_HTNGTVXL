@@ -1,0 +1,88 @@
+/*
+ * mcu_uart.c
+ *
+ *  Created on: Apr 13, 2026
+ *      Author: Duy
+ */
+
+#include "mcu_uart.h"
+
+void UART_Init(UART_Config *tmp) {
+	unsigned int baseAddress = tmp->baseAddress;
+	UART_Flag flags = tmp->flags;
+	UART_StopBit stopBit = tmp->stopBit;
+	unsigned int baudrate = tmp->baudrate;
+
+	float USARTDIV_Raw;
+	unsigned int USARTDIV_Mantissa, USARTDIV_Fraction;
+
+	switch (baseAddress) {
+		case USART1_BASE:
+			SET_BIT(RCC_APB2ENR, 14);
+			SET_BIT(RCC_APB2ENR, 2);
+			break;
+		case USART2_BASE:
+			SET_BIT(RCC_APB1ENR, 17);
+			SET_BIT(RCC_APB2ENR, 2);
+			break;
+		case USART3_BASE:
+			SET_BIT(RCC_APB1ENR, 18);
+			SET_BIT(RCC_APB2ENR, 3);
+			break;
+		default:
+			return;
+	}
+
+	SET_BIT(USART_CR1(baseAddress), 13);  // enable USART
+
+	// Configure the dataframe
+	if (flags & UART_HAS_PARITY_BIT) {
+		if (flags & UART_IS_ODD_PARITY) {
+			SET_BIT(USART_CR1(baseAddress), 9);
+		}
+	}
+
+	if (flags & UART_WORD_LENGTH_IS_9) {
+		SET_BIT(USART_CR1(baseAddress), 12);
+	}
+
+	// Configure the length of stop bits
+	MODIFY_FIELD(USART_CR2(baseAddress), 12, 13, (int) stopBit);
+
+	// Configure the baud rate
+	// by default, fCLK of USART1 is 8MHz
+
+	// Use the formula baudrate = fCLK / (16 * USARTDIV), or with substitution, baudrate = 500kHz / USARTDIV
+	USARTDIV_Raw = 500000.0 / (float) baudrate;
+	USARTDIV_Mantissa = (unsigned int) USARTDIV_Raw;
+	USARTDIV_Fraction = (unsigned int)((USARTDIV_Raw - (float) USARTDIV_Mantissa) * 16.0 + 0.5);
+
+	MODIFY_FIELD(USART_BRR(baseAddress), 0, 3, USARTDIV_Fraction);
+	MODIFY_FIELD(USART_BRR(baseAddress), 4, 15, USARTDIV_Mantissa);
+}
+
+void UART_Transmit_Byte(UART_Config *tmp, unsigned char data) {
+	unsigned int baseAddress = tmp->baseAddress;
+
+	while (GET_BIT(USART_SR(baseAddress), 7) == 0);
+
+	USART_DR(baseAddress) = data;
+
+	while (GET_BIT(USART_SR(baseAddress), 6) == 0);
+}
+
+unsigned char UART_Receive_Byte(UART_Config *tmp) {
+	unsigned int baseAddress = tmp->baseAddress;
+
+	while (GET_BIT(USART_SR(baseAddress), 5) == 0);
+
+	return READ_FIELD(USART_DR(baseAddress), 0, 7);
+}
+
+void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len) {
+	while (len--) UART_Transmit_Byte(tmp, *data++);
+}
+
+void UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len) {
+	while (len--) *buffer++ = UART_Receive_Byte(tmp);
+}
