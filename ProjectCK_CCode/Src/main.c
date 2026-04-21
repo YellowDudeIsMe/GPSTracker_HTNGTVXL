@@ -22,8 +22,34 @@
 #include "drv_gps.h"
 #include "cstring_helper.h"
 
+unsigned char* UART_Receive_Buffer_Indicator(UART_Config *tmp, unsigned char *buffer, unsigned char endIndicator) {
+	do {
+		*buffer = UART_Receive_Byte(tmp);
+	} while (*buffer++ != endIndicator);
+
+	return buffer;
+}
+
 int main(void)
 {
-    UART_Config
-	for(;;);
+    UART_Config myUART;
+    GPS_LocationStruct location;
+    unsigned char NMEABuffer[128], *NMEAPtr;
+
+    myUART.baseAddress = USART1_BASE;
+    myUART.flags = UART_DEFAULT;
+    myUART.stopBit = UART_1_0_STOP_BIT;
+    myUART.baudrate = 9600;
+
+    UART_Init(&myUART);
+
+	while (1) {
+		unsigned char i;
+		strset(NMEABuffer, '\0', 128);
+		NMEAPtr = NMEABuffer;
+
+		for (i = 0; i < 10; i++) NMEAPtr = UART_Receive_Buffer_Indicator(&myUART, NMEAPtr, '\n');
+
+		location = GPS_ConvertNMEA2Location(NMEABuffer);
+	}
 }

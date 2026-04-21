@@ -8,6 +8,9 @@
 #ifndef MCU_UART_H_
 #define MCU_UART_H_
 
+#include "stm32f103c8t6_macros.h"
+#include "stm32f103c8t6_registers.h"
+
 typedef enum {
 	UART_DEFAULT = 0,
 	UART_HAS_PARITY_BIT = 1 << 0,

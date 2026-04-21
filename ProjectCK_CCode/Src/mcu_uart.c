@@ -20,6 +20,8 @@ void UART_Init(UART_Config *tmp) {
 		case USART1_BASE:
 			SET_BIT(RCC_APB2ENR, 14);
 			SET_BIT(RCC_APB2ENR, 2);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 4, 7, 0b1010);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 8, 11, 0b1000);
 			break;
 		case USART2_BASE:
 			SET_BIT(RCC_APB1ENR, 17);
