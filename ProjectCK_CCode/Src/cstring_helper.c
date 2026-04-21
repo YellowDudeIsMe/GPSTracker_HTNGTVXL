@@ -1,18 +1,18 @@
 #include "cstring_helper.h"
 
-unsigned long long strlen(const char* str) {
+unsigned long long strlen(const unsigned char* str) {
 	unsigned long long len = 0;
 	while (*str++ != '\0') len++;
 	return len;
 }
 
-char* strset(char* str, char val, unsigned long long num) {
+unsigned char* strset(unsigned char* str, unsigned char val, unsigned long long num) {
 	while (num--) str[num] = val;
 	return str;
 }
 
-char* strrev(char* str) {
-	char *strtmp = str, *start = str, c;
+unsigned char* strrev(unsigned char* str) {
+	unsigned char *strtmp = str, *start = str, c;
 
 	if (!str || !*str) return str;
 
@@ -25,14 +25,14 @@ char* strrev(char* str) {
 	return start;
 }
 
-char* strcpy(char* des, const char* src) {
-	char* start = des;
+unsigned char* strcpy(unsigned char* des, const unsigned char* src) {
+	unsigned char* start = des;
 	if (src) while ((*des++ = *src++) != '\0'); // Copies the '\0' too
 	return start;
 }
 
-char* strmove(char* str, long long posShift) {
-	char *jumpP;
+unsigned char* strmove(unsigned char* str, long long posShift) {
+	unsigned char *jumpP;
 	long long len;
 	if (posShift == 0) return str;
 
@@ -47,14 +47,14 @@ char* strmove(char* str, long long posShift) {
 	return str;
 }
 
-char* strcat(char* des, const char* src) {
+unsigned char* strcat(unsigned char* des, const unsigned char* src) {
 	while (*des != '\0') des++;
 	while (*src != '\0') *des++ = *src++;
 	*des = '\0';
 	return des;
 }
 
-const char* strstr(const char* str, const char* substr) {
+unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 	unsigned long i = 0, j;
 	if (substr[0] == '\0') return str;
 	while (str[i] != '\0') {
@@ -66,7 +66,17 @@ const char* strstr(const char* str, const char* substr) {
 	return str;
 }
 
-unsigned long long str2uint(const char * str) {
+void* memcpy(void* des, const void* src, long long n) {
+	unsigned char* start = des;
+	unsigned char* d = (unsigned char*)des;
+	const unsigned char* s = (const unsigned char*)src;
+
+	if (!des || !src || n <= 0) return start;
+	while (n--) *d++ = *s++;
+	return start;
+}
+
+unsigned long long str2uint(const unsigned char * str) {
 	unsigned long long ans = 0ULL;
 	while (*str != '\0') {
 		ans *= 10ULL;
@@ -75,13 +85,13 @@ unsigned long long str2uint(const char * str) {
 	return ans;
 }
 
-long long str2int(const char * str) {
+long long str2int(const unsigned char * str) {
 	if (*str == '+') return (long long)str2uint(str + 1);
 	else if (*str == '-') return -(long long)str2uint(str + 1);
 	else return (long long)str2uint(str);
 }
 
-long double str2float(const char * str) {
+long double str2float(const unsigned char * str) {
 	long double signFactor = 1.0L;
 	unsigned long long integerPart = 0ULL, decimalPart = 0ULL, decimalFactor = 1ULL;
 
@@ -104,8 +114,8 @@ long double str2float(const char * str) {
 	return ((long double)integerPart + (long double)decimalPart / (long double)decimalFactor) * signFactor;
 }
 
-char* uint2str(unsigned long long num, char* resultBuffer) {
-	char* start = resultBuffer;
+unsigned char* uint2str(unsigned long long num, unsigned char* resultBuffer) {
+	unsigned char* start = resultBuffer;
 	if (!num) *resultBuffer++ = '0'; // Handle zero
 	while (num) *resultBuffer++ = num % 10 + '0', num /= 10;
 	*resultBuffer = '\0';
@@ -113,12 +123,12 @@ char* uint2str(unsigned long long num, char* resultBuffer) {
 	return resultBuffer;
 }
 
-char* int2str(long long num, char* resultBuffer) {
+unsigned char* int2str(long long num, unsigned char* resultBuffer) {
 	if (num < 0LL) return *resultBuffer = '-', uint2str(-num, resultBuffer + 1);
 	else return uint2str(num, resultBuffer);
 }
 
-char* float2str(long double num, char decimalLen, char* resultBuffer) {
+unsigned char* float2str(long double num, unsigned char decimalLen, unsigned char* resultBuffer) {
 	long double abs = num < 0.0L ? -num : num;
 	unsigned long long integerPart = abs;
 
