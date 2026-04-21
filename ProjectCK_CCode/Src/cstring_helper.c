@@ -66,6 +66,11 @@ unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 	return str;
 }
 
+int strcmp(const unsigned char* str1, const unsigned char* str2) {
+	while (*str1 == *str2 && *str1) str1++, str2++;
+	return *str1 - *str2;
+}
+
 void* memcpy(void* des, const void* src, long long n) {
 	unsigned char* start = des;
 	unsigned char* d = (unsigned char*)des;

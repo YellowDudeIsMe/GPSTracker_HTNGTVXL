@@ -8,6 +8,7 @@ unsigned char* strcpy(unsigned char* des, const unsigned char* src);
 unsigned char* strmove(unsigned char* str, long long posShift);
 unsigned char* strcat(unsigned char* des, const unsigned char* src);
 unsigned char* strstr(const unsigned char* str, const unsigned char* substr);
+int strcmp(const unsigned char* str1, const unsigned char* str2);
 
 void* memcpy(void* des, const void* src, long long n);
 

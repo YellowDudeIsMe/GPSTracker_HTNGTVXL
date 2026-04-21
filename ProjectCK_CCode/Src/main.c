@@ -25,7 +25,7 @@
 int main(void)
 {
     UART_Config myUART;
-    GPS_LocationStruct location;
+    GPS_DataStruct myGPSData;
     unsigned char NMEABuffer[1024], *NMEAPtr;
 
     myUART.baseAddress = USART1_BASE;
@@ -42,6 +42,6 @@ int main(void)
 
 		for (i = 0; i < 14; i++) NMEAPtr = UART_Receive_Buffer(&myUART, NMEAPtr, 128, '\n');
 
-		location = GPS_ConvertNMEA2Location(NMEABuffer);
+		GPS_GetData(NMEABuffer, &myGPSData);
 	}
 }
