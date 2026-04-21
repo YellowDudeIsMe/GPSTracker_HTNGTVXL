@@ -8,6 +8,9 @@
 #ifndef MCU_UART_H_
 #define MCU_UART_H_
 
+#include "stm32f103c8t6_registers.h"
+#include "stm32f103c8t6_macros.h"
+
 typedef enum {
 	UART_DEFAULT = 0,
 	UART_HAS_PARITY_BIT = 1 << 0,
@@ -34,7 +37,7 @@ void UART_Init(UART_Config *tmp);
 void UART_Transmit_Byte(UART_Config *tmp, unsigned char data);
 unsigned char UART_Receive_Byte(UART_Config *tmp);
 
-void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len);
-void UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len);
+void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator);
+unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator);
 
 #endif /* MCU_UART_H_ */

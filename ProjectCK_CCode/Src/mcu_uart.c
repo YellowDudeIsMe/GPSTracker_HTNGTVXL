@@ -16,18 +16,25 @@ void UART_Init(UART_Config *tmp) {
 	float USARTDIV_Raw;
 	unsigned int USARTDIV_Mantissa, USARTDIV_Fraction;
 
+	// Turn on the clock bit and config the GPIO
 	switch (baseAddress) {
 		case USART1_BASE:
 			SET_BIT(RCC_APB2ENR, 14);
 			SET_BIT(RCC_APB2ENR, 2);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 4, 7, 0b1010);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 8, 11, 0b1000);
 			break;
 		case USART2_BASE:
 			SET_BIT(RCC_APB1ENR, 17);
 			SET_BIT(RCC_APB2ENR, 2);
+			MODIFY_FIELD(GPIO_CRL(baseAddress), 8, 11, 0b1010);
+			MODIFY_FIELD(GPIO_CRL(baseAddress), 12, 15, 0b1000);
 			break;
 		case USART3_BASE:
 			SET_BIT(RCC_APB1ENR, 18);
 			SET_BIT(RCC_APB2ENR, 3);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 8, 11, 0b1010);
+			MODIFY_FIELD(GPIO_CRH(baseAddress), 12, 15, 0b1000);
 			break;
 		default:
 			return;
@@ -79,10 +86,18 @@ unsigned char UART_Receive_Byte(UART_Config *tmp) {
 	return READ_FIELD(USART_DR(baseAddress), 0, 7);
 }
 
-void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len) {
-	while (len--) UART_Transmit_Byte(tmp, *data++);
+void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator) {
+	if (len == 0) return;
+	do {
+		UART_Transmit_Byte(tmp, *data);
+	} while (--len || *data++ != endIndicator);
 }
 
-void UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len) {
-	while (len--) *buffer++ = UART_Receive_Byte(tmp);
+unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator) {
+	if (len == 0) return;
+	do {
+		*buffer = UART_Receive_Byte(tmp);
+	} while (--len || *buffer++ != endIndicator);
+
+	return buffer;
 }
