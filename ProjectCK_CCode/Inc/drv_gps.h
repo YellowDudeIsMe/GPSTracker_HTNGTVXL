@@ -53,13 +53,27 @@ typedef struct {
 	unsigned char itemCnt;
 } GPS_NMEASentence;
 
+static unsigned int sentenceTrackerBitmask;
+static const unsigned char SENTENCE_TYPE_ARR[9][6] = {
+			"GNGGA",
+			"GNGLL",
+			"GNGSA",
+			"GPGSV",
+			"BDGSV",
+			"GNRMC",
+			"GNVTG",
+			"GNZDA",
+			"GPTXT"
+};
+
 unsigned char* GPS_GetNMEASentence(const unsigned char* NMEAMessageBuffer, GPS_NMEASentence* NMEASentence);
 unsigned char GPS_CopyItem2Buffer(const unsigned char* itemPtr, unsigned char* buffer);
+unsigned char GPS_UpdateNMEASentenceTracker(GPS_NMEASentence* NMEASentence);
 
 void GPS_ConvertBuffer2Time(const unsigned char buffer[2][16], GPS_DataStruct* GPSData);
 void GPS_ConvertBuffer2Space(const unsigned char buffer[7][16], GPS_DataStruct* GPSData);
 void GPS_ConvertBuffer2Meta(const unsigned char buffer[3][4], GPS_DataStruct* GPSData);
 
-void GPS_GetData(const unsigned char* NMEAMessageBuffer, GPS_DataStruct* GPSData);
+void GPS_AppendDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData);
 
 #endif /* DRV_GPS_H_ */

@@ -22,26 +22,37 @@
 #include "drv_gps.h"
 #include "cstring_helper.h"
 
+
+
+GPS_DataStruct myGPSData;
+GPS_NMEASentence sentenceArr[16];
+UART_Config myUART;
+unsigned char NMEABufferArr[16][128];
+
 int main(void)
 {
-    UART_Config myUART;
-    GPS_DataStruct myGPSData;
-    unsigned char NMEABuffer[1024], *NMEAPtr;
-
     myUART.baseAddress = USART1_BASE;
     myUART.flags = UART_DEFAULT;
     myUART.stopBit = UART_1_0_STOP_BIT;
     myUART.baudrate = 9600;
 
     UART_Init(&myUART);
+	do {
+		UART_Receive_Buffer(&myUART, NMEABufferArr[0], 128, '\r');
+		GPS_GetNMEASentence(NMEABufferArr[0], sentenceArr);
+	} while (strcmp(sentenceArr[0].type, "GPTXT") != 0);
 
 	while (1) {
-		unsigned char i;
-		strset(NMEABuffer, '\0', 1024);
-		NMEAPtr = NMEABuffer;
+		GPS_DataStruct tmpGPSData;
+		char bufferLen = 0;
 
-		for (i = 0; i < 14; i++) NMEAPtr = UART_Receive_Buffer(&myUART, NMEAPtr, 128, '\n');
+		do {
+			UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
+			GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
+		} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
 
-		GPS_GetData(NMEABuffer, &myGPSData);
+		GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
+
+		myGPSData = tmpGPSData;
 	}
 }

@@ -7,14 +7,15 @@ unsigned char* GPS_GetNMEASentence(const unsigned char* NMEAMessageBuffer, GPS_N
 
 	NMEAMessageBuffer = strstr(NMEAMessageBuffer, "$");
 	if (!NMEAMessageBuffer || *NMEAMessageBuffer == "\0") return;
-	NMEAMessageBuffer++;
+	if (*NMEAMessageBuffer == '\n') NMEAMessageBuffer++;
+	if (*NMEAMessageBuffer == '$') NMEAMessageBuffer++;
+	endBufferPtr = strstr(NMEAMessageBuffer, "\r");
 
 	// TYPE
 	strset(NMEASentence->type, '\0', 6);
 	memcpy(NMEASentence->type, NMEAMessageBuffer, sizeof(unsigned char) * 5);
 
 	// ITEMS
-	endBufferPtr = strstr(NMEAMessageBuffer, "\n");
 	bufferPtr = NMEAMessageBuffer;
 	itemCnt = 0;
 	while (bufferPtr < endBufferPtr) {
@@ -33,6 +34,24 @@ unsigned char GPS_CopyItem2Buffer(const unsigned char* itemPtr, unsigned char* b
 	*buffer = '\0';
 
 	return 0;
+}
+
+unsigned char GPS_UpdateNMEASentenceTracker(GPS_NMEASentence* NMEASentence) {
+	// return 1 upon tracking all sentence types, and then the tracker will be automatically reset
+	// return 0 otherwise
+	char i;
+
+	for (i = 0; i < 9; i++) {
+		if (strcmp(NMEASentence->type, SENTENCE_TYPE_ARR[i]) == 0) {
+			sentenceTrackerBitmask |= 1U << i;
+		}
+	}
+
+	if (sentenceTrackerBitmask ^ 0x1FF) return 0U;
+	else {
+		sentenceTrackerBitmask = 0U;
+		return 1U;
+	}
 }
 
 void GPS_ConvertBuffer2Time(const unsigned char buffer[2][16], GPS_DataStruct* GPSData) {
@@ -118,77 +137,70 @@ void GPS_ConvertBuffer2Meta(const unsigned char buffer[3][4], GPS_DataStruct* GP
 	GPSData->HDOP = str2float(buffer[2]);
 }
 
-void GPS_GetData(const unsigned char* NMEAMessageBuffer, GPS_DataStruct* GPSData) {
-	GPS_NMEASentence sentenceArr[14];
-	GPS_NMEASentence* sentencePtr;
-	char i, j, timeBuffer[2][16], spaceBuffer[7][16], metaBuffer[3][4];
+void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData) {
+	char timeBuffer[2][16], spaceBuffer[7][16], metaBuffer[3][4];
+	GPS_NMEASentence* NMEASentence;
 
 	strset(timeBuffer, '\0', 2 * 16);
 	strset(spaceBuffer, '\0', 7 * 16);
 	strset(metaBuffer, '\0', 3 * 4);
-	GPSData->errorFlag = GPS_NO_ERROR;
-
-	// Assume we got a perfect buffer that has all 14 sentences and starts at $
-	// Extract the NMEA sentences
-	for (i = 0; i < 14; i++) {
-		NMEAMessageBuffer = GPS_GetNMEASentence(NMEAMessageBuffer, sentenceArr + i);
-	}
+	strset(GPSData, 0U, sizeof(GPS_DataStruct));
 
 	// Looking for GNGGA and GNRMC sentences
-	for (i = 0; i < 14; i++) {
-		sentencePtr = sentenceArr + i;
+	while (sentenceCnt--) {
+		NMEASentence = NMEAMessage + sentenceCnt;
 
-		if (strcmp(sentencePtr->type, "GNGGA") == 0) {
+		if (strcmp(NMEASentence->type, "GNGGA") == 0) {
 			// UTC Time
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[0], timeBuffer[1]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[0], timeBuffer[1]))
 				GPSData->errorFlag &= GPS_ERROR_TIME;
 
 			// Latitude & Longitude
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[1], spaceBuffer[0]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[1], spaceBuffer[0]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[2], spaceBuffer[1]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[2], spaceBuffer[1]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[3], spaceBuffer[2]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[3], spaceBuffer[2]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[4], spaceBuffer[3]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[4], spaceBuffer[3]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
 
 			// Metadata: Fix Quality, Satellite Cnt, HDOP
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[5], metaBuffer[0]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[5], metaBuffer[0]))
 				GPSData->errorFlag &= GPS_ERROR_QUALITY;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[6], metaBuffer[1]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[6], metaBuffer[1]))
 				GPSData->errorFlag &= GPS_ERROR_SATELLITE_CNT;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[7], metaBuffer[2]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[7], metaBuffer[2]))
 				GPSData->errorFlag &= GPS_ERROR_HDOP;
 
 			// Altitude
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[8], spaceBuffer[4]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[8], spaceBuffer[4]))
 				GPSData->errorFlag &= GPS_ERROR_ALTITUDE;
 		}
 
-		if (strcmp(sentencePtr->type, "GNRMC") == 0) {
+		if (strcmp(NMEASentence->type, "GNRMC") == 0) {
 			// UTC Time
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[0], timeBuffer[1]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[0], timeBuffer[1]))
 				GPSData->errorFlag &= GPS_ERROR_TIME;
 
 			// Latitude & Longitude
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[2], spaceBuffer[0]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[2], spaceBuffer[0]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[3], spaceBuffer[1]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[3], spaceBuffer[1]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[4], spaceBuffer[2]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[4], spaceBuffer[2]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[5], spaceBuffer[3]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[5], spaceBuffer[3]))
 				GPSData->errorFlag &= GPS_ERROR_2D_LOCATION;
 
 			// Velocity: speed & course
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[6], spaceBuffer[5]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[6], spaceBuffer[5]))
 				GPSData->errorFlag &= GPS_ERROR_VELOCITY;
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[7], spaceBuffer[6]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[7], spaceBuffer[6]))
 				GPSData->errorFlag &= GPS_ERROR_VELOCITY;
 
 			// UTC Date
-			if (GPS_CopyItem2Buffer(sentencePtr->itemPtrArr[8], timeBuffer[0]))
+			if (GPS_CopyItem2Buffer(NMEASentence->itemPtrArr[8], timeBuffer[0]))
 				GPSData->errorFlag &= GPS_ERROR_TIME;
 		}
 	}

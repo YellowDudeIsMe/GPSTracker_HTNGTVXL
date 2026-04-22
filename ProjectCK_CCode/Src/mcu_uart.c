@@ -86,7 +86,7 @@ unsigned char UART_Receive_Byte(UART_Config *tmp) {
 	unsigned int baseAddress = tmp->baseAddress;
 
 	// Clear ORE by reading SR (already done by GET_BIT) and then reading DR
-	if (GET_BIT(USART_SR(baseAddress), 3)) (void)READ_FIELD(USART_DR(baseAddress), 0, 7);
+	if (GET_BIT(USART_SR(baseAddress), 3)) return READ_FIELD(USART_DR(baseAddress), 0, 7);
 
 	while (GET_BIT(USART_SR(baseAddress), 5) == 0);
 
