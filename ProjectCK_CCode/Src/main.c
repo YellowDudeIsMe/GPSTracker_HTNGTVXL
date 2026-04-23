@@ -22,8 +22,6 @@
 #include "drv_gps.h"
 #include "cstring_helper.h"
 
-
-
 GPS_DataStruct myGPSData;
 GPS_NMEASentence sentenceArr[16];
 UART_Config myUART;
@@ -44,7 +42,8 @@ int main(void)
 
 	while (1) {
 		GPS_DataStruct tmpGPSData;
-		char bufferLen = 0;
+		char bufferLen = 0, i;
+		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
 
 		do {
 			UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
@@ -54,5 +53,18 @@ int main(void)
 		GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
 
 		myGPSData = tmpGPSData;
+
+		// create a JSON string
+		strset(JSONstr, '\0', 64);
+		strset(latitudeStr, '\0', 12);
+		strset(longitudeStr, '\0', 12);
+
+		float2str(myGPSData.space.latitude, myGPSData.space.latitude >= 100.0 ? 6U : 7U, latitudeStr);
+		float2str(myGPSData.space.longitude, myGPSData.space.longitude >= 100.0 ? 6U : 7U, longitudeStr);
+
+		strcat(strcat(strcat(strcat(strcat(JSONstr, "{\"name\":\"STM32\",\"lat\":"), latitudeStr), ",\"lon\":"), longitudeStr), "}\r\n");
+
+		UART_Transmit_Buffer(&myUART, JSONstr, 64, '\n');
+
 	}
 }
