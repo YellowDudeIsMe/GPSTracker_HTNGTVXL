@@ -18,7 +18,141 @@
 
 //unsigned char address_slave = 0x0000000;
 
-int main()
-{
+#include "stm32f103c8t6_registers.h"
+#include "stm32f103c8t6_macros.h"
+#include "util_math.h"
 
+#define MPU6050_ADDR 0x68
+
+void I2C1_Init1(void)
+{
+    SET_BIT(RCC_APB2ENR, 3);
+    SET_BIT(RCC_APB1ENR, 21);
+
+    MODIFY_FIELD(GPIO_CRL(GPIOB_BASE), 24, 31, 0xFF);
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 15);
+    CLR_BIT(I2C_CR1(I2C1_BASE), 15);
+
+    MODIFY_FIELD(I2C_CR2(I2C1_BASE), 0, 5, 8);
+    I2C_CCR(I2C1_BASE) = 40;
+    I2C_TRISE(I2C1_BASE) = 9;
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 0);
+}
+
+void I2C1_WriteReg(unsigned char dev_addr, unsigned char reg_addr, unsigned char data)
+{
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = dev_addr << 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+    (void)I2C_SR1(I2C1_BASE);
+    (void)I2C_SR2(I2C1_BASE);
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = reg_addr;
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = data;
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
+    SET_BIT(I2C_CR1(I2C1_BASE), 9);
+}
+
+void I2C1_ReadRegs(unsigned char dev_addr, unsigned char reg_addr, unsigned char* buffer, unsigned char size)
+{
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = dev_addr << 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+    (void)I2C_SR1(I2C1_BASE);
+    (void)I2C_SR2(I2C1_BASE);
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = reg_addr;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = (dev_addr << 1) | 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+
+    if (size == 1)
+    {
+        CLR_BIT(I2C_CR1(I2C1_BASE), 10);
+        (void)I2C_SR1(I2C1_BASE);
+        (void)I2C_SR2(I2C1_BASE);
+        SET_BIT(I2C_CR1(I2C1_BASE), 9);
+        WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
+        buffer[0] = I2C_DR(I2C1_BASE);
+    }
+    else
+    {
+        SET_BIT(I2C_CR1(I2C1_BASE), 10);
+        (void)I2C_SR1(I2C1_BASE);
+        (void)I2C_SR2(I2C1_BASE);
+
+        for (unsigned char i = 0; i < size; i++)
+        {
+            if (i == size - 1)
+            {
+                CLR_BIT(I2C_CR1(I2C1_BASE), 10);
+                SET_BIT(I2C_CR1(I2C1_BASE), 9);
+            }
+            WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
+            buffer[i] = I2C_DR(I2C1_BASE);
+        }
+    }
+}
+
+void MPU6050_Init(void)
+{
+    I2C1_WriteReg(MPU6050_ADDR, 0x6B, 0x00);
+    I2C1_WriteReg(MPU6050_ADDR, 0x19, 0x07);
+    I2C1_WriteReg(MPU6050_ADDR, 0x1A, 0x00);
+    I2C1_WriteReg(MPU6050_ADDR, 0x1B, 0x18);
+    I2C1_WriteReg(MPU6050_ADDR, 0x1C, 0x08);
+}
+
+void Delay_ms(unsigned long ms)
+{
+    for (unsigned long i = 0; i < ms * 4000; i++)
+    {
+        asm("nop");
+    }
+}
+
+short acc_x, acc_y, acc_z;
+short gyro_x, gyro_y, gyro_z;
+float angle_x, angle_y, angle_z = 0.0f;
+
+int main(void)
+{
+    unsigned char raw_data[14];
+
+    I2C1_Init1();
+    MPU6050_Init();
+
+    while (1)
+    {
+        I2C1_ReadRegs(MPU6050_ADDR, 0x3B, raw_data, 14);
+
+        acc_x  = (raw_data[0] << 8) | raw_data[1];
+        acc_y  = (raw_data[2] << 8) | raw_data[3];
+        acc_z  = (raw_data[4] << 8) | raw_data[5];
+        gyro_x = (raw_data[8] << 8) | raw_data[9];
+        gyro_y = (raw_data[10] << 8) | raw_data[11];
+        gyro_z = (raw_data[12] << 8) | raw_data[13];
+
+        angle_x = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
+        angle_y = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
+
+        angle_z += ((float)gyro_z / 16.4f) * 0.05f;
+
+        Delay_ms(50);
+    }
 }
