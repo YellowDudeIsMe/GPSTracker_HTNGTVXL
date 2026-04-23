@@ -27,5 +27,5 @@ typedef struct
 }I2C_Config;
 void I2C_Init(I2C_Config *tmp);
 unsigned char Master_Transmit(unsigned char data, unsigned char address_slave);
-unsigned char Master_Recieve(unsigned char address, unsigned char address_slave);
+unsigned char Master_Receive(unsigned char address, unsigned char address_slave);
 #endif /* MCU_I2C_H_ */
