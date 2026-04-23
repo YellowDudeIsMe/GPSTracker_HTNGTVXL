@@ -1,0 +1,16 @@
+\section{SPI Protocol Implementation}
+\subsection{Data Framing and Clock Configuration for SPI}
+According to the SPI standard and typical SD card requirements:
+\begin{itemize}
+    \item [--] Data Framing: A standard transaction requires 8-bit frames.
+    \item [--] Clock Edge: Data is typically sampled on the rising edge and shifted on the falling edge of the SCLK.
+    \item [--] Initialization: Before data transfer, the CS pin must be pulled LOW to activate the slave. After the transfer, CS is pulled HIGH.
+\end{itemize}
+\subsection{Configuration Parameters}
+To ensure stable communication with the SD card, the following SPI settings are applied:
+\begin{itemize}
+    \item [--] Baudrate: 31250 bits/second
+    \item [--] Mode: SPI Mode 0 (CPOL=0, CPHA=0).
+    \item [--] Bit Order: MSB First (Most Significant Bit first).
+\end{itemize}
+
