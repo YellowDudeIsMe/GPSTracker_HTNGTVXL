@@ -11,43 +11,43 @@
 
 
 
-// I2C1_CR1
-#define ENABLE_I2C1 SET_BITS(I2C1_CR1, 0);
-#define DISABLE_I2C1 CLR_BITS(I2C1_CR1, 0);
-#define SEND_START SET_BITS(I2C1_CR1, 8);
-#define SEND_STOP SET_BITS(I2C1_CR1, 9);
-#define SEND_ACK SET_BITS(I2C1_CR1, 10);
-#define SEND_NACK CLR_BITS(I2C1_CR1, 10);
+// I2C_CR1(I2C1_BASE)
+#define ENABLE_I2C1 SET_BITS(I2C_CR1(I2C1_BASE), 0);
+#define DISABLE_I2C1 CLR_BITS(I2C_CR1(I2C1_BASE), 0);
+#define SEND_START SET_BITS(I2C_CR1(I2C1_BASE), 8);
+#define SEND_STOP SET_BITS(I2C_CR1(I2C1_BASE), 9);
+#define SEND_ACK SET_BITS(I2C_CR1(I2C1_BASE), 10);
+#define SEND_NACK CLR_BITS(I2C_CR1(I2C1_BASE), 10);
 
-// I2C1_SR1
-#define GENERATED_START (1 == GET_BIT(I2C1_SR1, 0))
-#define ADDR (GET_BIT(I2C1_SR1, 1))
+// I2C_SR1(I2C1_BASE)
+#define GENERATED_START (1 == GET_BIT(I2C_SR1(I2C1_BASE), 0))
+#define ADDR (GET_BIT(I2C_SR1(I2C1_BASE), 1))
 // Bit ADDR kiem tra xem da gui dia chi slave thanh cong hay chua, neu roi thi set len 1
 
-#define BYTE_DONE (1 == GET_BIT(I2C1_SR1, 2)) // bit BTF: Byte transfer finished
-#define Slave_Saw_STOP (GET_BIT(I2C1_SR1, 4)) // STOPF: Stop detection (slave mode)
-#define RxNE (1 == GET_BIT(I2C1_SR1, 6)) // Data register not empty (receivers)
-#define TxE (1 == GET_BIT(I2C1_SR1, 7)) //  Data register empty (transmitters)
-#define ACK (0 == GET_BIT(I2C1_SR1, 10)) // AF: Acknowledge failure
-#define NACK (1 == GET_BIT(I2C1_SR1, 10))
+#define BYTE_DONE (1 == GET_BIT(I2C_SR1(I2C1_BASE), 2)) // bit BTF: Byte transfer finished
+#define Slave_Saw_STOP (GET_BIT(I2C_SR1(I2C1_BASE), 4)) // STOPF: Stop detection (slave mode)
+#define RxNE (1 == GET_BIT(I2C_SR1(I2C1_BASE), 6)) // Data register not empty (receivers)
+#define TxE (1 == GET_BIT(I2C_SR1(I2C1_BASE), 7)) //  Data register empty (transmitters)
+#define ACK (0 == GET_BIT(I2C_SR1(I2C1_BASE), 10)) // AF: Acknowledge failure
+#define NACK (1 == GET_BIT(I2C_SR1(I2C1_BASE), 10))
 // 0: No acknowledge failure, 1: Acknowledge failure
-#define DATA I2C1_DR // 8 byte
+#define DATA I2C_DR(I2C1_BASE) // 8 byte
 
-// I2C1_SR2
-#define BUSY (1 == GET_BIT(I2C1_SR2, 1))
-#define SLAVE_MODE (0 == GET_BIT(I2C1_SR2, 0))
-#define MASTER_MODE (1 == GET_BIT(I2C1_SR2, 0))
-#define TRA (GET_BIT(I2C1_SR2, 2))
+// I2C_SR2(I2C1_BASE)
+#define BUSY (1 == GET_BIT(I2C_SR2(I2C1_BASE), 1))
+#define SLAVE_MODE (0 == GET_BIT(I2C_SR2(I2C1_BASE), 0))
+#define MASTER_MODE (1 == GET_BIT(I2C_SR2(I2C1_BASE), 0))
+#define TRA (GET_BIT(I2C_SR2(I2C1_BASE), 2))
 
-// I2C1_CCR
-#define SET_I2C_STANDARD_MODE (CLR_BITS(I2C1_CCR, 15))
-#define SET_I2C_FAST_MODE SET_BITS(I2C1_CCR, 15);
-#define STANDARD_MODE (0 == GET_BIT(I2C1_CCR, 15))
-#define FAST_MODE (1 == GET_BIT(I2C1_CCR, 15))
-#define DUTY (1 == GET_BIT(I2C1_CCR, 14)) //  chỉ giành cho FAST MODE
-#define ENABLE_DUTY_CYCLE_16_9 (SET_BITS(I2C1_CCR, 14))// chi sai voi dieu kien Fast mode,
-#define ENABLE_DUTY_CYCLE_2_1 (CLR_BITS(I2C1_CCR, 14))//  neu trong Standard mode thi bit nay khong quan trong, bo qua
-#define CCR_Value(DATA) (I2C1_CCR |= ((DATA)<<0)) // tinh toan gia tri CCR de gan vao thanh ghi I2C1_CCR
+// I2C_CCR(I2C1_BASE)
+#define SET_I2C_STANDARD_MODE (CLR_BITS(I2C_CCR(I2C1_BASE), 15))
+#define SET_I2C_FAST_MODE SET_BITS(I2C_CCR(I2C1_BASE), 15);
+#define STANDARD_MODE (0 == GET_BIT(I2C_CCR(I2C1_BASE), 15))
+#define FAST_MODE (1 == GET_BIT(I2C_CCR(I2C1_BASE), 15))
+#define DUTY (1 == GET_BIT(I2C_CCR(I2C1_BASE), 14)) //  chỉ giành cho FAST MODE
+#define ENABLE_DUTY_CYCLE_16_9 (SET_BITS(I2C_CCR(I2C1_BASE), 14))// chi sai voi dieu kien Fast mode,
+#define ENABLE_DUTY_CYCLE_2_1 (CLR_BITS(I2C_CCR(I2C1_BASE), 14))//  neu trong Standard mode thi bit nay khong quan trong, bo qua
+#define CCR_Value(DATA) (I2C_CCR(I2C1_BASE) |= ((DATA)<<0)) // tinh toan gia tri CCR de gan vao thanh ghi I2C_CCR(I2C1_BASE)
 #define FPCLK1 8000000 // Fclk1 8MHz (default)
 #define F_SM 200000 // Max frequency cua Standard mode 200kHz
 #define F_FM 400000 // Max frequency cua Fast mode 400kHz
@@ -65,16 +65,16 @@
 // If, in the I2C_CR2 register, the value of FREQ[5:0] bits is equal to 0x08 and TPCLK1 = 125 ns
 // therefore the TRISE[5:0] bits must be programmed with 09h.
 // (1000 ns / 125 ns = 8 + 1)
-#define TRISE_SM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_SMODE)/(1/FREQUENCY))+1))
-#define TRISE_FM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_FMODE)/(1/FREQUENCY))+1))
+#define TRISE_SM(FREQUENCY) (I2C_TRISE(I2C1_BASE) = (int)(((RISE_TIME_SCL_SMODE)/(1/FREQUENCY))+1))
+#define TRISE_FM(FREQUENCY) (I2C_TRISE(I2C1_BASE) = (int)(((RISE_TIME_SCL_FMODE)/(1/FREQUENCY))+1))
 
-#define ADDMODE_7bit CLR_BITS(I2C1_OAR1, 15)
-#define ADDMODE_10bit SET_BITS(I2C1_OAR1, 15)
+#define ADDMODE_7bit CLR_BITS(I2C_OAR1(I2C1_BASE), 15)
+#define ADDMODE_10bit SET_BITS(I2C_OAR1(I2C1_BASE), 15)
 // chon dia chi neu chip la slave
-#define ADDRESS_7bit(addresss)  (I2C1_OAR1 |= ((addresss) << 1))
-#define ADDRESS_10bit(addresss) (I2C1_OAR1 |= ((addresss) << 0))
+#define ADDRESS_7bit(addresss)  (I2C_OAR1(I2C1_BASE) |= ((addresss) << 1))
+#define ADDRESS_10bit(addresss) (I2C_OAR1(I2C1_BASE) |= ((addresss) << 0))
 
-#define ADDMODE (GET_BIT(I2C1_OAR1, 15))
+#define ADDMODE (GET_BIT(I2C_OAR1(I2C1_BASE), 15))
 // Bit ADDMODE kiem tra xem dang o che do 7bit dia chi hay 10bit
 
 
@@ -98,7 +98,7 @@ void I2C1_Init(I2C_Config *tmp)
 	unsigned long long freq = (tmp->clock)*1000000;
 	SET_BITS(RCC_APB1ENR, 3,21);
 	DISABLE_I2C1;
-	I2C1_CR2 |= (tmp->clock << 0); // gan gia tri tan so cua ABP1 vao CR2 (max 36MHz)
+	I2C_CR2(I2C1_BASE) |= (tmp->clock << 0); // gan gia tri tan so cua ABP1 vao CR2 (max 36MHz)
 	// Chon mode hoat dong cho master
 	// mode = 0 --> Standard mode
 	// mode = 1 --> Fast mode
@@ -120,15 +120,15 @@ void I2C1_Init(I2C_Config *tmp)
 
 if(0x0 != tmp->address) // Slave
 {
-	CLR_BITS(GPIOB_CRL, 26,27,28,29,30,31);
-	SET_BITS(GPIOB_CRL, 26,27,28,29,30,31);
+	CLR_BITS(GPIO_CRL(GPIOB_BASE), 26,27,28,29,30,31);
+	SET_BITS(GPIO_CRL(GPIOB_BASE), 26,27,28,29,30,31);
 	if(0 == ADDMODE) {ADDRESS_7bit(tmp->address);}
 	else {ADDRESS_10bit(tmp->address);}
 }
 else // Master
 {
-	CLR_BITS(GPIOB_CRL, 26,27,28,29,30,31);
-	SET_BITS(GPIOB_CRL, 26,27,28,29,30,31);
+	CLR_BITS(GPIO_CRL(GPIOB_BASE), 26,27,28,29,30,31);
+	SET_BITS(GPIO_CRL(GPIOB_BASE), 26,27,28,29,30,31);
 }
 
 ENABLE_I2C1;
@@ -141,13 +141,13 @@ unsigned char Master_Transmit(unsigned char data, unsigned char address_slave)
 
 	while(!GENERATED_START) ;
 
-	while(!TxE) I2C1_DR |= ((address_slave<<1) | 0);
+	while(!TxE) I2C_DR(I2C1_BASE) |= ((address_slave<<1) | 0);
 
 	while(!ADDR) ;
-	(void)I2C1_SR1; // doc SR1 de clear bit ADDR
-	(void)I2C1_SR2; // doc SR2 de clear bit ADDR
+	(void)I2C_SR1(I2C1_BASE); // doc SR1 de clear bit ADDR
+	(void)I2C_SR2(I2C1_BASE); // doc SR2 de clear bit ADDR
 
-	while(!TxE) I2C1_DR = data;
+	while(!TxE) I2C_DR(I2C1_BASE) = data;
 
 	while(!BYTE_DONE);
 
@@ -173,30 +173,30 @@ unsigned char Master_Receive(unsigned char address_register, unsigned char addre
 	while(!GENERATED_START) ; // check lỗi nếu, START không gửi được thì thoát hàm
 
 	while(!TxE);
-	I2C1_DR = new_address; // Send address to slave, để yêu cầu slave hoạt động
+	I2C_DR(I2C1_BASE) = new_address; // Send address to slave, để yêu cầu slave hoạt động
     while(0 == ADDR);
 	new_address |= (1<<0); // ghi 1 vao LSB để đọc data từ slave
-	(void)I2C1_SR1; // doc SR1 de clear bit ADDR
-	(void)I2C1_SR2; // doc SR2 de clear bit ADDR
+	(void)I2C_SR1(I2C1_BASE); // doc SR1 de clear bit ADDR
+	(void)I2C_SR2(I2C1_BASE); // doc SR2 de clear bit ADDR
 
-	while(!TxE) I2C1_DR = address_register;
+	while(!TxE) I2C_DR(I2C1_BASE) = address_register;
 
 	while(!BYTE_DONE);
-	(void)I2C1_SR1; // clear bit BTF
+	(void)I2C_SR1(I2C1_BASE); // clear bit BTF
 
 	if(!TxE){
 		SEND_START; // gửi start lại lần nữa
 		while(!GENERATED_START);
 		SEND_NACK;
-		I2C1_DR = new_address; // gửi lại 1 lần nữa, nhưng lần này là yêu cầu đọc data
+		I2C_DR(I2C1_BASE) = new_address; // gửi lại 1 lần nữa, nhưng lần này là yêu cầu đọc data
 		while(0 == ADDR); // chờ địa chỉ đã được gửi thành công.
-		(void)I2C1_SR1; (void)I2C1_SR2; SEND_STOP;
+		(void)I2C_SR1(I2C1_BASE); (void)I2C_SR2(I2C1_BASE); SEND_STOP;
 	}
 
 		while(!BYTE_DONE);
-	    (void)I2C1_SR1; // doc SR1 de clear bit BTF
-		while(!RxNE); //read_buffer = I2C1_DR;
+	    (void)I2C_SR1(I2C1_BASE); // doc SR1 de clear bit BTF
+		while(!RxNE); //read_buffer = I2C_DR(I2C1_BASE);
 
 
-	return (unsigned char)I2C1_DR;
+	return (unsigned char)I2C_DR(I2C1_BASE);
 }
