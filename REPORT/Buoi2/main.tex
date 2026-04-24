@@ -1,0 +1,43 @@
+  \documentclass[12pt,oneside,a4paper,english]{extarticle}
+  \usepackage[english]{babel}
+  \input{Lib/Lib.tex}
+  \setcounter{tocdepth}{5}
+  % \title{Latex Cơ Bản}
+
+  % \author{}
+  % \date{} 
+
+  \begin{document}
+
+  % \maketitle
+
+  % Nếu muốn bỏ bìa thay vì title
+  \includepdf[
+    pages=1,
+    fitpaper=true
+  ]{Image/Bìa.pdf}
+
+
+  % Mục Lục
+  \pagenumbering{roman}
+
+  \tableofcontents
+  \newpage
+  
+  \pagenumbering{arabic}
+ 
+  \task{Task 1}
+\include{Source/1_Introduction}
+\include{Source/2_Sensor Selection And Specification}
+\include{Source/3_System Design And Interfacing}
+\include{Source/4_SPI Protocol Implementation}
+\include{Source/5_Firmware Implementation}
+\include{Source/6_Code}
+\include{Source/7_Result And Discussion}
+%-----------------------------------------------------------------
+\setcounter{section}{0}  
+\task{Task 2}
+\include{Source1/1_Introduction}
+\include{Source1/2_System Design And Interfacing}
+\include{Source1/3_Code}
+  \end{document}  

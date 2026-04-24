@@ -1,0 +1,16 @@
+\section{Firmware Implementation}
+\subsection{Low-Level SPI Driver (No Libraries)}
+Per the lab requirements, we do not use HAL\_SPI\_Transmit or any external libraries. Instead, we directly manipulate the STM32 registers:
+\begin{itemize}
+    \item [--] CR1 Register: Configure MSTR bit, BR (Baud rate), and SPE (SPI Enable).
+    \item [--] SR Register: Monitor the TXE (Tx buffer empty) and RXNE (Rx buffer not empty) flags.
+    \item [--] DR Register: Write/Read data to/from the data register.
+\end{itemize}
+\subsection{SD Card Read/Write Algorithm}
+\begin{enumerate}
+    \item Select Slave: Set CS to LOW.
+    \item Send Command: Transmit the 6-byte command sequence (CMD0, CMD8, etc.).
+    \item Transfer Data: Send/receive data in 8-bit chunks using a custom SPI\_Transfer function.
+    \item Deselect Slave: Set CS to HIGH.
+\end{enumerate}
+

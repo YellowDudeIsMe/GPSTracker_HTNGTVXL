@@ -1,0 +1,25 @@
+\section{Introduction}
+%--
+\subsection{Lab Objectives}
+This laboratory session focuses on the research and implementation of the Serial Peripheral Interface (SPI) protocol. SPI is a high-speed, full-duplex serial communication interface widely used in embedded systems to facilitate data exchange between microcontrollers and peripheral devices.\mbox{}\\[0.44cm]
+The specific objectives of our group for Lab 02 include:
+\begin{itemize}
+    \item [--] Developing a comprehensive understanding of the SPI architecture, including its signal lines (SCK, MISO, MOSI, and CS) and operational principles.
+    \item [--] Successfully establishing a communication link between the STM32F103C8T6 microcontroller and an SD Card Module.
+    \item [--] Implementing custom firmware functions to write data to the SD card and subsequently read it back to verify data integrity and protocol accuracy.
+\end{itemize}
+
+\subsection{Equipment and Components}
+To fulfill the requirements of the lab, the following hardware components were utilized:
+\begin{itemize}
+    \item [--] Microcontroller (Master): STM32F103C8T6 (ARM Cortex-M3), responsible for initiating the SPI clock and managing the Chip Select (CS) line.
+    \item [--] Peripheral Device (Slave): An SD Card Module, which serves as the SPI-compatible storage medium.
+    \item [--] Development Environment: STM32CubeIDE 2.1.1, used for coding and project management.
+\end{itemize}
+% \newpage
+\subsection{Justification for Micro Card Adpater}
+The selection of an Micro Card Adapter was driven by its practical utility in real-world applications. Beyond fulfilling the lab requirement to interface with an SPI-based device, this project serves as a foundation for our final project. Mastering SD card communication is essential for building data logging systems, and it provides an excellent opportunity to implement a low-level SPI driver from scratch without relying on built-in libraries, as per the lab requirements.
+
+
+
+

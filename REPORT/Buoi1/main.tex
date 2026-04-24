@@ -1,0 +1,30 @@
+\documentclass[12pt,oneside,a4paper,english]{extarticle}
+\usepackage[ english]{babel}
+\input{Lib/Lib.tex}
+
+% \title{Latex Cơ Bản}
+
+% \author{}
+% \date{} 
+
+\begin{document}
+
+% \maketitle
+
+% Nếu muốn bỏ bìa thay vì title
+\includepdf[
+    pages=1,
+    fitpaper=true
+  ]{Bìa.pdf}
+
+
+  % Mục Lục
+\setcounter{page}{1}
+
+% \tableofcontents
+% \newpage
+
+\include{Source/lab1}
+
+
+\end{document}
