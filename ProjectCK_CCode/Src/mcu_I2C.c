@@ -78,7 +78,6 @@
 // Bit ADDMODE kiem tra xem dang o che do 7bit dia chi hay 10bit
 
 
-
 typedef struct
 {
 	I2C_Mode mode;
@@ -120,20 +119,20 @@ void I2C1_Init(I2C_Config *tmp)
 
 if(0x0 != tmp->address) // Slave
 {
-	CLR_BITS(GPIOB_CRL, 26,27,28,29,30,31);
-	SET_BITS(GPIOB_CRL, 26,27,28,29,30,31);
+	CLR_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
+	SET_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
 	if(0 == ADDMODE) {ADDRESS_7bit(tmp->address);}
 	else {ADDRESS_10bit(tmp->address);}
 }
 else // Master
 {
-	CLR_BITS(GPIOB_CRL, 26,27,28,29,30,31);
-	SET_BITS(GPIOB_CRL, 26,27,28,29,30,31);
+	CLR_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
+	SET_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
 }
 
 ENABLE_I2C1;
 }
-unsigned char Master_Transmit(unsigned char data, unsigned char address_slave)
+unsigned char Master_Transmit(unsigned char address_slave, unsigned char adr_reg, unsigned char data)
 {
 	while(BUSY) {;}
 	if(!BUSY)
@@ -141,16 +140,21 @@ unsigned char Master_Transmit(unsigned char data, unsigned char address_slave)
 
 	while(!GENERATED_START) ;
 
-	while(!TxE) I2C1_DR |= ((address_slave<<1) | 0);
+	//while(!TxE);
 
-	while(!ADDR) ;
+	I2C1_DR = ((address_slave<<1) | 0);
+
+	while(0 == ADDR) ;
 	(void)I2C1_SR1; // doc SR1 de clear bit ADDR
 	(void)I2C1_SR2; // doc SR2 de clear bit ADDR
 
-	while(!TxE) I2C1_DR = data;
+	I2C1_DR = adr_reg;
+	while(!BYTE_DONE);
+	(void)I2C1_SR1; // clear bit BTF
+	while(!TxE); I2C1_DR = data;
 
 	while(!BYTE_DONE);
-
+	(void)I2C1_SR1; // clear bit BTF
 	SEND_STOP;
 
 	return 0;
@@ -162,41 +166,55 @@ unsigned char Master_Transmit(unsigned char data, unsigned char address_slave)
 // 1 : Read
 // 0 là để thực hiện chức năng gửi tới slave
 // Mục đích là trước tiên  phải gọi tới con slave nào mà master muốn đọc, slave để truyền data ngược lại.
-unsigned char Master_Receive(unsigned char address_register, unsigned char address_slave)
+unsigned char Master_Receive(unsigned char address_slave, unsigned char address_register, unsigned char *read_buffer, unsigned int size)
 {
 	unsigned char new_address = ((address_slave<<1)|0);  // ghi 0 vao LSB để gửi data tới slave.
-	unsigned int read_buffer;
+
 	while(BUSY) {;} // chờ nếu bus đang truyền điện
 	if(!BUSY) // kiểm tra bus nếu bus đang không communication
 	SEND_START; //bắt đầu gửi data
 
 	while(!GENERATED_START) ; // check lỗi nếu, START không gửi được thì thoát hàm
 
-	while(!TxE);
+	//while(!TxE);
 	I2C1_DR = new_address; // Send address to slave, để yêu cầu slave hoạt động
     while(0 == ADDR);
 	new_address |= (1<<0); // ghi 1 vao LSB để đọc data từ slave
 	(void)I2C1_SR1; // doc SR1 de clear bit ADDR
 	(void)I2C1_SR2; // doc SR2 de clear bit ADDR
 
-	while(!TxE) I2C1_DR = address_register;
+	while(!TxE); I2C1_DR = address_register;
 
 	while(!BYTE_DONE);
 	(void)I2C1_SR1; // clear bit BTF
 
-	if(!TxE){
+
 		SEND_START; // gửi start lại lần nữa
 		while(!GENERATED_START);
-		SEND_NACK;
+
 		I2C1_DR = new_address; // gửi lại 1 lần nữa, nhưng lần này là yêu cầu đọc data
 		while(0 == ADDR); // chờ địa chỉ đã được gửi thành công.
-		(void)I2C1_SR1; (void)I2C1_SR2; SEND_STOP;
-	}
 
+if(1 == size)
+{       SEND_NACK;(void)I2C1_SR1; (void)I2C1_SR2;SEND_STOP;
 		while(!BYTE_DONE);
 	    (void)I2C1_SR1; // doc SR1 de clear bit BTF
 		while(!RxNE); //read_buffer = I2C1_DR;
-
-
-	return (unsigned char)I2C1_DR;
+		read_buffer[0] = I2C1_DR;
+}
+else
+{
+	SEND_ACK;(void)I2C1_SR1; (void)I2C1_SR2;
+	for(unsigned int i = 0; i<size;i++)
+	{
+		if(i == size - 1)
+		{
+			SEND_NACK;
+			SEND_STOP;
+		}
+		while(!RxNE); //read_buffer = I2C1_DR;
+		read_buffer[i] = I2C1_DR;
+	}
+}
+	return 0;
 }
