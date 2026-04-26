@@ -21,6 +21,7 @@
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
 #include "util_math.h"
+#include "mcu_I2C.h"
 
 #define MPU6050_ADDR 0x68
 
@@ -111,11 +112,11 @@ void I2C1_ReadRegs(unsigned char dev_addr, unsigned char reg_addr, unsigned char
 
 void MPU6050_Init(void)
 {
-    I2C1_WriteReg(MPU6050_ADDR, 0x6B, 0x00);
-    I2C1_WriteReg(MPU6050_ADDR, 0x19, 0x07);
-    I2C1_WriteReg(MPU6050_ADDR, 0x1A, 0x00);
-    I2C1_WriteReg(MPU6050_ADDR, 0x1B, 0x18);
-    I2C1_WriteReg(MPU6050_ADDR, 0x1C, 0x08);
+	Master_Transmit(MPU6050_ADDR, 0x6B, 0x00);
+	Master_Transmit(MPU6050_ADDR, 0x19, 0x07);
+	Master_Transmit(MPU6050_ADDR, 0x1A, 0x00);
+	Master_Transmit(MPU6050_ADDR, 0x1B, 0x18);
+	Master_Transmit(MPU6050_ADDR, 0x1C, 0x08);
 }
 
 void Delay_ms(unsigned long ms)
@@ -136,10 +137,11 @@ int main(void)
 
     I2C1_Init1();
     MPU6050_Init();
+    Delay_ms(50);
 
     while (1)
     {
-        I2C1_ReadRegs(MPU6050_ADDR, 0x3B, raw_data, 14);
+    	Master_Receive(MPU6050_ADDR, 0x3B, raw_data, 14);
 
         acc_x  = (raw_data[0] << 8) | raw_data[1];
         acc_y  = (raw_data[2] << 8) | raw_data[3];
