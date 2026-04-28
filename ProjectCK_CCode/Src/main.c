@@ -16,11 +16,68 @@
  ******************************************************************************
  */
 
-int main(void)
+#include "mcu_uart.h"
+#include "sim_a7680c.h"
+#include "cstring_helper.h" // Chứa hàm str_len
 
-{
-   while(1)
-   {
-	   ;
-   }
+// Khai báo extern để lôi 2 cấu hình UART từ sim_a7680c.c sang
+extern UART_Config uart1;
+extern UART_Config uart2;
+
+int main(void) {
+    // 1. Khởi tạo ngoại vi UART
+    // (Lưu ý: Chạy với Clock mặc định 8MHz theo công thức USARTDIV trong thư viện của bạn)
+    UART_Init(&uart1); // UART1 (PA9, PA10) - Đấu vào module SIM A7680C
+    UART_Init(&uart2); // UART2 (PA2, PA3)  - Đấu vào mạch chuyển đổi USB-TTL để cắm lên máy tính
+
+    // Chờ 2-3 giây để module SIM khởi động xong phần cứng sau khi cấp nguồn
+    Delay_ms(3000);
+
+    // In log bắt đầu lên Hercules (máy tính)
+    char *start_msg = "\r\n========== HE THONG KHOI DONG ==========\r\n";
+    UART_Transmit_Buffer(&uart2, (unsigned char *)start_msg, str_len(start_msg), '\0');
+
+    // 2. Đánh thức và cấu hình cơ bản cho SIM
+    SIM_Init();
+
+    // 3. Kiểm tra mã PIN, chất lượng sóng và tình trạng hòa mạng
+    SIM_Check_NetWork();
+
+    // 4. Chuyển SIM sang chế độ nhắn tin văn bản (Text Mode)
+    SIM_SMS_Mode();
+
+    // 5. Kịch bản gửi tin nhắn
+    char *sending_msg = "Dang chuan bi gui tin nhan...\r\n";
+    UART_Transmit_Buffer(&uart2, (unsigned char *)sending_msg, str_len(sending_msg), '\0');
+
+    // Thay số điện thoại thực tế của bạn vào đây
+   // unsigned char target_phone[] = "0934906182";
+    unsigned char text_payload[] = "Hello from Bach khoa Da Nang! Bare-metal STM32 SMS Test.";
+
+    // Gọi hàm SMS đã được tối ưu Timeout
+    unsigned char status = SIM_Send_SMS(text_payload);
+
+    if (status == 0x0U) { // 0x0U chính là OK
+        char *success_msg = "\r\n========== HOAN THANH: GUI SMS THANH CONG! ==========\r\n";
+        UART_Transmit_Buffer(&uart2, (unsigned char *)success_msg, str_len(success_msg), '\0');
+    } else {
+        char *error_msg = "\r\n========== THAT BAI: KHONG THE GUI SMS! ==========\r\n";
+        UART_Transmit_Buffer(&uart2, (unsigned char *)error_msg, str_len(error_msg), '\0');
+    }
+
+    // --- TRẠM NGHE LÉN SAU KHI CODE KẾT THÚC ---
+        char *monitor_msg = "\r\n[SYSTEM] Dang lang nghe module SIM... (Doi 3s de thay RDY)\r\n";
+        UART_Transmit_Buffer(&uart2, (unsigned char *)monitor_msg, str_len(monitor_msg), '\0');
+
+        while (1) {
+            char rx_buf[50] = {0};
+            clear_mem(rx_buf, 50); // Xóa sạch buffer
+
+            // Mở cửa sổ 100ms để hốt bất kỳ byte nào từ SIM bay về
+            UART_Receive_SIM_Buffer(&uart1, (unsigned char *)rx_buf, 49, 100);
+
+            // Nếu mảng rx_buf có chứa dữ liệu (khác Null), in thẳng lên Hercules
+            if (rx_buf[0] != '\0') {
+                UART_Transmit_Buffer(&uart2, (unsigned char *)rx_buf, str_len(rx_buf), '\0');
+            }}
 }
