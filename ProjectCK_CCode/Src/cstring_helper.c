@@ -25,7 +25,7 @@ char* strrev(char* str) {
 	return start;
 }
 
-char* str_cpy(char* des, const char* src) {
+char* strcpy(char* des, const char* src) {
 	char* start = des;
 	if (src) while ((*des++ = *src++) != '\0'); // Copies the '\0' too
 	return start;
