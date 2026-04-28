@@ -9,27 +9,29 @@
 #include "mcu_uart.h"
 #include "cstring_helper.h"
 
-#define OK 0
+#define OK 0x0U
+#define ERROR 0xFFU
 #define STD "0934906182"
+#define my_sizeof(var) (unsigned int)((char *)(&(var) + 1) - (char *)(&(var)))
 void Delay_ms(unsigned long ms)
 {
-    for (unsigned long i = 0; i < ms * 8000; i++)
+    for (unsigned long i = 0; i < ms * 1600; i++)
     {
         asm("nop");
     }
 }
 
-char clear_mem(char *buffer)
+char clear_mem(char *buffer, unsigned int size)
 {
-	for(int i = 0; i < 50; i++)
+	for(int i = 0; i < size; i++)
 	{
 		buffer[i] = 0;
 	}
 	return 0;
 }
-char* my_sprintf(char *buffer, char *format)
+char* my_sprintf(char *buffer, unsigned int sizebuf, char *format)
 {
-	clear_mem(buffer);
+	clear_mem(buffer, sizebuf);
 	for(unsigned int i = 0; i < str_len(format); i++)
 	{
 		buffer[i] = format[i];
@@ -56,127 +58,152 @@ unsigned char SIM_Init(void)
 	char msg[50] = {0};
 	char buf[50] = {0};
 
-	my_sprintf(cmd, "AT\r\n");
+	my_sprintf(cmd,my_sizeof(cmd), "AT\r\n");
 	do
 	{
-		clear_mem(buf);
+		clear_mem(buf, 50);
 		UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-		UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, 'K');
-		Delay_ms(1000);
+		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 1000);
+		//Delay_ms(1000);
 	}while(!strstr(buf,"OK"));
-
-	my_sprintf(cmd, "ATE0\r\n");
+do{
+	clear_mem(buf, 50);
+	my_sprintf(cmd,my_sizeof(cmd), "ATE0\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, 'K');
-	Delay_ms(1000);
-	while(!strstr(buf, "OK"));
-	clear_mem(buf);
-	my_sprintf(cmd, "AT+CFUN=1\r\n");
-	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, 'K');
-	my_sprintf(msg, "Waiting 10 seconds to connection!!!");
-	UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
-	Delay_ms(10000);
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
+	//Delay_ms(1000);
+}while(!strstr(buf, "OK"));
+my_sprintf(cmd, 50, "AT+IPR=9600\r\n");
+	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 1000);
 
-	if(strstr(buf, "ERROR"))
-	{
-		my_sprintf(msg, "Connect Failure!!!");
+	my_sprintf(cmd,my_sizeof(cmd), "AT+CFUN=1\r\n");
+	do {
+			clear_mem(buf, 50);
+			UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
+
+			// Lệnh này tốn nhiều thời gian, set timeout cao lên một chút
+			UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 10000);
+			//Delay_ms(200);
+			// Nếu chưa thấy OK, nghỉ 1 giây thực tế rồi mới gửi lại lệnh
+					if(!strstr(buf, "OK")) {
+						Delay_ms(1000);
+					}
+		} while(!strstr(buf, "OK")); // Chờ đến khi nào module hết "bận" và trả về OK
+
+		// 4. Nếu vượt qua được 3 vòng lặp trên nghĩa là thành công 100%
+		my_sprintf(msg, my_sizeof(msg), "Connect Success!!!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
-		clear_mem(buf);
-	}
-	else
-	{
-		my_sprintf(msg, "Connect Success!!!");
-		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
-		clear_mem(buf);
-	}
 return 0;
 }
 
 unsigned char Send_Command(unsigned char *cmd, unsigned int size);
 unsigned char SIM_Check_NetWork(void)
 {
-	char cmd[30] = {0};
-	char msg[30] = {0};
-	char buf[30] = {0};
-	my_sprintf(cmd, "AT+CPIN?\r\n");
+	char cmd[50] = {0};
+	char msg[50] = {0};
+	char buf[50] = {0};
+	my_sprintf(cmd, my_sizeof(cmd), "AT+CPIN?\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(5000);
 	if(strstr(buf, "READY"))
 	{
-		my_sprintf(msg, "SIM READY!");
-		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
-		clear_mem(buf);
+		my_sprintf(msg, my_sizeof(msg),"SIM READY!\r\n");
+		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
+		clear_mem(buf, 50);
 	}
 
-	my_sprintf(cmd, "AT+CSQ\r\n");
+	my_sprintf(cmd, my_sizeof(cmd),"AT+CSQ\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(2000);
-	my_sprintf(msg, "Signal Quality!");
-	UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
-
-	my_sprintf(msg, buf);
+	my_sprintf(msg, my_sizeof(msg),"Signal Quality!\r\n");
 	UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
-	clear_mem(buf);
+
+	my_sprintf(msg,my_sizeof(msg), buf);
+	UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
+	clear_mem(buf, 50);
 	do
 	{
-		my_sprintf(cmd, "AT+CREG?\r\n");
+		my_sprintf(cmd, my_sizeof(cmd),"AT+CREG?\r\n");
 		UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-		UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
+		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 		Delay_ms(2000);
 
 	}while(!strstr(buf, "0,1"));
-	clear_mem(buf);
+	clear_mem(buf, 50);
 	return 0;
 
 }
 unsigned char SIM_SMS_Mode(void)
 {
-	char cmd[30] = {0};
-	char msg[30] = {0};
-	char buf[30] = {0};
-	my_sprintf(cmd, "AT+CMGF=1\r\n");
+	char cmd[50] = {0};
+	char msg[50] = {0};
+	char buf[50] = {0};
+	my_sprintf(cmd,my_sizeof(cmd), "AT+CMGF=1\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(2000);
 	if(strstr(buf, "OK"))
 	{
-		my_sprintf(msg, "SIM IN TEXT MODE!");
-		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
-		clear_mem(buf);
+		my_sprintf(msg,my_sizeof(msg), "SIM IN TEXT MODE!\r\n");
+		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
+		clear_mem(buf, 50);
 	}
-	my_sprintf(cmd, "AT+CSCS=\"GSM\"\r\n");
+	my_sprintf(cmd,my_sizeof(cmd), "AT+CSCS=\"GSM\"\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(2000);
 	if(strstr(buf, "OK"))
 	{
-		my_sprintf(msg, "GSM!");
-		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
-		clear_mem(buf);
+		my_sprintf(msg,my_sizeof(msg), "GSM!\r\n");
+		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
+		clear_mem(buf, 50);
 	}
 	return 0;
 }
-unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
+unsigned char SIM_Send_SMS(/*unsigned char *phone,*/ unsigned char *text)
 {
-	char cmd[30] = {0};
-	char msg[30] = {0};
-	char buf[30] = {0};
-	my_sprintf(cmd, "AT+CMGS=\"0934906182\"\r\n");
+	char cmd[50] = {0};
+	char msg[50] = {0};
+	char buf[50] = {0};
+	//UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
+	//UART_Transmit_Buffer(&uart1, phone, str_len(phone), '\0');
+	//UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
+	my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
+	clear_mem(buf,50);
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
-	UART_Receive_Buffer(&uart1, (unsigned char *)buf, 30, '\n');
-	Delay_ms(5000);
+	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 5000);
+	// ---------------------------------------------------------
+		// ĐÂY LÀ BƯỚC X-RAY QUAN TRỌNG NHẤT: In thẳng ra màn hình
+		// ---------------------------------------------------------
+		my_sprintf(msg, my_sizeof(msg), "\r\nSIM TRA LOI LENH CMGS: ");
+		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg), '\0');
+		UART_Transmit_Buffer(&uart2, (unsigned char *)buf, str_len(buf), '\0'); // In nguyên văn mảng buf
+		UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
+		// ---------------------------------------------------------
 	if(strstr(buf, ">"))
 	{
-		my_sprintf(msg, "KET NOI TOI SDT THANH CONG!");
+		my_sprintf(msg,my_sizeof(msg), "KET NOI TOI SDT THANH CONG!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
-		clear_mem(buf);
-	}
-	UART_Transmit_Buffer(&uart1, text, str_len(text), '\0');
-	UART_Transmit_Byte(&uart1, 0x1A); //GỬI MÃ CHỐT 0x1A BẮT BUỘC
-	Delay_ms(15000);
+		UART_Transmit_Buffer(&uart1, text, str_len(text), '\0');
+		UART_Transmit_Byte(&uart1, 0x1A); //GỬI MÃ CHỐT 0x1A BẮT BUỘC
+		clear_mem(buf, 50);
+		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 20000);
+		if(strstr(buf, "OK")) {
+					return OK; // Gửi thành công
+				}
+		else {
+					return ERROR; // Gửi thất bại
+				}
+			}
+			else
+			{
+				my_sprintf(msg,my_sizeof(msg), "KET NOI TOI SDT THAT BAI!\r\n");
+				UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'!');
+				return ERROR; // Không thấy dấu >
+			}
 
 	return OK;
 }
