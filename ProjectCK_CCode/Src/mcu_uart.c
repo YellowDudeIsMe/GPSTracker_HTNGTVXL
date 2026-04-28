@@ -6,7 +6,7 @@
  */
 
 #include "mcu_uart.h"
-
+#include "sim_a7680c.h"
 void UART_Init(UART_Config *tmp) {
 	unsigned int baseAddress = tmp->baseAddress;
 	UART_Flag flags = tmp->flags;
@@ -105,6 +105,31 @@ unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsi
 	do {
 		*buffer = UART_Receive_Byte(tmp);
 	} while (--len && *buffer++ != endIndicator);
+
+	return buffer;
+}
+unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned int timeout) {
+	unsigned int index = 0;
+	unsigned int time_count = 0;
+	if (len == 0) return buffer;
+	do {
+		if(GET_BIT(USART_SR(tmp->baseAddress), 5) != 0)
+		{
+		buffer[index++] = UART_Receive_Byte(tmp);
+		time_count = 0;
+		}
+		else
+		{
+			Delay_ms(1);
+			time_count++;
+		}
+	} while (index < len && time_count < timeout);
+	if (index < len) {
+			buffer[index] = '\0';
+		} else {
+			buffer[len - 1] = '\0'; // Chống tràn
+		}
+
 
 	return buffer;
 }
