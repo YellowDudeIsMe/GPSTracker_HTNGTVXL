@@ -108,15 +108,24 @@ unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsi
 
 	return buffer;
 }
-unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned int timeout) {
+/*unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned int timeout) {
 	unsigned int index = 0;
 	unsigned int time_count = 0;
+	unsigned char rx_byte; // Thêm biến tạm để chứa byte đọc được
+
 	if (len == 0) return buffer;
 	do {
 		if(GET_BIT(USART_SR(tmp->baseAddress), 5) != 0)
 		{
-		buffer[index++] = UART_Receive_Byte(tmp);
-		time_count = 0;
+			rx_byte = UART_Receive_Byte(tmp);
+
+						// =======================================================
+						// BỘ LỌC VÀNG: Từ chối lưu byte nhiễu (0x00) và rác (0xFF)
+						// =======================================================
+						if(rx_byte != 0x00 && rx_byte != 0xFF) {
+							buffer[index++] = rx_byte;
+						}
+						time_count = 0;
 		}
 		else
 		{
@@ -132,4 +141,46 @@ unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, 
 
 
 	return buffer;
+}*/
+unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned int timeout_ms) {
+	unsigned int index = 0;
+
+	// Dựa vào hàm Delay_ms của ông: 1ms = 1600 vòng lặp nop
+	// Ta quy đổi timeout (ms) ra tổng số vòng lặp
+	unsigned long max_loops = timeout_ms * 1600;
+	unsigned long current_loop = 0;
+
+	if (len == 0) return buffer;
+
+	do {
+		// Nếu có dữ liệu tới (Cờ RXNE = 1)
+		if(GET_BIT(USART_SR(tmp->baseAddress), 5) != 0)
+		{
+			buffer[index++] = UART_Receive_Byte(tmp);
+			current_loop = 0; // Hốt được 1 byte thì reset lại đồng hồ đếm
+		}
+		else
+		{
+			// KHÔNG BAO GIỜ DÙNG Delay_ms() Ở ĐÂY NỮA!
+			// Chỉ tăng biến đếm và nghỉ 1 nhịp siêu nhỏ (1/1600 ms)
+			current_loop++;
+			asm("nop");
+		}
+	} while (index < len && current_loop < max_loops);
+
+	// Chốt chuỗi
+	if (index < len) {
+		buffer[index] = '\0';
+	} else {
+		buffer[len - 1] = '\0'; // Chống tràn
+	}
+
+	return buffer;
+}
+void UART_Print_String(UART_Config *tmp, char *str) {
+    // Cứ in liên tục cho đến khi đụng ký tự chốt '\0' mà hàm Receive đã chèn
+    while (*str != '\0') {
+        UART_Transmit_Byte(tmp, (unsigned char)*str);
+        str++;
+    }
 }
