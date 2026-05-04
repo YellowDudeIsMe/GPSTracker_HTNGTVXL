@@ -52,7 +52,7 @@ int main(void) {
 
     // Thay số điện thoại thực tế của bạn vào đây
    // unsigned char target_phone[] = "0934906182";
-    unsigned char text_payload[] = "Hello from Bach khoa Da Nang! Bare-metal STM32 SMS Test.";
+    unsigned char text_payload[] = "Xi ddi dao bro!!!";
 
     // Gọi hàm SMS đã được tối ưu Timeout
     unsigned char status = SIM_Send_SMS(text_payload);
