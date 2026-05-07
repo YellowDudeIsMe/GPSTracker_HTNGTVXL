@@ -19,7 +19,7 @@ unsigned char SIM_Init(void);
 unsigned char Send_Command(unsigned char *cmd, unsigned int size);
 unsigned char SIM_Check_NetWork(void);
 unsigned char SIM_SMS_Mode(void);
-unsigned char SIM_Send_SMS( unsigned char *text);
+unsigned char SIM_Send_SMS(unsigned char* phone, unsigned char *text);
 unsigned char* UART_Receive_SIM_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned int timeout) ;
 
 #endif /* SIM_A7680C_H_ */
