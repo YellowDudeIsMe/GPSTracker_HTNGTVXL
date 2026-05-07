@@ -172,7 +172,7 @@ unsigned char SIM_SMS_Mode(void)
 	}
 	return 0;
 }
-unsigned char SIM_Send_SMS(/*unsigned char *phone,*/ unsigned char *text)
+unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 {
 	char cmd[50] = {0};
 	char msg[50] = {0};
@@ -188,9 +188,11 @@ unsigned char SIM_Send_SMS(/*unsigned char *phone,*/ unsigned char *text)
 		dummy = READ_FIELD(USART_DR(uart1.baseAddress), 0, 7);
 		(void)dummy;
 		// =========================================================
-	my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84903504428\"\r\n");
+	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84903504428\"\r\n");
 	clear_mem(buf,50);
-	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\0');
+	//UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
+	UART_Transmit_Buffer(&uart1, phone, str_len(phone), '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 5000);
 	// ---------------------------------------------------------
 		// ĐÂY LÀ BƯỚC X-RAY QUAN TRỌNG NHẤT: In thẳng ra màn hình
