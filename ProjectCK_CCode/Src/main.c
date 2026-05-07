@@ -23,7 +23,7 @@
 // Khai báo extern để lôi 2 cấu hình UART từ sim_a7680c.c sang
 extern UART_Config uart1;
 extern UART_Config uart2;
-
+unsigned char* phone = "0934906182";
 int main(void) {
     // 1. Khởi tạo ngoại vi UART
     // (Lưu ý: Chạy với Clock mặc định 8MHz theo công thức USARTDIV trong thư viện của bạn)
@@ -55,7 +55,7 @@ int main(void) {
     unsigned char text_payload[] = "Xi ddi dao bro!!!";
 
     // Gọi hàm SMS đã được tối ưu Timeout
-    unsigned char status = SIM_Send_SMS(text_payload);
+    unsigned char status = SIM_Send_SMS(phone,text_payload);
 
     if (status == 0x0U) { // 0x0U chính là OK
         char *success_msg = "\r\n========== HOAN THANH: GUI SMS THANH CONG! ==========\r\n";
