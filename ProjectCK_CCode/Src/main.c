@@ -131,9 +131,21 @@ short acc_x, acc_y, acc_z;
 short gyro_x, gyro_y, gyro_z;
 float angle_x, angle_y, angle_z = 0.0f;
 
+long int current_ms = 0;
+long int start_ms, end_ms, dt;
+
 int main(void)
 {
     unsigned char raw_data[14];
+
+    // SysTick timer
+    RCC_CFGR &= ~(0xF << 0);
+    SET_BIT(STK_CTRL, 0);
+    CLR_BIT(STK_CTRL, 1);
+    CLR_BIT(STK_CTRL, 2);
+    CLR_BIT(STK_CTRL, 16);
+    STK_VAL = 0;
+    STK_LOAD = 999;
 
     I2C1_Init1();
     MPU6050_Init();
@@ -141,20 +153,33 @@ int main(void)
 
     while (1)
     {
-    	Master_Receive(MPU6050_ADDR, 0x3B, raw_data, 14);
+        if (1 == GET_BIT(STK_CTRL, 16))
+        {
+            current_ms++;
+            CLR_BIT(STK_CTRL, 16);
+        }
 
-        acc_x  = (raw_data[0] << 8) | raw_data[1];
-        acc_y  = (raw_data[2] << 8) | raw_data[3];
-        acc_z  = (raw_data[4] << 8) | raw_data[5];
-        gyro_x = (raw_data[8] << 8) | raw_data[9];
-        gyro_y = (raw_data[10] << 8) | raw_data[11];
-        gyro_z = (raw_data[12] << 8) | raw_data[13];
+        if (current_ms - start_ms >= 50) {
+            end_ms = current_ms;
+        	Master_Receive(MPU6050_ADDR, 0x3B, raw_data, 14);
 
-        angle_x = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
-        angle_y = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
+            acc_x  = (raw_data[0] << 8) | raw_data[1];
+            acc_y  = (raw_data[2] << 8) | raw_data[3];
+            acc_z  = (raw_data[4] << 8) | raw_data[5];
+            gyro_x = (raw_data[8] << 8) | raw_data[9];
+            gyro_y = (raw_data[10] << 8) | raw_data[11];
+            gyro_z = (raw_data[12] << 8) | raw_data[13];
 
-        angle_z += ((float)gyro_z / 16.4f) * 0.05f;
+            angle_x = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
+            angle_y = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
 
-        Delay_ms(50);
+            angle_z += ((float)gyro_z / 16.4f) * (end_ms - start_ms) / 1000.0;
+
+            start_ms = current_ms;
+        }
+
+
+//        Delay_ms(50);
+
     }
 }

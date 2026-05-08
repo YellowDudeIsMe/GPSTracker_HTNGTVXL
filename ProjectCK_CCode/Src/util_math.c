@@ -17,7 +17,7 @@ float sqrt(float n)
     return x;
 }
 
-float atan2_deg(float x, float y)
+float atan2_deg(float y, float x)
 {
     if (x == 0.0f)
     {
