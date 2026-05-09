@@ -71,7 +71,7 @@ unsigned char SIM_Init(void)
 	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 do{
 	clear_mem(buf, 50);
-	my_sprintf(cmd,my_sizeof(cmd), "ATE0\r\n");
+	my_sprintf(cmd,my_sizeof(cmd), "ATE1\r\n");
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	//Delay_ms(1000);
@@ -188,12 +188,15 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		dummy = READ_FIELD(USART_DR(uart1.baseAddress), 0, 7);
 		(void)dummy;
 		// =========================================================
-	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84903504428\"\r\n");
+	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
 	clear_mem(buf,50);
-	//UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, str_len(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\0');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 5000);
+
+
 	// ---------------------------------------------------------
 		// ĐÂY LÀ BƯỚC X-RAY QUAN TRỌNG NHẤT: In thẳng ra màn hình
 		// ---------------------------------------------------------
