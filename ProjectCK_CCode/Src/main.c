@@ -23,7 +23,7 @@
 // Khai báo extern để lôi 2 cấu hình UART từ sim_a7680c.c sang
 extern UART_Config uart1;
 extern UART_Config uart2;
-unsigned char* phone = "0934906182";
+unsigned char* phone = "+84934906182";
 int main(void) {
     // 1. Khởi tạo ngoại vi UART
     // (Lưu ý: Chạy với Clock mặc định 8MHz theo công thức USARTDIV trong thư viện của bạn)
