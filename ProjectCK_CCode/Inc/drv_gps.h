@@ -2,6 +2,7 @@
 #define DRV_GPS_H_
 
 #include "cstring_helper.h"
+#include "mcu_uart.h"
 
 typedef enum {
 	GPS_QUALITY_INVALID = 0U,
@@ -74,6 +75,9 @@ void GPS_ConvertBuffer2Time(const unsigned char buffer[2][16], GPS_DataStruct* G
 void GPS_ConvertBuffer2Space(const unsigned char buffer[7][16], GPS_DataStruct* GPSData);
 void GPS_ConvertBuffer2Meta(const unsigned char buffer[3][4], GPS_DataStruct* GPSData);
 
-void GPS_AppendDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData);
+void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData);
+
+void GPS_Init(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, UART_Config *myUART);
+void GPS_ReceiveGPSData(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, unsigned char bufferLen, GPS_DataStruct* GPSData, UART_Config *myUART);
 
 #endif /* DRV_GPS_H_ */

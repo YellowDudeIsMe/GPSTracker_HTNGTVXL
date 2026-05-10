@@ -210,3 +210,19 @@ void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char 
 	GPS_ConvertBuffer2Space(spaceBuffer, GPSData);
 	GPS_ConvertBuffer2Meta(metaBuffer, GPSData);
 }
+
+void GPS_Init(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, UART_Config *myUART) {
+	do {
+		UART_Receive_Buffer(&myUART, NMEABufferArr[0], 128, '\r');
+		GPS_GetNMEASentence(NMEABufferArr[0], sentenceArr);
+	} while (strcmp(sentenceArr[0].type, "GPTXT") != 0);
+};
+
+void GPS_ReceiveGPSData(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, unsigned char bufferLen, GPS_DataStruct* GPSData, UART_Config *myUART) {
+	do {
+		UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
+		GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
+	} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
+
+	GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, GPSData);
+};

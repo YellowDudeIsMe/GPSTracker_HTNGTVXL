@@ -1,0 +1,19 @@
+!SESSION 2026-05-10 16:32:57.899 -----------------------------------------------
+eclipse.buildId=Version 2.0.0
+java.version=21.0.8
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=win32, ARCH=x86_64, WS=win32, NL=en_US
+Command-line arguments:  -os win32 -ws win32 -arch x86_64
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 1 1 2026-05-10 16:33:41.237
+!MESSAGE Log4j2 initialized with config file H:\workspace\UNI CLASS\KÌ 6\HỆ THỐNG NHÚNG & GIAO TIẾP VI XỬ LÝ\Labs\Project_CK\GPSTracker_HTNGTVXL\ProjectCK_CCode\.metadata\.log4j2.xml
+
+!ENTRY com.st.stm32cube.ide.mcu.ide 1 1 2026-05-10 16:33:43.563
+!MESSAGE Started RMI Server, listening on port 41338
+
+!ENTRY com.st.stm32cube.ide.mpu.remote.serial 1 1 2026-05-10 16:33:44.987
+!MESSAGE Executed PowerShell command powershell.exe -Command "Get-CimInstance -ClassName Win32_SerialPort | Select-Object -ExpandProperty DeviceID":
+
+
+!ENTRY com.st.stm32cube.ide.mpu.remote.serial 1 1 2026-05-10 16:33:44.990
+!MESSAGE port: 

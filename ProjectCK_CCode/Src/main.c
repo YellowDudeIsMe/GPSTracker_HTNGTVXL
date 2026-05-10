@@ -35,23 +35,21 @@ int main(void)
     myUART.baudrate = 9600;
 
     UART_Init(&myUART);
-	do {
-		UART_Receive_Buffer(&myUART, NMEABufferArr[0], 128, '\r');
-		GPS_GetNMEASentence(NMEABufferArr[0], sentenceArr);
-	} while (strcmp(sentenceArr[0].type, "GPTXT") != 0);
+    GPS_Init(sentenceArr, NMEABufferArr, &myUART);
 
 	while (1) {
 		GPS_DataStruct tmpGPSData;
 		char bufferLen = 0, i;
 		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
+//
+//		do {
+//			UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
+//			GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
+//		} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
+//
+//		GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
 
-		do {
-			UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
-			GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
-		} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
-
-		GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
-
+		GPS_ReceiveGPSData(sentenceArr, NMEABufferArr, bufferLen, &tmpGPSData, &myUART);
 		myGPSData = tmpGPSData;
 
 		// create a JSON string
