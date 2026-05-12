@@ -3,7 +3,7 @@
 
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
-
+#include "nvic.h"
 #define ENABLE_SPI1_Interrupt_TXEIE (SET_BIT(SPI1_CR2,7))
 #define DISABLE_SPI1_Interrupt_TXEIE (CLR_BIT(SPI1_CR2,7))
 #define ENABLE_SPI1_Interrupt_RXNEIE (SET_BIT(SPI1_CR2,6))
@@ -35,6 +35,6 @@ unsigned char SPI_Transmit_Receive(unsigned char data);
 
 void SPI1_Interrupt_Config();
 void SPI1_IRQHandler (void);
-
+void REMAP_SPI1();
 
 #endif
