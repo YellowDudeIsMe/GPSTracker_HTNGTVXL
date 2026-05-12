@@ -1,0 +1,50 @@
+\section{MPU6050: Accelerometer and Gyroscope Sensor}
+This is a 6-DOF (Degrees of Freedom) Micro-Electro-Mechanical Systems (MEMS) module combining a 3-axis accelerometer and a 3-axis gyroscope on a single silicon die. It communicates with the microcontroller via the I2C protocol, offering high precision through built-in 16-bit ADCs, making it ideal for self-balancing robots, drones, and tilt-sensing applications. 
+\begin{itemize}
+    \item[\ding{226}] Specifications:
+%==================================================================
+    \begin{itemize}
+        \item[+] Sensors Performance:
+        \begin{itemize}
+            \item[\textbullet] Degrees of Freedom: 6 (3-axis Accelerometer, 3-axis Gyroscope).
+            \item[\textbullet] Accelerometer Range: User-programmable to $\pm 2g$, $\pm 4g$, $\pm 8g$, and $\pm 16g$.
+            \item[\textbullet] Gyroscope Range: User-programmable to $\pm 250$, $\pm 500$, $\pm 1000$, and $\pm 2000^\circ$/sec.
+            \item[\textbullet] ADC Resolution: 16-bit analog-to-digital converters for all 6 axes.
+        \end{itemize}
+    \end{itemize}
+\end{itemize}
+%==================================================================
+\begin{itemize}
+    \item[\ding{226}] General: 
+%==================================================================
+        \begin{itemize}
+            \item[\textbullet] Communication interface: I2C (Standard mode up to 100kHz, Fast mode up to 400kHz). 
+            \item[\textbullet] Operating voltage: 3.3V DC (Module GY-521 includes a low-dropout voltage regulator). 
+            \item[\textbullet] Operating current: 3.8mA (with both sensors active).
+            \item[\textbullet] Operating temperature: -40°C to 85°C. 
+            \item[\textbullet] Dimensions: 20mm x 15mm. 
+        \end{itemize}
+\end{itemize}
+%==================================================================
+\newpage
+\begin{itemize}
+    \item[\ding{226}] Interface (Pin Configuration - I2C):
+%==================================================================
+    \begin{figure}[H]
+        \centering
+        % Thêm \fbox{} để tạo viền cho ảnh này
+        \fbox{\includegraphics[width=0.2\textwidth]{"Image/mpu6050_board.png"}}
+            \caption{MPU6050 interface.}
+        \label{mpu6050_board}
+    \end{figure}
+
+    \begin{itemize}
+        \item[+] VCC: Power supply. Connect to the system's 3.3V logic level.
+        \item[+] GND: Connect to the negative (Ground) terminal of the system.
+        \item[+] SCL (Serial Clock): This pin receives the I2C synchronization clock signal. It is connected to the microcontroller's I2C SCL pin (e.g., the PB6 pin of the STM32, which needs to be configured as an Alternate Function Open-Drain).
+        \item[+] SDA (Serial Data): I2C data transmission/reception pin. Connect to the microcontroller's I2C SDA pin (e.g., Pin PB7 of the STM32, which needs to be configured as an Alternate Function Open-Drain).
+        \item[+] AD0 (I2C Address): I2C address pin. If connected to GND, the address is 0x68. 
+        \item[+] INT (Interrupt): This pin outputs an interrupt signal indicating that new data is available (Data Ready). This option is used to optimize CPU resource usage.
+    \end{itemize}
+%==================================================================
+\end{itemize}

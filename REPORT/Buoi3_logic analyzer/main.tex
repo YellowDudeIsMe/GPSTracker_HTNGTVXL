@@ -1,0 +1,25 @@
+\documentclass[12pt,oneside,a4paper,english]{extarticle}
+\usepackage[english]{babel}
+\input{Lib/Lib.tex}
+
+% \title{Latex Cơ Bản}
+
+% \author{}
+% \date{} 
+
+\begin{document}
+
+% \maketitle
+
+% Nếu muốn bỏ bìa thay vì title
+\includepdf[
+pages=1,
+fitpaper=true
+]{Image/Bìa.pdf}
+
+\tableofcontents
+\newpage
+\include{Source/spi}
+\include{Source/mpu6050}
+  
+\end{document}  
