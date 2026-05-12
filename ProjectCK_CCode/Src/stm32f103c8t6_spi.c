@@ -83,7 +83,8 @@ unsigned char SPI_Transmit_Receive(unsigned char data)
 }
 void SPI1_Interrupt_Config()
 {
-	if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
+	//if(1 == TXE_SPI1) ENABLE_SPI1_Interrupt_TXEIE;
+	NVIC_EnableIRQ(SPI1);
 	ENABLE_SPI1_Interrupt_RXNEIE;
 }
 void SPI1_IRQHandler (void)
