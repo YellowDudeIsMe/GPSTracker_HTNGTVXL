@@ -1,4 +1,4 @@
-\section{Overview of the SPI Protocol}
+\section{Overview of the I2C Protocol}
 \subsection{Introduction}
 The system utilizes the I2C communication protocol to interface the microcontroller with the MPU-6050 (GY-521) 6-axis accelerometer and gyroscope module. 
 
@@ -42,6 +42,7 @@ The reception process is divided into three primary phases:
 \end{enumerate}
 
 \section{Software Implementation}
+\subsection{Library Code}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={mcu\_i2c.h}]
 #ifndef MCU_I2C_H_
 #define MCU_I2C_H_
@@ -229,3 +230,61 @@ else
 
 \end{lstlisting}
 
+%==================================================================
+\subsection{Explanation}
+\subsubsection{Overview of I2C library architecture}
+The I2C communication library is designed to directly manipulate the registers of the STM32F103 microcontroller, optimizing execution time and saving memory. The library is divided into two parts:
+\begin{itemize}
+	\item[-] Header File (mcu\_I2C.h): Defines data types, configuration structures (structs), and declarations of communication functions (APIs).
+	\item[-] Source File (mcu\_I2C.c): Contains macros that define registers and provide detailed source code implementations for initialization and data transmission/reception functions.
+\end{itemize}
+
+%==================================================================
+\subsection{Explanation of the Header File (\texttt{mcu\_I2C.h})}
+This section defines data types to facilitate user interaction with the library:
+\begin{itemize}
+	\item [-] I2C\_Mode and I2C\_Role: These enumeration types help select the I2C operating speed (Standard Mode - 100kHz or Fast Mode - 400kHz) and the microcontroller's role (Master or Slave).
+	\item [-] I2C\_Config: A data structure that encapsulates the parameters necessary to initialize I2C, including: operating mode, peripheral clock frequency, and device address.
+	\item [-] API functions: Declare three basic functions: I2C\_Init (initialization), Master\_Transmit (data transmission), and Master\_Receive (data reception).
+\end{itemize}
+
+%==================================================================
+\subsection{Explanation of the Source File (\texttt{mcu\_I2C.c})}
+
+\subsubsection{Macro groups define bit operations}
+The library uses a macro system to increase code clarity instead of directly manipulating complex hexadecimal/binary numbers.
+\begin{itemize}
+	\item [-] Control Group (\texttt{CR1, CR2}): Macros such as \texttt{ENABLE\_I2C1, SEND\_START, SEND\_STOP, SEND\_ACK} set/clear the corresponding bits in Control Register 1 to instruct the I2C hardware (generating Start, Stop signals, and ACK/NACK responses).
+	\item [-] Status Flag Group (\texttt{SR1, SR2}): Macros such as \texttt{GENERATED\_START, ADDR, TxE} (Transmit Empty), \texttt{RxNE} (Receive Not Empty) are used to continuously poll the I2C bus status, ensuring the hardware has completed the previous step before moving on to the next.
+	\item [-] Clock Configuration Group (\texttt{CCR, TRISE}): Manages mode (Standard/Fast), duty cycle, and calculates the rising edge time of the clock.
+\end{itemize}
+
+\subsubsection{Initialization Function (\texttt{I2C1\_Init})}
+
+This function is responsible for providing the clock signal and setting the basic hardware parameters for the I2C1 module:
+\begin{itemize}
+	\item [-] Clocking: Turn on the clock for I2C1 via the RCC\_APB1ENR register.
+	\item [-] Peripheral Frequency Configuration: Write the frequency to the I2C1\_CR2 register for hardware to calculate the I2C clock.
+	\item [-] SCL Speed ​​Configuration (\texttt{CCR} and \texttt{TRISE} Registers): Based on the user-selected parameter (\texttt{I2C\_StandardMode} or \texttt{I2C\_FastMode}), the function will apply the calculation formulas and load them into the CCR (Clock Control Register) along with the maximum rising edge time into the \texttt{TRISE} register.
+	\item [-] GPIO Pin and Address Configuration: Set the pins of Port B to Alternate Function mode. Load the device address into the \texttt{I2C1\_OAR1} register (supports both 7-bit and 10-bit).
+	\item [-] Activation: Re-enable the I2C module via the \texttt{ENABLE\_I2C1} command.
+\end{itemize}
+%==================================================================
+\subsubsection{Data Transmission Function (\texttt{Master\_Transmit})}
+This function performs the process of writing 1 byte of data from the Master to a specific Slave register according to the I2C standard:
+\begin{itemize}
+	\item [-] Checks the bus for freeness (BUSY).
+	\item [-] Sends a start signal (SEND\_START) and waits for the acknowledgment flag.
+	\item [-] Sends the Slave's address along with the Write bit (bit 0 \= 0) and waits for the Address Identification flag (ADDR), then clears this flag by reading SR1 and SR2.
+	\item [-] Sends the Slave's internal register address (adr\_reg) via the data register \texttt{I2C1\_DR}.
+	\item [-] Waits for the buffer to empty (\texttt{TxE}), then continues to feed data into \texttt{I2C1\_DR}.
+	\item [-] Waits for the hardware to signal the completion of byte transmission (BYTE\_DONE), then sends a stop signal (SEND\_STOP).
+\end{itemize}
+%==================================================================
+\subsubsection{Data Reception Function (\texttt{Master\_Receive})}
+\begin{itemize}
+	\item [-] Register Address Writing: Similar to the Transmit process, the Master sends a START signal, sends the Slave address (Write mode), and then sends the address of the register to be read (\texttt{address\_register}).
+	\item [-] Repeated Start (Read Mode Switching): The Master sends a START signal a second time, then sends the Slave address again but with the Read bit (bit 0 = 1).
+	\item [-] Single Byte Reception (size == 1): To end the read, the Master must send NACK and STOP signals just before retrieving data from the \texttt{I2C1\_DR} register to inform the Slave that no further data needs to be sent.
+	\item [-] Multiple Byte Reception (size > 1): The Master returns an ACK signal after each successful byte reception to maintain the read process. When the last byte is reached (i == size - 1), the Master sends NACK and STOP signals to end the communication, then reads the remaining data byte into the \texttt{read\_buffer}.
+	\end{itemize}

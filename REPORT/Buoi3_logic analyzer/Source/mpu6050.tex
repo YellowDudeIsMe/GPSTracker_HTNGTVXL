@@ -1,4 +1,6 @@
 \section{MPU6050: Accelerometer and Gyroscope Sensor}
+\subsection{Introduction}
+
 This is a 6-DOF (Degrees of Freedom) Micro-Electro-Mechanical Systems (MEMS) module combining a 3-axis accelerometer and a 3-axis gyroscope on a single silicon die. It communicates with the microcontroller via the I2C protocol, offering high precision through built-in 16-bit ADCs, making it ideal for self-balancing robots, drones, and tilt-sensing applications. 
 \begin{itemize}
     \item[\ding{226}] Specifications:
@@ -33,13 +35,13 @@ This is a 6-DOF (Degrees of Freedom) Micro-Electro-Mechanical Systems (MEMS) mod
     \begin{figure}[H]
         \centering
         % Thêm \fbox{} để tạo viền cho ảnh này
-        \fbox{\includegraphics[width=0.2\textwidth]{"Image/mpu6050_board.png"}}
+        \fbox{\includegraphics[width=0.3\textwidth]{"Image/mpu6050_board.png"}}
             \caption{MPU6050 interface.}
         \label{mpu6050_board}
     \end{figure}
 
     \begin{itemize}
-        \item[+] VCC: Power supply. Connect to the system's 3.3V logic level.
+        \item[+] VCC: Power supply. Connect to the system's 5V logic level.
         \item[+] GND: Connect to the negative (Ground) terminal of the system.
         \item[+] SCL (Serial Clock): This pin receives the I2C synchronization clock signal. It is connected to the microcontroller's I2C SCL pin (e.g., the PB6 pin of the STM32, which needs to be configured as an Alternate Function Open-Drain).
         \item[+] SDA (Serial Data): I2C data transmission/reception pin. Connect to the microcontroller's I2C SDA pin (e.g., Pin PB7 of the STM32, which needs to be configured as an Alternate Function Open-Drain).
@@ -48,3 +50,168 @@ This is a 6-DOF (Degrees of Freedom) Micro-Electro-Mechanical Systems (MEMS) mod
     \end{itemize}
 %==================================================================
 \end{itemize}
+\newpage
+\subsection{Code}
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={}]
+#include "stm32f103c8t6_registers.h"
+#include "stm32f103c8t6_macros.h"
+#include "util_math.h"
+#include "mcu_I2C.h"
+
+#define MPU6050_ADDR 0x68
+
+void I2C1_Init1(void)
+{
+    SET_BIT(RCC_APB2ENR, 3);
+    SET_BIT(RCC_APB1ENR, 21);
+
+    MODIFY_FIELD(GPIO_CRL(GPIOB_BASE), 24, 31, 0xFF);
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 15);
+    CLR_BIT(I2C_CR1(I2C1_BASE), 15);
+
+    MODIFY_FIELD(I2C_CR2(I2C1_BASE), 0, 5, 8);
+    I2C_CCR(I2C1_BASE) = 40;
+    I2C_TRISE(I2C1_BASE) = 9;
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 0);
+}
+
+void I2C1_WriteReg(unsigned char dev_addr, unsigned char reg_addr, unsigned char data)
+{
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = dev_addr << 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+    (void)I2C_SR1(I2C1_BASE);
+    (void)I2C_SR2(I2C1_BASE);
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = reg_addr;
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = data;
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
+    SET_BIT(I2C_CR1(I2C1_BASE), 9);
+}
+
+void I2C1_ReadRegs(unsigned char dev_addr, unsigned char reg_addr, unsigned char* buffer, unsigned char size)
+{
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = dev_addr << 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+    (void)I2C_SR1(I2C1_BASE);
+    (void)I2C_SR2(I2C1_BASE);
+
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
+    I2C_DR(I2C1_BASE) = reg_addr;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
+
+    SET_BIT(I2C_CR1(I2C1_BASE), 8);
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
+
+    I2C_DR(I2C1_BASE) = (dev_addr << 1) | 1;
+    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
+
+    if (size == 1)
+    {
+        CLR_BIT(I2C_CR1(I2C1_BASE), 10);
+        (void)I2C_SR1(I2C1_BASE);
+        (void)I2C_SR2(I2C1_BASE);
+        SET_BIT(I2C_CR1(I2C1_BASE), 9);
+        WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
+        buffer[0] = I2C_DR(I2C1_BASE);
+    }
+    else
+    {
+        SET_BIT(I2C_CR1(I2C1_BASE), 10);
+        (void)I2C_SR1(I2C1_BASE);
+        (void)I2C_SR2(I2C1_BASE);
+
+        for (unsigned char i = 0; i < size; i++)
+        {
+            if (i == size - 1)
+            {
+                CLR_BIT(I2C_CR1(I2C1_BASE), 10);
+                SET_BIT(I2C_CR1(I2C1_BASE), 9);
+            }
+            WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
+            buffer[i] = I2C_DR(I2C1_BASE);
+        }
+    }
+}
+
+void MPU6050_Init(void)
+{
+	Master_Transmit(MPU6050_ADDR, 0x6B, 0x00);
+	Master_Transmit(MPU6050_ADDR, 0x19, 0x07);
+	Master_Transmit(MPU6050_ADDR, 0x1A, 0x00);
+	Master_Transmit(MPU6050_ADDR, 0x1B, 0x18);
+	Master_Transmit(MPU6050_ADDR, 0x1C, 0x08);
+}
+
+void Delay_ms(unsigned long ms)
+{
+    for (unsigned long i = 0; i < ms * 4000; i++)
+    {
+        asm("nop");
+    }
+}
+
+short acc_x, acc_y, acc_z;
+short gyro_x, gyro_y, gyro_z;
+float angle_x, angle_y, angle_z = 0.0f;
+
+long int current_ms = 0;
+long int start_ms, end_ms, dt;
+
+int main(void)
+{
+    unsigned char raw_data[14];
+
+    // SysTick timer
+    RCC_CFGR &= ~(0xF << 0);
+    SET_BIT(STK_CTRL, 0);
+    CLR_BIT(STK_CTRL, 1);
+    CLR_BIT(STK_CTRL, 2);
+    CLR_BIT(STK_CTRL, 16);
+    STK_VAL = 0;
+    STK_LOAD = 999;
+
+    I2C1_Init1();
+    MPU6050_Init();
+    Delay_ms(50);
+
+    while (1)
+    {
+        if (1 == GET_BIT(STK_CTRL, 16))
+        {
+            current_ms++;
+            CLR_BIT(STK_CTRL, 16);
+        }
+
+        if (current_ms - start_ms >= 50) {
+            end_ms = current_ms;
+        	Master_Receive(MPU6050_ADDR, 0x3B, raw_data, 14);
+
+            acc_x  = (raw_data[0] << 8) | raw_data[1];
+            acc_y  = (raw_data[2] << 8) | raw_data[3];
+            acc_z  = (raw_data[4] << 8) | raw_data[5];
+            gyro_x = (raw_data[8] << 8) | raw_data[9];
+            gyro_y = (raw_data[10] << 8) | raw_data[11];
+            gyro_z = (raw_data[12] << 8) | raw_data[13];
+
+            angle_x = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
+            angle_y = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
+
+            angle_z += ((float)gyro_z / 16.4f) * (end_ms - start_ms) / 1000.0;
+
+            start_ms = current_ms;
+        }
+    }
+}
+\end{lstlisting}

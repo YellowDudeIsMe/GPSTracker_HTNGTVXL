@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.4.24)  12 MAY 2026 17:43
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.4.24)  12 MAY 2026 19:03
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -886,7 +886,7 @@ File: tikzlibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex
 File: pgflibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \arrowsize=\dimen357
-))) (./main.aux (./Source/spi.aux) (./Source/mpu6050.aux))
+))) (./main.aux (./Source/i2c.aux) (./Source/mpu6050.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 10.
@@ -1060,60 +1060,82 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 LaTeX Font Info:    Trying to load font information for U+msb on input line 3.
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-))
+)
+LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
+(Font)              scaled to size 10.54999pt on input line 12.
+)
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
  [2]
-\openout2 = `Source/spi.aux'.
+\openout2 = `Source/i2c.aux'.
 
- (./Source/spi.tex
-LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 10.54999pt on input line 18.
- [3
+ (./Source/i2c.tex [3
 
 ] [4] (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/listings/lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 )
-Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on input line 45.
+Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on input line 46.
 LaTeX Font Info:    Font shape `TU/Consolas(0)/m/n' will be
-(Font)              scaled to size 9.62685pt on input line 45.
+(Font)              scaled to size 9.62685pt on input line 46.
 LaTeX Font Info:    Font shape `TU/Consolas(0)/b/n' will be
-(Font)              scaled to size 9.51323pt on input line 46.
- [5] [6] [7] [8]) [9]
+(Font)              scaled to size 9.51323pt on input line 47.
+ [5] [6] [7] [8]
+LaTeX Font Info:    Font shape `TU/Consolas(0)/b/n' will be
+(Font)              scaled to size 13.90063pt on input line 243.
+ [9]
+Overfull \hbox (25.07143pt too wide) in paragraph at lines 248--249
+[]\TU/lmr/m/n/12 API functions: Declare three basic functions: I2C_Init (initialization), Master_Transmit
+ []
+
+
+Overfull \hbox (2.96536pt too wide) in paragraph at lines 258--259
+[]\TU/lmr/m/n/12 Status Flag Group (\TU/Consolas(0)/m/n/12 SR1, SR2\TU/lmr/m/n/12 ): Macros such as \TU/Consolas(0)/m/n/12 GENERATED_START, ADDR, TxE \TU/lmr/m/n/12 (Trans-
+ []
+
+LaTeX Font Info:    Font shape `TU/Consolas(0)/b/n' will be
+(Font)              scaled to size 12.16306pt on input line 262.
+Missing character: There is no ​ (U+200B) in font [lmroman12-regular]:mapping=tex-text;!
+Missing character: There is no ​ (U+200B) in font [lmroman12-regular]:mapping=tex-text;!
+[10]
+Overfull \hbox (8.52792pt too wide) in paragraph at lines 281--282
+[]\TU/lmr/m/n/12 Waits for the hardware to signal the completion of byte transmission (BYTE_DONE),
+ []
+
+) [11]
 \openout2 = `Source/mpu6050.aux'.
 
  (./Source/mpu6050.tex
-Overfull \hbox (24.9589pt too wide) in paragraph at lines 11--12
+Overfull \hbox (24.9589pt too wide) in paragraph at lines 13--14
 []\TU/lmr/m/n/12 Gyroscope Range: User-programmable to $\OMS/cmsy/m/n/12 ^^F\OT1/cmr/m/n/12 250$\TU/lmr/m/n/12 , $\OMS/cmsy/m/n/12 ^^F\OT1/cmr/m/n/12 500$\TU/lmr/m/n/12 , $\OMS/cmsy/m/n/12 ^^F\OT1/cmr/m/n/12 1000$\TU/lmr/m/n/12 , and $\OMS/cmsy/m/n/12 ^^F\OT1/cmr/m/n/12 2000[]$\TU/lmr/m/n/12 /sec. 
  []
 
-[10
+[12
 
 
 
 ]
 File: Image/mpu6050_board.png Graphic file (type bmp)
 <Image/mpu6050_board.png>
-) [11] (./main.aux
+ [13] [14] [15] [16]) [17] (./main.aux
 Package cleveref Info: loaded `english' language definitions on input line 7.
- (./Source/spi.aux) (./Source/mpu6050.aux))
+ (./Source/i2c.aux) (./Source/mpu6050.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 79276CCA434CC45745E01A37D3F8E34C;1457.
+(rerunfilecheck)             Checksum: 23A2772D36AA6EDEE85537EB6E20F225;3830.
  ) 
 Here is how much of TeX's memory you used:
- 57225 strings out of 467992
- 1402109 string characters out of 5427158
- 2540242 words of memory out of 5000000
- 85490 multiletter control sequences out of 15000+600000
- 634700 words of font info for 85 fonts, out of 8000000 for 9000
+ 57357 strings out of 467992
+ 1403722 string characters out of 5427158
+ 2541473 words of memory out of 5000000
+ 85620 multiletter control sequences out of 15000+600000
+ 634716 words of font info for 87 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  103i,17n,116p,742b,2717s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (11 pages).
+Output written on main.pdf (17 pages).
