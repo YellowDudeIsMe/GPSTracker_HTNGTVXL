@@ -37,7 +37,6 @@ int main(void)
 
 	while (1) {
 		GPS_DataStruct tmpGPSData;
-		char bufferLen = 0, i;
 		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
 
 		GPS_ReceiveGPSData(&tmpGPSData, &myUART);
