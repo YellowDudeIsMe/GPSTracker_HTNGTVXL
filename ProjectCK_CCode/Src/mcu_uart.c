@@ -7,6 +7,11 @@
 
 #include "mcu_uart.h"
 
+static unsigned char *UART_TxData[3];
+static unsigned int UART_TxLen[3];
+static unsigned char *UART_RxData[3];
+static unsigned int UART_RxLen[3];
+
 void UART_Init(UART_Config *tmp) {
 	unsigned int baseAddress = tmp->baseAddress;
 	UART_Flag flags = tmp->flags;
@@ -72,6 +77,30 @@ void UART_Init(UART_Config *tmp) {
 	MODIFY_FIELD(USART_BRR(baseAddress), 4, 15, USARTDIV_Mantissa);
 }
 
+void UART_Interrupt_Config(UART_Config *tmp) {
+	unsigned int baseAddress = tmp->baseAddress;
+//	UART_Flag flags = tmp->flags;
+//	UART_StopBit stopBit = tmp->stopBit;
+//	unsigned int baudrate = tmp->baudrate;
+
+	switch (baseAddress) {
+		case USART1_BASE:
+			NVIC__EnableIRQ(USART1);
+			break;
+		case USART2_BASE:
+			NVIC__EnableIRQ(USART2);
+			break;
+		case USART3_BASE:
+			NVIC__EnableIRQ(USART3);
+			break;
+		default:
+			return;
+	}
+
+	SET_BITS(USART_CR1(baseAddress), 5, 7); // enable interrupts for RXNE and TXE
+
+}
+
 void UART_Transmit_Byte(UART_Config *tmp, unsigned char data) {
 	unsigned int baseAddress = tmp->baseAddress;
 
@@ -108,3 +137,30 @@ unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsi
 
 	return buffer;
 }
+
+void UART_Transmit_Buffer_IT(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator) {
+	unsigned int baseAddress = tmp->baseAddress;
+	UART_Flag flags = tmp->flags;
+	UART_StopBit stopBit = tmp->stopBit;
+	unsigned int baudrate = tmp->baudrate;
+
+	SET_BIT(USART_CR1(baseAddress), 7);
+}
+
+void USART1_IRQHandler(void) {
+
+}
+
+void USART2_IRQHandler(void) {
+
+}
+
+void USART3_IRQHandler(void) {
+
+}
+
+void _Generic_USART_IRQHandler(unsigned char idx) {
+
+}
+
+
