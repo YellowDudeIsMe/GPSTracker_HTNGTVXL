@@ -170,8 +170,8 @@ int main(void)
             gyro_y = (raw_data[10] << 8) | raw_data[11];
             gyro_z = (raw_data[12] << 8) | raw_data[13];
 
-            angle_x = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
-            angle_y = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
+            angle_y = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
+            angle_x = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
 
             angle_z += ((float)gyro_z / 16.4f) * (end_ms - start_ms) / 1000.0;
 
