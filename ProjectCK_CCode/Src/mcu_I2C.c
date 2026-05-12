@@ -77,25 +77,11 @@
 #define ADDMODE (GET_BIT(I2C1_OAR1, 15))
 // Bit ADDMODE kiem tra xem dang o che do 7bit dia chi hay 10bit
 
-
-typedef struct
-{
-	I2C_Mode mode;
-	// mode = 0 --> Standard mode
-	// mode = 1 --> Fast mode
-	unsigned int clock; // gia tri tan so cua ABP1 (max 36MHz)
-	unsigned char address;
-	// đặt địa chỉ nếu là slave, nếu là master thì address = 0
-	unsigned char duty;
-	// chi sai voi dieu kien Fast mode, neu i trong Standard mode thi bit nay khong quan trong, bo qua
-	// duty = 0 , Tlow = 2*Thigh
-	// duty = 1 , Tlow chiem 16 phan, Thigh chiem 9 phan
-}I2C_Config1;
-
 void I2C1_Init(I2C_Config *tmp)
 {
 	unsigned long long freq = (tmp->clock)*1000000;
-	SET_BITS(RCC_APB1ENR, 3,21);
+	SET_BIT(RCC_APB2ENR, 3);
+	SET_BITS(RCC_APB1ENR, 21);
 	DISABLE_I2C1;
 	I2C1_CR2 |= (tmp->clock << 0); // gan gia tri tan so cua ABP1 vao CR2 (max 36MHz)
 	// Chon mode hoat dong cho master

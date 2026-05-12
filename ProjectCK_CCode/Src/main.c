@@ -25,91 +25,6 @@
 
 #define MPU6050_ADDR 0x68
 
-void I2C1_Init1(void)
-{
-    SET_BIT(RCC_APB2ENR, 3);
-    SET_BIT(RCC_APB1ENR, 21);
-
-    MODIFY_FIELD(GPIO_CRL(GPIOB_BASE), 24, 31, 0xFF);
-
-    SET_BIT(I2C_CR1(I2C1_BASE), 15);
-    CLR_BIT(I2C_CR1(I2C1_BASE), 15);
-
-    MODIFY_FIELD(I2C_CR2(I2C1_BASE), 0, 5, 8);
-    I2C_CCR(I2C1_BASE) = 40;
-    I2C_TRISE(I2C1_BASE) = 9;
-
-    SET_BIT(I2C_CR1(I2C1_BASE), 0);
-}
-
-void I2C1_WriteReg(unsigned char dev_addr, unsigned char reg_addr, unsigned char data)
-{
-    SET_BIT(I2C_CR1(I2C1_BASE), 8);
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
-
-    I2C_DR(I2C1_BASE) = dev_addr << 1;
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
-    (void)I2C_SR1(I2C1_BASE);
-    (void)I2C_SR2(I2C1_BASE);
-
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
-    I2C_DR(I2C1_BASE) = reg_addr;
-
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
-    I2C_DR(I2C1_BASE) = data;
-
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
-    SET_BIT(I2C_CR1(I2C1_BASE), 9);
-}
-
-void I2C1_ReadRegs(unsigned char dev_addr, unsigned char reg_addr, unsigned char* buffer, unsigned char size)
-{
-    SET_BIT(I2C_CR1(I2C1_BASE), 8);
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
-
-    I2C_DR(I2C1_BASE) = dev_addr << 1;
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
-    (void)I2C_SR1(I2C1_BASE);
-    (void)I2C_SR2(I2C1_BASE);
-
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 7);
-    I2C_DR(I2C1_BASE) = reg_addr;
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 2);
-
-    SET_BIT(I2C_CR1(I2C1_BASE), 8);
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 0);
-
-    I2C_DR(I2C1_BASE) = (dev_addr << 1) | 1;
-    WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 1);
-
-    if (size == 1)
-    {
-        CLR_BIT(I2C_CR1(I2C1_BASE), 10);
-        (void)I2C_SR1(I2C1_BASE);
-        (void)I2C_SR2(I2C1_BASE);
-        SET_BIT(I2C_CR1(I2C1_BASE), 9);
-        WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
-        buffer[0] = I2C_DR(I2C1_BASE);
-    }
-    else
-    {
-        SET_BIT(I2C_CR1(I2C1_BASE), 10);
-        (void)I2C_SR1(I2C1_BASE);
-        (void)I2C_SR2(I2C1_BASE);
-
-        for (unsigned char i = 0; i < size; i++)
-        {
-            if (i == size - 1)
-            {
-                CLR_BIT(I2C_CR1(I2C1_BASE), 10);
-                SET_BIT(I2C_CR1(I2C1_BASE), 9);
-            }
-            WAIT_UNTIL_BIT_SET(I2C_SR1(I2C1_BASE), 6);
-            buffer[i] = I2C_DR(I2C1_BASE);
-        }
-    }
-}
-
 void MPU6050_Init(void)
 {
 	Master_Transmit(MPU6050_ADDR, 0x6B, 0x00);
@@ -134,6 +49,8 @@ float angle_x, angle_y, angle_z = 0.0f;
 long int current_ms = 0;
 long int start_ms, end_ms, dt;
 
+I2C_Config myI2C;
+
 int main(void)
 {
     unsigned char raw_data[14];
@@ -147,7 +64,11 @@ int main(void)
     STK_VAL = 0;
     STK_LOAD = 999;
 
-    I2C1_Init1();
+    myI2C.address = MPU6050_ADDR;
+    myI2C.clock = 8;
+    myI2C.mode = I2C_StandardMode;
+
+    I2C1_Init(&myI2C);
     MPU6050_Init();
     Delay_ms(50);
 
