@@ -23,9 +23,7 @@
 #include "cstring_helper.h"
 
 GPS_DataStruct myGPSData;
-GPS_NMEASentence sentenceArr[16];
 UART_Config myUART;
-unsigned char NMEABufferArr[16][128];
 
 int main(void)
 {
@@ -35,21 +33,14 @@ int main(void)
     myUART.baudrate = 9600;
 
     UART_Init(&myUART);
-    GPS_Init(sentenceArr, NMEABufferArr, &myUART);
+    GPS_Init(&myUART);
 
 	while (1) {
 		GPS_DataStruct tmpGPSData;
 		char bufferLen = 0, i;
 		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
-//
-//		do {
-//			UART_Receive_Buffer(&myUART, NMEABufferArr[bufferLen], 128, '\r');
-//			GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
-//		} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
-//
-//		GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
 
-		GPS_ReceiveGPSData(sentenceArr, NMEABufferArr, bufferLen, &tmpGPSData, &myUART);
+		GPS_ReceiveGPSData(&tmpGPSData, &myUART);
 		myGPSData = tmpGPSData;
 
 		// create a JSON string

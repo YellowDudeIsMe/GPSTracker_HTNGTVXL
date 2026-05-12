@@ -77,7 +77,7 @@ void GPS_ConvertBuffer2Meta(const unsigned char buffer[3][4], GPS_DataStruct* GP
 
 void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData);
 
-void GPS_Init(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, UART_Config *myUART);
-void GPS_ReceiveGPSData(GPS_NMEASentence* sentenceArr, unsigned char** NMEABufferArr, unsigned char bufferLen, GPS_DataStruct* GPSData, UART_Config *myUART);
+void GPS_Init(UART_Config *myUART);
+void GPS_ReceiveGPSData(GPS_DataStruct* GPSData, UART_Config *myUART);
 
 #endif /* DRV_GPS_H_ */
