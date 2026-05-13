@@ -17,8 +17,14 @@
  */
 
 unsigned char data_spi;// bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
-int main(void)
+volatile unsigned char *spi_tx_buf;
+volatile unsigned int spi_tx_len = 0;
+volatile unsigned int spi_tx_count = 0;
+
+volatile unsigned char *spi_rx_buf;
+volatile unsigned int spi_rx_len = 0;
+volatile unsigned int spi_rx_count = 0;
+int main()
 {
-    /* Loop forever */
-	for(;;);
+
 }
