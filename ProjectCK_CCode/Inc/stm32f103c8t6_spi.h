@@ -29,7 +29,13 @@ typedef struct{
 	unsigned char dataframe;
 	unsigned char baudrate;
 } SPI_config;
+extern volatile unsigned char *spi_tx_buf;
+extern volatile unsigned int spi_tx_len;
+extern volatile unsigned int spi_tx_count;
 
+extern volatile unsigned char *spi_rx_buf;
+extern volatile unsigned int spi_rx_len;
+extern volatile unsigned int spi_rx_count;
 void SPI1_Init(SPI_config *tmp);
 unsigned char SPI_Transmit_Receive(unsigned char data);
 
