@@ -8,7 +8,7 @@
 #include <stm32f103c8t6_macros.h>
 
 
-extern unsigned char data_spi; // bien nay dung de truyen du lieu cho SPI (PHAN INTERRUPT)
+
 //>>>>>>> Stashed changes:ProjectCK_CCode/Inc/STM32f103c8t6_SPI.h
 void SPI1_Init(SPI_config *tmp ) {
 
