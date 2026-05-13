@@ -9,7 +9,7 @@
 
 
 
-void NVIC__EnableIRQ(unsigned char IRQ)
+void NVIC_EnableIRQ(IRQ_type IRQ)
 {
 	unsigned char index = IRQ/32;
 	unsigned char bit_pos = IRQ % 32;
@@ -21,7 +21,7 @@ void NVIC__EnableIRQ(unsigned char IRQ)
 	}
 }
 
-void NVIC_DisableIRQ(unsigned char IRQ)
+void NVIC_DisableIRQ(IRQ_type IRQ)
 {
 	unsigned char index = IRQ/32;
 	unsigned char bit_pos = IRQ % 32;
@@ -33,7 +33,7 @@ void NVIC_DisableIRQ(unsigned char IRQ)
 	}
 }
 
-void NVIC_SetPendingIRQ(unsigned char IRQ)
+void NVIC_SetPendingIRQ(IRQ_type IRQ)
 {
 	unsigned char index = IRQ/32;
 	unsigned char bit_pos = IRQ % 32;
@@ -45,7 +45,7 @@ void NVIC_SetPendingIRQ(unsigned char IRQ)
 	}
 }
 
-unsigned int NVIC__GetPendingIRQ(unsigned char IRQ)
+unsigned int NVIC_GetPendingIRQ(IRQ_type IRQ)
 {
 	unsigned char index = IRQ/32;
 	unsigned char bit_pos = IRQ % 32;
@@ -58,7 +58,7 @@ unsigned int NVIC__GetPendingIRQ(unsigned char IRQ)
 	}
 	return state;
 }
-void NVIC_ClearPendingIRQ (unsigned char IRQ)
+void NVIC_ClearPendingIRQ (IRQ_type IRQ)
 {
 	unsigned char index = IRQ/32;
 	unsigned char bit_pos = IRQ % 32;
@@ -69,8 +69,12 @@ void NVIC_ClearPendingIRQ (unsigned char IRQ)
 	default: SET_BITS(NVIC_ICPR2, bit_pos); break;
 	}
 }
-void NVIC_SetPriority (unsigned char IRQ, unsigned int priority)
+void NVIC_SetPriority (IRQ_type IRQ, unsigned int priority)
 {
 	NVIC_IPR[IRQ] = ((priority & 0x0FU) << 4);
 }
-unsigned int NVIC_GetPriority (unsigned char IRQn);
+unsigned int NVIC_GetPriority (IRQ_type IRQn)
+{
+	unsigned int priority = (NVIC_IPR[IRQn] >> 4);
+	    return priority;
+}
