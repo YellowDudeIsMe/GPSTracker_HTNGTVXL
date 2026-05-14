@@ -1,5 +1,25 @@
 #include "drv_gps.h"
 
+extern UART_IT_Config UART_IT_Tx[3];
+extern UART_IT_Config UART_IT_Rx[3];
+
+static unsigned int sentenceTrackerBitmask;
+static const unsigned char SENTENCE_TYPE_ARR[9][6] = {
+			"GNGGA",
+			"GNGLL",
+			"GNGSA",
+			"GPGSV",
+			"BDGSV",
+			"GNRMC",
+			"GNVTG",
+			"GNZDA",
+			"GPTXT"
+};
+
+GPS_NMEASentence sentenceArr[2];
+unsigned char NMEABufferArr[2][128];
+char bufferLen = 0;
+
 unsigned char* GPS_GetNMEASentence(const unsigned char* NMEAMessageBuffer, GPS_NMEASentence* NMEASentence) {
 	// Assume that the buffer points to $
 	unsigned char *bufferPtr, *endBufferPtr, itemCnt;
@@ -212,24 +232,10 @@ void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char 
 }
 
 void GPS_Init(UART_Config *myUART) {
-	GPS_NMEASentence sentence;
-	unsigned char NMEABuffer[128];
+	unsigned char *CAS03Command = (unsigned char *)"$PCAS03,1,0,0,0,1,0,0,0*02\r\n";
 
-	do {
-		UART_Receive_Buffer(myUART, NMEABuffer, 128, '\r');
-		GPS_GetNMEASentence(NMEABuffer, &sentence);
-	} while (strcmp(sentence.type, "GPTXT") != 0);
-};
+	UART_Transmit_Buffer_IT(myUART, CAS03Command, 28, '\n');
+	UART_Transmit_Buffer_IT(myUART, CAS03Command, 28, '\n');
+	UART_Receive_Buffer_IT(myUART, NMEABufferArr[bufferLen], 128, '\r');
 
-void GPS_ReceiveGPSData(GPS_DataStruct* GPSData, UART_Config *myUART) {
-	static GPS_NMEASentence sentenceArr[16];
-	static unsigned char NMEABufferArr[16][128];
-	char bufferLen = 0;
-
-	do {
-		UART_Receive_Buffer(myUART, NMEABufferArr[bufferLen], 128, '\r');
-		GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
-	} while (strcmp(sentenceArr[bufferLen++].type, "GPTXT") != 0);
-
-	GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, GPSData);
 };
