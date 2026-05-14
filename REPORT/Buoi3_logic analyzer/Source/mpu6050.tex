@@ -215,3 +215,66 @@ int main(void)
     }
 }
 \end{lstlisting}
+
+\subsection{Explanation}
+\subsubsection{Overview of the main program}
+The program performs the task of initiating the I2C communication standard, configuring the operating parameters for the MPU6050 sensor, and continuously reading raw data every 50ms. From this raw data, the microcontroller applies mathematical formulas to calculate the actual tilt angle of the system along the X, Y, and Z axes.
+
+\subsubsection{Initialize and configure MPU6050 (\texttt{MPU6050\_Init})}
+This function sends configuration commands to the MPU6050's I2C address (0x68) to set the measurement range and operating mode:
+
+\begin{itemize}
+    \item[+] Register 0x6B (\texttt{PWR\_MGMT\_1}) - Value 0x00: Wakes the sensor from Sleep Mode, using the default 8MHz internal oscillator.
+    \item[+] Register 0x19 (\texttt{SMPLRT\_DIV}) - Value 0x07: Divides the sampling frequency. The sampling rate is configured as 1kHz / (1 + 7) = 125Hz.
+    \item[+] Register 0x1A (\texttt{CONFIG}) - Value 0x00: Disables the digital low-pass filter (DLPF).
+    \item[+] Register 0x1B (\texttt{GYRO\_CONFIG}) - Value 0x18: Sets the gyroscope's measurement range to a maximum of ±2000°/s. In this measurement range, the corresponding scale factor is 16.4 LSB/°/s.
+    \item[+] Register 0x1C (\texttt{ACCEL\_CONFIG}) - Value 0x08: Sets the accelerometer's measurement range to a maximum of ±4g. In this measurement range, the corresponding scale factor is 8192 LSB/g.
+\end{itemize}
+
+\subsubsection{Configure SysTick timer}
+To ensure accurate real-time sampling and scan angle calculation, the program uses the ARM Cortex-M core's SysTick counter:
+\begin{itemize}
+    \item [+] The system clock (\texttt{HCLK}) is divided by 8 (the value loaded into \texttt{RCC\_CFGR}).
+    \item [+] The \texttt{STK\_LOAD} register is loaded with the value 999. This configuration generates a system interrupt (or overflow flag) precisely every 1ms.
+    \item [+] The current\_ms variable is incremented continuously whenever the overflow flag (bit 16 of \texttt{STK\_CTRL}) is set, acting as a system timer.
+\end{itemize}
+%==================================================================
+\subsubsection{Data Collection and Processing (Main Loop)}
+The main loop performs periodic sampling every 50ms using the condition (\texttt{current\_ms - start\_ms >= 50}).
+%==================================================================
+\begin{itemize}
+    \item [+] Reading and concatenating raw data\mbox{}\\[0.44cm]
+%==================================================================
+    The program continuously reads 14 bytes from the start register 0x3B (ACCEL\_XOUT\_H). The 16\-bit data of the MPU6050 is stored as 2 bytes (High and Low). The microcontroller shifts the High byte 8 bits to the left and concatenates (OR) with the Low byte to restore the actual value:
+%==================================================================
+        \begin{itemize}
+            \item [\textbullet] \texttt{raw\_data[0]} to \texttt{raw\_data[5]}: 3-axis acceleration data \texttt{(X, Y, Z)}.
+            \item [\textbullet] \texttt{raw\_data[6]} to \texttt{raw\_data[7]}: Temperature data (ignored and not processed).
+            \item [\textbullet] \texttt{raw\_data[8]} to \texttt{raw\_data[13]}: 3-axis gyroscope data \texttt{(X, Y, Z)}.
+        \end{itemize}
+%==================================================================
+    \item [+] Tilt Angle Calculation (Math \& Sensor Fusion) \mbox{}\\[0.44cm]
+%==================================================================
+    After receiving the raw data, the microcontroller calculates the tilt angle (Pitch, Roll, Yaw) based on trigonometry and integral calculus:
+%==================================================================
+        \begin{itemize}
+            \item [\textbullet] Calculating \texttt{X} and \texttt{Y} tilt angles from the Accelerometer:
+            Using the \texttt{atan2\_deg} function in combination with the Pythagorean theorem to find the absolute angle of inclination relative to the Earth's gravitational vector. Accelerometer helps stabilize the angle in the long term but is susceptible to disturbances from vibrations.
+            \begin{equation}
+                \text{Angle}_X = \arctan\left(\frac{\text{Acc}_X}{\sqrt{\text{Acc}_Y^2 + \text{Acc}_Z^2}}\right)
+            \end{equation}
+
+            \begin{equation}
+            \text{Angle}_Y = \arctan\left(\frac{\text{Acc}_Y}{\sqrt{\text{Acc}_X^2 + \text{Acc}_Z^2}}\right)
+            \end{equation}
+        \end{itemize}
+%==================================================================
+     \item [+] Calculating the Z-angle from a Gyroscope:\mbox{}\\[0.44cm]
+     Since the accelerometer sensor cannot measure the rotation around the Z-axis (Yaw) when placed parallel to the ground, the program must use the gyro\_z angular velocity data multiplied by the time interval $\Delta t$ (which is the 50ms sampling period) to sum (integrate) the rotation angle. The resolution factor of 16.4 is divided to convert from the LSB value to degrees/second.
+%==================================================================
+       
+         \begin{equation}
+            \text{Angle}_Z = \text{Angle}_Z + \left(\frac{\text{Gyro}_Z}{16.4}\right) \times \left(\frac{\Delta t}{1000}\right)
+        \end{equation}
+%==================================================================
+\end{itemize}

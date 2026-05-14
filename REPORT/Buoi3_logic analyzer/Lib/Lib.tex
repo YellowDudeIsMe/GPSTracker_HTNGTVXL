@@ -32,6 +32,33 @@
   % Nạp xcolor đầu tiên với các tùy chọn để tránh bị nạp ngầm mất tham số
   \usepackage[table,xcdraw]{xcolor}
   \usepackage{caption}
+  \captionsetup{justification=centering}
+
+  \usepackage{soul}
+  \setul{0.5ex}{0.3pt}
+ % -------------------- Header & Footer -----------------------
+  \usepackage{fancyhdr}
+  \pagestyle{fancy}
+  \fancyhf{}
+
+  \makeatletter
+  \lhead{Bui Anh Duy - Nguyen Quang Thang}
+  \makeatother
+  \cfoot{\thepage}
+
+  \renewcommand{\headrulewidth}{1pt}
+  \renewcommand{\footrulewidth}{1pt}
+
+  % Apply to plain pages
+  \fancypagestyle{plain}{
+    \fancyhf{}
+    \makeatletter
+    %Header
+    \lhead{}
+    \makeatother
+    \cfoot{\thepage}
+    \renewcommand{\headrulewidth}{1pt}
+  }
 
   % ---------------------- Gắn PDF -----------------------------
   \usepackage{pdfpages}
@@ -94,7 +121,7 @@
 \setlength{\fboxrule}{1pt}   
 \setlength{\fboxsep}{0pt}    
   % -------------------- MATLAB / Code -------------------------
-  % \usepackage{xcolor} % Đã comment để tránh lỗi Option clash do được gọi lại ở dưới
+  \usepackage{xcolor} % Đã comment để tránh lỗi Option clash do được gọi lại ở dưới
   \usepackage{listings}
   \usepackage{fontspec}
   \usepackage[framed, numbered]{matlab-prettifier}
@@ -106,13 +133,17 @@
   \renewcommand{\mlttfamily}{\ttfamily}
 
   \lstdefinestyle{MyMatlab}{
-    style=Matlab-editor,
-    basicstyle=\small\mlttfamily,
-    numbers=left,
-    numberstyle=\scriptsize,
-    breaklines=true,
-    frame=single
-  }
+  style=Matlab-editor,
+  basicstyle=\small\mlttfamily,
+  numbers=left,
+  numberstyle=\scriptsize,
+  breaklines=true,
+  frame=single,
+  % Đảm bảo các chuỗi ký tự được tô màu chính xác
+  stringstyle=\color[RGB]{160,32,240}, % Màu tím chuẩn của MATLAB strings
+  showstringspaces=false, % Loại bỏ ký hiệu khoảng trắng trong chuỗi
+  morestring=[b]" % Hỗ trợ nhận diện ngoặc kép (" ") là chuỗi
+}
 
   % Định nghĩa style cho C
   \lstdefinestyle{MyCStyle}{
@@ -156,30 +187,6 @@
   % Comment style (; comment)
   morecomment=[l]{;},
 }
-
-  % -------------------- Header & Footer -----------------------
-  \usepackage{fancyhdr}
-  \pagestyle{fancy}
-  \fancyhf{}
-
-  \makeatletter
-  \lhead{Team 5}
-  \makeatother
-  \cfoot{\thepage}
-
-  \renewcommand{\headrulewidth}{1pt}
-  \renewcommand{\footrulewidth}{1pt}
-
-  % Apply to plain pages
-  \fancypagestyle{plain}{
-    \fancyhf{}
-    \makeatletter
-    %Header
-    \lhead{}
-    \makeatother
-    \cfoot{\thepage}
-    \renewcommand{\headrulewidth}{1pt}
-  }
 
   % -------------------- Hyperlinks ----------------------------
   \usepackage{hyperref}

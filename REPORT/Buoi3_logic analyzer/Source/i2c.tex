@@ -1,19 +1,23 @@
-\section{Overview of the I2C Protocol}
-\subsection{Introduction}
+\section{I2C Protocol}
+\subsection{Overview}
+
+%==================================================================
+\subsubsection{Introduction}
+
 The system utilizes the I2C communication protocol to interface the microcontroller with the MPU-6050 (GY-521) 6-axis accelerometer and gyroscope module. 
+\subsubsection{General Configuration}
+    \textbf{Architecture:} The STM32F103C8T6 is configured as the I2C Master device, controlling the clock and initiating all data transfers. The MPU-6050 serves as the Slave device on the bus (typically residing at the 7-bit address 0x68).\mbox{}\\[0.44cm]
+    \textbf{Data Frame:} Standard 7-bit addressing is utilized.\mbox{}\\[0.44cm]
+    \textbf{Clock Speed:} The bus operates in Standard Mode with an SCL frequency of 100 kHz. To maintain signal integrity at this speed, the maximum allowed rise time is strictly defined as 1000 ns. The timing generation is derived from the MCU's 8 MHz APB1 peripheral clock.\mbox{}\\[0.44cm]
+    \textbf{Hardware Configuration:} The system utilizes the MCU's hardware I2C1 peripheral. GPIO pins PB6 (SCL) and PB7 (SDA) are configured as Alternate Function Open-Drain (AFOD) outputs. The required bus pull-up mechanism is naturally satisfied by the onboard 2.2kΩ pull-up resistors integrated directly into the GY-521 module, eliminating the need for external discrete resistors.
+\newpage
 
-\subsection{General Configuration}
-\begin{itemize}
-    \item [--] \textbf{Architecture:} The STM32F103C8T6 is configured as the I2C Master device, controlling the clock and initiating all data transfers. The MPU-6050 serves as the Slave device on the bus (typically residing at the 7-bit address 0x68).
-    \item [--] \textbf{Data Frame:} Standard 7-bit addressing is utilized.
-    \item [--] \textbf{Clock Speed:} The bus operates in Standard Mode with an SCL frequency of 100 kHz. To maintain signal integrity at this speed, the maximum allowed rise time is strictly defined as 1000 ns. The timing generation is derived from the MCU's 8 MHz APB1 peripheral clock.
-    \item [--] \textbf{Hardware Configuration:} The system utilizes the MCU's hardware I2C1 peripheral. GPIO pins PB6 (SCL) and PB7 (SDA) are configured as Alternate Function Open-Drain (AFOD) outputs. The required bus pull-up mechanism is naturally satisfied by the onboard 2.2kΩ pull-up resistors integrated directly into the GY-521 module, eliminating the need for external discrete resistors.
-\end{itemize}
+%==================================================================
+\subsubsection{I2C Registers Configuration}	
+\paragraph{Initialization}\mbox{}\\[0.44cm]
+The I2C1 peripheral was configured to operate in Standard Mode at a clock frequency of 100 ull-up mechanism is naturally satisfied by the onboard 2.2kΩ pull-up resistors integrated directly into the GY-521 module, eliminating the need for external discrete resistors.
 
-\subsection{I2C Registers Configuration}
-\subsubsection{Initialization}
-The I2C1 peripheral was configured to operate in Standard Mode at a clock frequency of 100 kHz. The initialization process involves enabling the necessary hardware clocks, configuring the GPIO pins, and calibrating the I2C timing registers based on the system's 8 MHz APB1 peripheral clock (PCLK1). The configuration process is executed in the following sequence:
-
+\paragraph{I2C Registers Configuration}
 \begin{enumerate}
     \item \textbf{Clock Enabling:} The system clocks for the GPIOB port and the I2C1 peripheral are enabled via the \texttt{RCC\_APB2ENR} and \texttt{RCCRCC\_APB1ENR} registers, respectively.
     \item \textbf{GPIO Configuration:} The I2C protocol requires an open-drain bus topology. Consequently, pins PB6 (SCL) and PB7 (SDA) are configured in the \texttt{GPIO\_CRL} register as Alternate Function Open-Drain outputs operating at 50 MHz.
@@ -24,28 +28,37 @@ The I2C1 peripheral was configured to operate in Standard Mode at a clock freque
         \item The Maximum Rise Time register \texttt{(I2C\_TRISE)} is set to 9. This value is derived from the I2C specification for Standard Mode (maximum rise time of 1000 ns) and the 125 ns period of the 8 MHz PCLK1 clock.
     \end{itemize}
     \item \textbf{Peripheral Enable:} Finally, the PE (Peripheral Enable) bit in the \texttt{I2C\_CR1} register is set, activating the I2C1 module for subsequent data transmission.
-
 \end{enumerate}
 
-\subsubsection{Reading data from the slave}
-The \texttt{Master\_Receive} function implements a complete I2C read sequence using a Repeated START condition, allowing the STM32 to read an arbitrary number of bytes from a specific register address on a target slave device. The function manages the hardware flags and control bits in the \texttt{I2C\_SR1, I2C\_SR2}, and \texttt{I2C\_CR1} registers to ensure proper synchronization with the I2C bus protocol.\mbox{}\\[0.44cm]
+%==================================================================
+\paragraph{Reading data from the slave}\mbox{}\\[0.44cm]
+% \subsubsection{Reading data from the slave}
+The \texttt{Master\_Receive} function implements a complete I2C read sequence using a Repeated START condition, allowing the STM32 to read an arbitrary number of bytes from a specific register address on a target slave device. The function manages the hardware flags and control bits in the \texttt{I2C\_SR1, I2C\_SR2}, and \texttt{I2C\_CR1} registers to ensure proper synchronization with the I2C bus protocol.
+\newpage
 The reception process is divided into three primary phases:
 
-\begin{enumerate}
-    \item \textbf{Register Addressing (Write Phase):} The sequence begins by waiting for bus idle and generating a START condition. The Master transmits the 7-bit slave address with the Read/Write bit set to 0 (Write). Upon receiving the address acknowledgment (ADDR flag set and subsequently cleared), the Master transmits the target 8-bit internal register address. The sequence pauses until the Byte Transfer Finished (BTF) flag is asserted, guaranteeing the slave's internal address pointer is properly aligned.
-    \item \textbf{Direction Reversal (Repeated START Phase:} To transition from writing the register address to reading the data without relinquishing control of the bus, the Master generates a Repeated START condition. The Master then re-transmits the slave address, this time with the Reawd/Write bit set to 1 (Read).
-    \item \textbf{Data Reception and Termination (Read Phase):} The data extraction logic branches based on the requested payload size to comply with STM32 hardware requirements:
-    \begin{itemize}
-        \item \textbf{Single-Byte Read:} When receiving a single byte, the Master must immediately disable acknowledgments (NACK) and generate a STOP condition directly after clearing the ADDR flag, prior to reading the Data Register \texttt{(I2C1\_DR)}. This ensures the slave does not attempt to transmit a second byte.
-        \item \textbf{Multi-Byte Read:} For payloads larger than one byte, the Master responds with an ACK for all incoming bytes except the final one. During the reception of the $N-1$ byte, the Master preemptively sends a NACK and triggers the STOP condition. The incoming bytes are sequentially buffered into the provided memory array as the Receive Buffer Not Empty (RxNE) flag is triggered.
-    \end{itemize}
-\end{enumerate}
+	\begin{enumerate}
+    	\item \textbf{Register Addressing (Write Phase):} The sequence begins by waiting for bus idle and generating a START condition. The Master transmits the 7-bit slave address with the Read/Write bit set to 0 (Write). Upon receiving the address acknowledgment (ADDR flag set and subsequently cleared), the Master transmits the target 8-bit internal register address. The sequence pauses until the Byte Transfer Finished (BTF) flag is asserted, guaranteeing the slave's internal address pointer is properly aligned.
+    	\item \textbf{Direction Reversal (Repeated START Phase):} To transition from writing the register address to reading the data without relinquishing control of the bus, the Master generates a Repeated START condition. The Master then re-transmits the slave address, this time with the Read/Write bit set to 1 (Read).
+    	\item \textbf{Data Reception and Termination (Read Phase):} The data extraction logic branches based on the requested payload size to comply with STM32 hardware requirements:
+%==================================================================
+    	\begin{itemize}
+        	\item \textbf{Single-Byte Read:} When receiving a single byte, the Master must immediately disable acknowledgments (NACK) and generate a STOP condition directly after clearing the ADDR flag, prior to reading the Data Register \texttt{(I2C1\_DR)}. This ensures the slave does not attempt to transmit a second byte.
+        	\item \textbf{Multi-Byte Read:} For payloads larger than one byte, the Master responds with an ACK for all incoming bytes except the final one. During the reception of the $N-1$ byte, the Master preemptively sends a NACK and triggers the STOP condition. The incoming bytes are sequentially buffered into the provided memory array as the Receive Buffer Not Empty (RxNE) flag is triggered.
+    	\end{itemize}
+	\end{enumerate}
+\newpage
+%==================================================================
 
-\section{Software Implementation}
-\subsection{Library Code}
+%==================================================================
+\subsection{Software Implementation}
+% \section{Software Implementation}
+\subsubsection{Library Code}
+% \subsection{Library Code}
 \begin{lstlisting}[style=MyCStyle, numbers=none,caption={mcu\_i2c.h}]
 #ifndef MCU_I2C_H_
 #define MCU_I2C_H_
+
 typedef enum {
 	I2C_StandardMode = 0U,
 	I2C_FastMode = 1U
@@ -57,7 +70,7 @@ typedef enum {
 typedef struct
 {
 	I2C_Mode mode;
-	unsigned int clock;
+	unsigned int clock; 
 	unsigned char address;
 }I2C_Config;
 void I2C_Init(I2C_Config *tmp);
@@ -72,6 +85,9 @@ unsigned char Master_Receive(unsigned char address_slave, unsigned char address_
 #include "mcu_I2C.h"
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
+
+
+
 // I2C1_CR1
 #define ENABLE_I2C1 SET_BITS(I2C1_CR1, 0);
 #define DISABLE_I2C1 CLR_BITS(I2C1_CR1, 0);
@@ -79,23 +95,33 @@ unsigned char Master_Receive(unsigned char address_slave, unsigned char address_
 #define SEND_STOP SET_BITS(I2C1_CR1, 9);
 #define SEND_ACK SET_BITS(I2C1_CR1, 10);
 #define SEND_NACK CLR_BITS(I2C1_CR1, 10);
+
 // I2C1_SR1
 #define GENERATED_START (1 == GET_BIT(I2C1_SR1, 0))
+
 #define ADDR (GET_BIT(I2C1_SR1, 1))
-#define BYTE_DONE (1 == GET_BIT(I2C1_SR1, 2))
-#define Slave_Saw_STOP (GET_BIT(I2C1_SR1, 4))
-#define RxNE (1 == GET_BIT(I2C1_SR1, 6))
-#define TxE (1 == GET_BIT(I2C1_SR1, 7))
+
+#define BYTE_DONE (1 == GET_BIT(I2C1_SR1, 2)) 
+
+#define Slave_Saw_STOP (GET_BIT(I2C1_SR1, 4)) 
+
+#define RxNE (1 == GET_BIT(I2C1_SR1, 6)) 
+
+#define TxE (1 == GET_BIT(I2C1_SR1, 7)) 
+
 #define ACK (0 == GET_BIT(I2C1_SR1, 10))
+
 #define NACK (1 == GET_BIT(I2C1_SR1, 10))
 
-#define DATA I2C1_DR 
+#define DATA I2C1_DR // 8 byte
 
+// I2C1_SR2
 #define BUSY (1 == GET_BIT(I2C1_SR2, 1))
 #define SLAVE_MODE (0 == GET_BIT(I2C1_SR2, 0))
 #define MASTER_MODE (1 == GET_BIT(I2C1_SR2, 0))
 #define TRA (GET_BIT(I2C1_SR2, 2))
 
+// I2C1_CCR
 #define SET_I2C_STANDARD_MODE (CLR_BITS(I2C1_CCR, 15))
 #define SET_I2C_FAST_MODE SET_BITS(I2C1_CCR, 15);
 #define STANDARD_MODE (0 == GET_BIT(I2C1_CCR, 15))
@@ -103,47 +129,45 @@ unsigned char Master_Receive(unsigned char address_slave, unsigned char address_
 #define DUTY (1 == GET_BIT(I2C1_CCR, 14)) 
 #define ENABLE_DUTY_CYCLE_16_9 (SET_BITS(I2C1_CCR, 14))
 #define ENABLE_DUTY_CYCLE_2_1 (CLR_BITS(I2C1_CCR, 14))
-#define CCR_Value(DATA) (I2C1_CCR |= ((DATA)<<0))
-#define FPCLK1 8000000
-#define F_SM 200000
-#define F_FM 400000
+#define CCR_Value(DATA) (I2C1_CCR |= ((DATA)<<0)) 
+#define FPCLK1 8000000 
+#define F_SM 200000 
+#define F_FM 400000 
 #define RISE_TIME_SCL_SMODE (float)(1/1000000) 
-#define FALL_TIME_SCL_SMODE (float)(3/10000000)
+#define FALL_TIME_SCL_SMODE (float)(3/10000000) 
+
 #define RISE_TIME_SCL_FMODE (float)(3/10000000) 
-#define FALL_TIME_SCL_FMODE (float)(3/10000000)
+#define FALL_TIME_SCL_FMODE (float)(3/10000000) 
+
 #define TRISE_SM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_SMODE)/(1/FREQUENCY))+1))
+
 #define TRISE_FM(FREQUENCY) (I2C1_TRISE = (int)(((RISE_TIME_SCL_FMODE)/(1/FREQUENCY))+1))
+
 #define ADDMODE_7bit CLR_BITS(I2C1_OAR1, 15)
 #define ADDMODE_10bit SET_BITS(I2C1_OAR1, 15)
+
 #define ADDRESS_7bit(addresss)  (I2C1_OAR1 |= ((addresss) << 1))
 #define ADDRESS_10bit(addresss) (I2C1_OAR1 |= ((addresss) << 0))
+
 #define ADDMODE (GET_BIT(I2C1_OAR1, 15))
 
-typedef struct
-{
-	I2C_Mode mode;
-	unsigned int clock;
-	unsigned char address;
-	unsigned char duty;
-	}I2C_Config1;
+
 void I2C1_Init(I2C_Config *tmp)
 {
 	unsigned long long freq = (tmp->clock)*1000000;
-	SET_BITS(RCC_APB1ENR, 3,21);
+	SET_BIT(RCC_APB2ENR, 3);
+	SET_BITS(RCC_APB1ENR, 21);
 	DISABLE_I2C1;
 	I2C1_CR2 |= (tmp->clock << 0); 
+
 	if(I2C_FastMode == tmp->mode) {SET_I2C_FAST_MODE;}
+
 	else {SET_I2C_STANDARD_MODE;}
+
 	if(FAST_MODE)
 	{
-	if(!DUTY) 	
-    {
-        CCR_Value(FPCLK1/(3*F_FM));
-    }
-	else 
-    {
-        CCR_Value(FPCLK1/(25*F_FM));
-    }
+	if(!DUTY) 	{CCR_Value(FPCLK1/(3*F_FM));}
+	else {CCR_Value(FPCLK1/(25*F_FM));}
 	TRISE_FM(freq);
 	}
 	else
@@ -151,59 +175,77 @@ void I2C1_Init(I2C_Config *tmp)
 		CCR_Value(FPCLK1/(2*F_SM));
 		TRISE_SM(freq);
 	}
-    if(0x0 != tmp->address)
-    {
+
+if(0x0 != tmp->address) // Slave
+{
 	CLR_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
 	SET_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
 	if(0 == ADDMODE) {ADDRESS_7bit(tmp->address);}
 	else {ADDRESS_10bit(tmp->address);}
 }
-    else
-    {
+else // Master
+{
 	CLR_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
 	SET_BITS(GPIOB_CRL, 24,25,26,27,28,29,30,31);
-    }
-    ENABLE_I2C1;
+}
+
+ENABLE_I2C1;
 }
 unsigned char Master_Transmit(unsigned char address_slave, unsigned char adr_reg, unsigned char data)
 {
 	while(BUSY) {;}
 	if(!BUSY)
 	SEND_START;
+
 	while(!GENERATED_START) ;
-	//while(!TxE);
+
 	I2C1_DR = ((address_slave<<1) | 0);
+
 	while(0 == ADDR) ;
-	(void)I2C1_SR1;
-	(void)I2C1_SR2;
+	(void)I2C1_SR1; // doc SR1 de clear bit ADDR
+	(void)I2C1_SR2; // doc SR2 de clear bit ADDR
+
 	I2C1_DR = adr_reg;
 	while(!BYTE_DONE);
-	(void)I2C1_SR1;
+	(void)I2C1_SR1; // clear bit BTF
 	while(!TxE); I2C1_DR = data;
+
 	while(!BYTE_DONE);
-	(void)I2C1_SR1; 
+	(void)I2C1_SR1; // clear bit BTF
 	SEND_STOP;
+
 	return 0;
 }
+
 unsigned char Master_Receive(unsigned char address_slave, unsigned char address_register, unsigned char *read_buffer, unsigned int size)
 {
-	unsigned char new_address = ((address_slave<<1)|0);
-	while(BUSY) {;}
+	unsigned char new_address = ((address_slave<<1)|0);  
+
+	while(BUSY) {;} 
 	if(!BUSY) 
 	SEND_START; 
+
 	while(!GENERATED_START) ;
+
 	I2C1_DR = new_address; 
-   while(0 == ADDR);
+    while(0 == ADDR);
 	new_address |= (1<<0); 
 	(void)I2C1_SR1; 
 	(void)I2C1_SR2; 
+
 	while(!TxE); I2C1_DR = address_register;
+
 	while(!BYTE_DONE);
-	(void)I2C1_SR1; 
-		SEND_START;
+	(void)I2C1_SR1; // clear bit BTF
+
+
+		SEND_START; 
 		while(!GENERATED_START);
+
 		I2C1_DR = new_address; 
+
 		while(0 == ADDR); 
+
 if(1 == size)
 {       SEND_NACK;(void)I2C1_SR1; (void)I2C1_SR2;SEND_STOP;
 		while(!BYTE_DONE);
@@ -221,18 +263,19 @@ else
 			SEND_NACK;
 			SEND_STOP;
 		}
-		while(!RxNE);
+		while(!RxNE); 
 		read_buffer[i] = I2C1_DR;
 	}
 }
 	return 0;
 }
-
 \end{lstlisting}
 
 %==================================================================
-\subsection{Explanation}
-\subsubsection{Overview of I2C library architecture}
+\subsubsection{Explanation}
+% \subsection{Explanation}
+\paragraph{Overview of I2C library architecture}
+% \subsubsection{Overview of I2C library architecture}
 The I2C communication library is designed to directly manipulate the registers of the STM32F103 microcontroller, optimizing execution time and saving memory. The library is divided into two parts:
 \begin{itemize}
 	\item[-] Header File (mcu\_I2C.h): Defines data types, configuration structures (structs), and declarations of communication functions (APIs).
@@ -240,7 +283,7 @@ The I2C communication library is designed to directly manipulate the registers o
 \end{itemize}
 
 %==================================================================
-\subsection{Explanation of the Header File (\texttt{mcu\_I2C.h})}
+\subsubsection{Explanation of the Header File (\texttt{mcu\_I2C.h})}
 This section defines data types to facilitate user interaction with the library:
 \begin{itemize}
 	\item [-] I2C\_Mode and I2C\_Role: These enumeration types help select the I2C operating speed (Standard Mode - 100kHz or Fast Mode - 400kHz) and the microcontroller's role (Master or Slave).
@@ -249,9 +292,8 @@ This section defines data types to facilitate user interaction with the library:
 \end{itemize}
 
 %==================================================================
-\subsection{Explanation of the Source File (\texttt{mcu\_I2C.c})}
-
-\subsubsection{Macro groups define bit operations}
+\subsubsection{Explanation of the Source File (\texttt{mcu\_I2C.c})}
+\paragraph{Macro groups define bit operations}\mbox{}\\[0.44cm]
 The library uses a macro system to increase code clarity instead of directly manipulating complex hexadecimal/binary numbers.
 \begin{itemize}
 	\item [-] Control Group (\texttt{CR1, CR2}): Macros such as \texttt{ENABLE\_I2C1, SEND\_START, SEND\_STOP, SEND\_ACK} set/clear the corresponding bits in Control Register 1 to instruct the I2C hardware (generating Start, Stop signals, and ACK/NACK responses).
@@ -259,8 +301,7 @@ The library uses a macro system to increase code clarity instead of directly man
 	\item [-] Clock Configuration Group (\texttt{CCR, TRISE}): Manages mode (Standard/Fast), duty cycle, and calculates the rising edge time of the clock.
 \end{itemize}
 
-\subsubsection{Initialization Function (\texttt{I2C1\_Init})}
-
+\paragraph{Initialization Function (\texttt{I2C1\_Init})}\mbox{}\\[0.44cm]
 This function is responsible for providing the clock signal and setting the basic hardware parameters for the I2C1 module:
 \begin{itemize}
 	\item [-] Clocking: Turn on the clock for I2C1 via the RCC\_APB1ENR register.
@@ -270,7 +311,7 @@ This function is responsible for providing the clock signal and setting the basi
 	\item [-] Activation: Re-enable the I2C module via the \texttt{ENABLE\_I2C1} command.
 \end{itemize}
 %==================================================================
-\subsubsection{Data Transmission Function (\texttt{Master\_Transmit})}
+\paragraph{Data Transmission Function (\texttt{Master\_Transmit})}\mbox{}\\[0.44cm]
 This function performs the process of writing 1 byte of data from the Master to a specific Slave register according to the I2C standard:
 \begin{itemize}
 	\item [-] Checks the bus for freeness (BUSY).
@@ -281,7 +322,7 @@ This function performs the process of writing 1 byte of data from the Master to 
 	\item [-] Waits for the hardware to signal the completion of byte transmission (BYTE\_DONE), then sends a stop signal (SEND\_STOP).
 \end{itemize}
 %==================================================================
-\subsubsection{Data Reception Function (\texttt{Master\_Receive})}
+\paragraph{Data Reception Function (\texttt{Master\_Receive})}
 \begin{itemize}
 	\item [-] Register Address Writing: Similar to the Transmit process, the Master sends a START signal, sends the Slave address (Write mode), and then sends the address of the register to be read (\texttt{address\_register}).
 	\item [-] Repeated Start (Read Mode Switching): The Master sends a START signal a second time, then sends the Slave address again but with the Read bit (bit 0 = 1).

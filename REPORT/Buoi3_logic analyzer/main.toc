@@ -1,20 +1,32 @@
 \babel@toc {english}{}\relax 
-\contentsline {section}{\numberline {1}Overview of the I2C Protocol}{3}{section.1}%
-\contentsline {subsection}{\numberline {1.1}Introduction}{3}{subsection.1.1}%
-\contentsline {subsection}{\numberline {1.2}General Configuration}{3}{subsection.1.2}%
-\contentsline {subsection}{\numberline {1.3}I2C Registers Configuration}{3}{subsection.1.3}%
-\contentsline {subsubsection}{\numberline {1.3.1}Initialization}{3}{subsubsection.1.3.1}%
-\contentsline {subsubsection}{\numberline {1.3.2}Reading data from the slave}{4}{subsubsection.1.3.2}%
-\contentsline {section}{\numberline {2}Software Implementation}{5}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Library Code}{5}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}Explanation}{9}{subsection.2.2}%
-\contentsline {subsubsection}{\numberline {2.2.1}Overview of I2C library architecture}{9}{subsubsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.3}Explanation of the Header File (\texttt {mcu\_I2C.h})}{9}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Explanation of the Source File (\texttt {mcu\_I2C.c})}{10}{subsection.2.4}%
-\contentsline {subsubsection}{\numberline {2.4.1}Macro groups define bit operations}{10}{subsubsection.2.4.1}%
-\contentsline {subsubsection}{\numberline {2.4.2}Initialization Function (\texttt {I2C1\_Init})}{10}{subsubsection.2.4.2}%
-\contentsline {subsubsection}{\numberline {2.4.3}Data Transmission Function (\texttt {Master\_Transmit})}{11}{subsubsection.2.4.3}%
-\contentsline {subsubsection}{\numberline {2.4.4}Data Reception Function (\texttt {Master\_Receive})}{11}{subsubsection.2.4.4}%
-\contentsline {section}{\numberline {3}MPU6050: Accelerometer and Gyroscope Sensor}{12}{section.3}%
-\contentsline {subsection}{\numberline {3.1}Introduction}{12}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Code}{14}{subsection.3.2}%
+\contentsline {section}{\numberline {1}I2C Protocol}{4}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Overview}{4}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.1}Introduction}{4}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.2}General Configuration}{4}{subsubsection.1.1.2}%
+\contentsline {subsubsection}{\numberline {1.1.3}I2C Registers Configuration}{5}{subsubsection.1.1.3}%
+\contentsline {paragraph}{Initialization}{5}{paragraph*.1}%
+\contentsline {paragraph}{I2C Registers Configuration}{5}{paragraph*.2}%
+\contentsline {paragraph}{Reading data from the slave}{5}{paragraph*.3}%
+\contentsline {subsection}{\numberline {1.2}Software Implementation}{7}{subsection.1.2}%
+\contentsline {subsubsection}{\numberline {1.2.1}Library Code}{7}{subsubsection.1.2.1}%
+\contentsline {subsubsection}{\numberline {1.2.2}Explanation}{12}{subsubsection.1.2.2}%
+\contentsline {paragraph}{Overview of I2C library architecture}{12}{paragraph*.4}%
+\contentsline {subsubsection}{\numberline {1.2.3}Explanation of the Header File (\texttt {mcu\_I2C.h})}{12}{subsubsection.1.2.3}%
+\contentsline {subsubsection}{\numberline {1.2.4}Explanation of the Source File (\texttt {mcu\_I2C.c})}{12}{subsubsection.1.2.4}%
+\contentsline {paragraph}{Macro groups define bit operations}{12}{paragraph*.5}%
+\contentsline {paragraph}{Initialization Function (\texttt {I2C1\_Init})}{13}{paragraph*.6}%
+\contentsline {paragraph}{Data Transmission Function (\texttt {Master\_Transmit})}{13}{paragraph*.7}%
+\contentsline {paragraph}{Data Reception Function (\texttt {Master\_Receive})}{14}{paragraph*.8}%
+\contentsline {section}{\numberline {2}MPU6050: Accelerometer and Gyroscope Sensor}{15}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Introduction}{15}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Code}{17}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Explanation}{20}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Overview of the main program}{20}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}Initialize and configure MPU6050 (\texttt {MPU6050\_Init})}{20}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}Configure SysTick timer}{21}{subsubsection.2.3.3}%
+\contentsline {subsubsection}{\numberline {2.3.4}Data Collection and Processing (Main Loop)}{21}{subsubsection.2.3.4}%
+\contentsline {section}{\numberline {3}Results and Analysis of I2C Communication via Logic Analyzer}{23}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Analysis using Logic Analyzer}{24}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}System Overview}{24}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Detailed Initialization Breakdown}{25}{subsubsection.3.1.2}%
+\contentsline {section}{\numberline {4}Debugger Analysis of I2C Communication}{26}{section.4}%

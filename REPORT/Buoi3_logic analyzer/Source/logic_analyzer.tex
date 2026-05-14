@@ -1,0 +1,57 @@
+% \section{I2C Communication Analysis via Logic Analyzer}
+\section{Results and Analysis of I2C Communication via Logic Analyzer}
+
+To verify the timing and accuracy of the program, the physical signals on the SDA (Data) and SCL (Clock) lines were measured using a Logic Analyzer. The two captured waveforms illustrate the complete I2C communication lifecycle between the STM32 microcontroller (Master) and the MPU6050 sensor (Slave), progressing from a macro-level system overview to a micro-level protocol analysis.
+\begin{figure}[H]
+    \centering
+    % Hình a:
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+            \fbox{\includegraphics[width=0.8\textwidth]{Image/Logic_1.png}}
+        \caption{}
+        \label{}
+    \end{subfigure}
+    \\
+    % Hình b:
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+            \fbox{\includegraphics[width=0.8\textwidth]{Image/Logic_2.png}}
+        \caption{}
+        \label{}
+    \end{subfigure}
+    \hfill
+    
+\end{figure}
+%==================================================================
+\subsection{Analysis using Logic Analyzer}
+\subsubsection{System Overview}
+The first image displays a broader timeline (in seconds), capturing the overall I2C communication pattern. The signals do not occur continuously but rather in discrete bursts (edges). Based on the number of bytes transmitted per burst, the operation can be divided into two distinct phases:
+
+\begin{itemize}
+    \item \textbf{The Initial Burst (15 bytes):} Occurring at approximately the 5-second mark, this single burst represents the initial configuration phase.
+    \item \textbf{The Subsequent Bursts (17 bytes/50ms):} Following the initialization, the communication enters an infinite loop governed by the SysTick timer. Every 50ms, a transaction occurs to read the sensor data. A complete I2C multi-byte read sequence, as shown in the analyzer, consists of the following fundamental protocol elements:
+    \begin{itemize}
+        \item \textbf{Start Bit (S):} The Master pulls the SDA line low while SCL remains high to initiate the transaction.
+        \item \textbf{Slave Address + Write (1 byte):} The Master sends the MPU6050 address (\texttt{0x68}) shifted left by 1, with the LSB set to 0 (Write). The Slave acknowledges this with an \textbf{ACK} bit (pulling SDA low).
+        \item \textbf{Register Address (1 byte):} The Master specifies the starting target register (\texttt{0x3B} for \texttt{ACCEL\_XOUT\_H}) and receives another \textbf{ACK}.
+        \item \textbf{Repeated Start Bit (Sr):} Instead of stopping, the Master issues a Repeated Start condition to change the data direction without releasing the bus.
+        \item \textbf{Slave Address + Read (1 byte):} The Master sends the device address again, but with the LSB set to 1 (Read mode), receiving an \textbf{ACK} from the Slave.
+        \item \textbf{Data Reading \& NACK (14 bytes):} The Slave assumes control of the SDA line and transmits the raw data. For the first 13 bytes, the Master responds with an \textbf{ACK} to request the next byte. However, after receiving the 14th (final) byte, the Master explicitly generates a \textbf{NACK} (Not Acknowledge - leaving SDA high) to signal the Slave to stop transmitting.
+        \item \textbf{Stop Bit (P):} The Master releases the SDA line (transitions from low to high) while SCL is high, terminating the communication sequence.
+    \end{itemize}
+    \textit{Total payload:} 1 (Address W) + 1 (Register) + 1 (Address R) + 14 (Data) = 17 bytes.
+\end{itemize}
+
+\subsubsection{Detailed Initialization Breakdown}
+By zooming in on the very first burst from the overview image, Image 1 reveals the detailed byte-level data. The logic analyzer successfully decoded this burst into 5 distinct Write (W) commands. In the I2C protocol, each of these write commands follows a strict structural flow: 
+\textbf{[Start] $\rightarrow$ [Slave Address + W] $\rightarrow$ [ACK] $\rightarrow$ [Register Address] $\rightarrow$ [ACK] $\rightarrow$ [Data] $\rightarrow$ [ACK] $\rightarrow$ [Stop]}.
+
+This perfectly matches the C source code of the \texttt{MPU6050\_Init()} function:
+\begin{enumerate}
+    \item \texttt{W[0x68] 0x6B 0x00}: Writes to the Power Management 1 register to wake up the sensor (3 bytes).
+    \item \texttt{W[0x68] 0x19 0x07}: Writes to the Sample Rate Divider register (3 bytes).
+    \item \texttt{W[0x68] 0x1A 0x00}: Disables the Digital Low Pass Filter (DLPF) (3 bytes).
+    \item \texttt{W[0x68] 0x1B 0x18}: Configures the Gyroscope full-scale range to $\pm 2000^\circ/s$ (3 bytes).
+    \item \texttt{W[0x68] 0x1C 0x08}: Configures the Accelerometer full-scale range to $\pm 4g$ (3 bytes).
+\end{enumerate}
+\textit{Total:} $5 \times 3 = 15$ bytes.
