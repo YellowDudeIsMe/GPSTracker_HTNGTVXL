@@ -34,6 +34,8 @@ typedef struct {
 
 void UART_Init(UART_Config *tmp);
 
+void UART_Interrupt_Config(UART_Config *tmp);
+
 void UART_Transmit_Byte(UART_Config *tmp, unsigned char data);
 unsigned char UART_Receive_Byte(UART_Config *tmp);
 
