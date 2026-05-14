@@ -1,0 +1,231 @@
+\section{Prototype}
+\subsection{Hardware Design}
+%==================================================================
+\begin{enumerate}[label=\alph*.]
+
+    %==============================================================
+    \item Microcontroller: Using STM32F103C8T6 Microcontroller: A powerful microcontroller with multiple interface support: 
+
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.8\textwidth]{Image/Prototype/stm32_interface.png}
+    \caption{STM32F103C8T6 Microcontroller Interfaces.}
+    \label{fig:stm32_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+   
+        \item [\ding{227}] \textit{Detailed Configuration of STM32F103C8T6 Microcontroller:}
+
+        %==========================================================
+        \begin{itemize}
+        
+            \item Microcontroller: STM32F103C8T6 (ARM Cortex-M3)
+            \item Clock Speed: 72 MHz
+            \item Flash Memory: 64 KB
+            \item SRAM: 20 KB
+            \item GPIO Pins: 37 (for interfacing with sensors and modules)
+            \item Communication Interfaces:
+                \begin{itemize}
+                    \item [\textbullet] UART: 3 (for GPS and SIM modules)
+                    \item [\textbullet] SPI: 2 (for SD card and other peripherals)
+                    \item [\textbullet] I2C: 2 (for accelerometer and other sensors)
+                \end{itemize}
+            \item Power Supply: 3.3V (regulated from a 5V source)
+            \item Timers: 3 (for scheduling tasks and managing time-sensitive operations).
+
+        \end{itemize}
+        %==========================================================
+
+    \end{itemize}
+
+    %==============================================================
+    \item GPS Module: Using QBDS GNSS GP-02 Module Ai-Thinker Breakout: Ensures accurate location tracking. 
+    
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.8\textwidth]{Image/Prototype/gps_interface.png}
+    \caption{QBDS GNSS GP-02 Module Ai-Thinker Breakout Interfaces.}
+    \label{fig:gps_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+
+        \item [\ding{227}] \textit{Specifications:}
+        %==========================================================
+        \begin{itemize}
+
+            \item [\textbullet] Chip: AT6558R
+            \item [\textbullet] Power Supply: 3.3~5VDC
+            \item [\textbullet] Logic voltage level: 3.3/5VDC
+            \item [\textbullet] Satellite Support: GPS / BDS / GNSS
+            \item [\textbullet] Interface: UART up to 26500bps, default 9600bps
+            \item [\textbullet] Positioning Accuracy: < 2m
+            \item [\textbullet] Time Accuracy: < 30ns
+            \item [\textbullet] Speed Accuracy: < 0.1m/s
+            \item [\textbullet] Location Update Rate: 1Hz (Max 5Hz)
+            \item [\textbullet] Power Comsumption: Up to 23mA (BDS / GPS Dual Mode Continuous Operation), Standby: 8uA         
+            \item [\textbullet] Antenna Type Support: GPS Active Antenna.
+            \item [\textbullet] Battery: CR2032
+            \item [\textbullet] Size: $28mm \times 40mm$
+
+        \end{itemize}
+
+        %==========================================================
+
+    \end{itemize}
+    \newpage
+    %==============================================================
+    \item SIM Module: Using MKE-M21 SIM768x Module: Enables communication for sending alerts and location data.
+
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.7\textwidth]{Image/Prototype/sim_interface.png}
+    \caption{MKE-M21 SIM768x Module Interfaces.}
+    \label{fig:sim_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+
+        \item [\ding{227}] \textit{Specifications:}
+        %==========================================================
+        \begin{itemize}
+
+            \item [\textbullet] Model: FS-MCore-A7680C LANS
+            \item [\textbullet] Module type: 4G LTE
+            \item [\textbullet] Power Supply: 5V-12VDC
+            \item [\textbullet] Frequency band: LTE-CAT 1 10Mbps
+            \item [\textbullet] Network protocol: TCP/UDP/MQTT/HTTP
+            \item [\textbullet] Size: $27mm \times 26mm$
+            \item [\textbullet] Logic Level: 3.3V
+            \item [\textbullet] SIM tray type: Nano SIM, push pull
+            \item [\textbullet] Default Baudrate: 115200
+            
+        \end{itemize}
+
+        %==========================================================
+
+    \end{itemize}
+    \newpage
+    %==============================================================
+    \item Accelerometer and Gyroscope Module: MPU6050: Provides accurate motion detection and orientation data.
+
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.4\textwidth]{Image/Prototype/mpu6050_interface.jpg}
+    \caption{MPU6050 Module Interfaces.}
+    \label{fig:mpu6050_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+
+        \item [\ding{227}] \textit{Specifications:}
+        %==========================================================
+        \begin{itemize}
+
+            \item [\textbullet] Type: 6-axis IMU (Inertial Measurement Unit) with 3-axis accelerometer and 3-axis gyroscope
+            \item [\textbullet] Measurement Range: 
+                \begin{itemize}
+                    \item [\textbullet] Accelerometer: ±2g, ±4g, ±8g, ±16g
+                    \item [\textbullet] Gyroscope: ±250, ±500, ±1000, ±2000 degrees per second (dps)
+                \end{itemize}
+            \item [\textbullet] Power Supply: 3-5VDC
+            \item [\textbullet] Communication protocol: I2C (up to 400kHz)
+            \item [\textbullet] ADC resolution: 16-bit
+            \item [\textbullet] Logic Level: 3.3V
+            \item [\textbullet] Size: $20mm \times 15mm$ 
+            
+        \end{itemize}
+
+        %==========================================================
+
+    \end{itemize}
+    \newpage
+    %==============================================================
+    \item SD Card Module: For local data storage, ensuring that critical information is logged even without network connectivity.
+    
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.7\textwidth]{Image/Prototype/sd_interface.jpg}
+    \caption{SD Card Module Interfaces.}
+    \label{fig:sd_card_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+
+        \item [\ding{227}] \textit{Specifications:}
+        %==========================================================
+        \begin{itemize}
+
+            \item [\textbullet] Model: Micro SD Card Adapter Module
+            \item [\textbullet] Power Supply: 5VDC
+            \item [\textbullet] Interface: SPI Protocol
+            \item [\textbullet] Logic Level: 5V
+            \item [\textbullet] Card Type: Micro SDHC Card (up to 32GB)
+            \item [\textbullet] Size: $42mm \times 24mm$
+
+        \end{itemize}
+    \end{itemize}
+    \newpage
+    %==============================================================
+    \item Buzzer: An active-low buzzer is used to provide immediate acoustic alerts in case of accidents or critical events.
+    
+    %==============================================================
+    \begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.5\textwidth]{Image/Prototype/buzzer_interface.png}
+    \caption{Buzzer Module Interfaces.}
+    \label{fig:buzzer_interface}
+    \end{figure}
+
+    %==============================================================
+    \begin{itemize}
+
+        \item [\ding{227}] \textit{Specifications:}
+        %==========================================================
+        \begin{itemize}
+
+            \item [\textbullet] Type: Active Buzzer
+            \item [\textbullet] Power Supply: 3-5VDC
+            \item [\textbullet] Logic Level: 3.3/5VDC
+            \item [\textbullet] Trigger Level: Low Level Trigger
+            \item [\textbullet] Size: $20mm \times 15mm$
+
+        \end{itemize}
+        %==========================================================
+    \end{itemize}
+
+    %==============================================================
+\end{enumerate}
+
+%==================================================================
+\subsection{Connection diagram}
+%==================================================================
+\begin{figure}[H]
+    \centering
+    % Thêm \fbox{} để tạo viền cho ảnh này
+    \includegraphics[width=0.8\textwidth]{Image/Prototype/pinout.png}
+    \caption{Connection Diagram of the Prototype.}
+    \label{fig:connection_diagram}
+\end{figure}
+\newpage
+
+%==================================================================
+\subsection{Software Design}
+%==================================================================

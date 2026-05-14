@@ -20,10 +20,13 @@
 
 
   % % Mục Lục
+  % \pagenumbering{roman}
+
   % \tableofcontents
   % \newpage
   
-  
+  % \pagenumbering{arabic}
+
   % \end{document}  
   % ---------------------------Duy------------------------------
   % Nạp xcolor đầu tiên với các tùy chọn để tránh bị nạp ngầm mất tham số
@@ -118,7 +121,7 @@
 \setlength{\fboxrule}{1pt}   
 \setlength{\fboxsep}{0pt}    
   % -------------------- MATLAB / Code -------------------------
-  % \usepackage{xcolor} % Đã comment để tránh lỗi Option clash do được gọi lại ở dưới
+  \usepackage{xcolor} % Đã comment để tránh lỗi Option clash do được gọi lại ở dưới
   \usepackage{listings}
   \usepackage{fontspec}
   \usepackage[framed, numbered]{matlab-prettifier}
@@ -130,13 +133,17 @@
   \renewcommand{\mlttfamily}{\ttfamily}
 
   \lstdefinestyle{MyMatlab}{
-    style=Matlab-editor,
-    basicstyle=\small\mlttfamily,
-    numbers=left,
-    numberstyle=\scriptsize,
-    breaklines=true,
-    frame=single
-  }
+  style=Matlab-editor,
+  basicstyle=\small\mlttfamily,
+  numbers=left,
+  numberstyle=\scriptsize,
+  breaklines=true,
+  frame=single,
+  % Đảm bảo các chuỗi ký tự được tô màu chính xác
+  stringstyle=\color[RGB]{160,32,240}, % Màu tím chuẩn của MATLAB strings
+  showstringspaces=false, % Loại bỏ ký hiệu khoảng trắng trong chuỗi
+  morestring=[b]" % Hỗ trợ nhận diện ngoặc kép (" ") là chuỗi
+}
 
   % Định nghĩa style cho C
   \lstdefinestyle{MyCStyle}{
@@ -182,6 +189,7 @@
 }
 
   % -------------------- Hyperlinks ----------------------------
+  \usepackage{xurl} % Hỗ trợ tự động xuống dòng các đường link URL dài
   \usepackage{hyperref}
   \usepackage{cleveref}
   \hypersetup{
@@ -197,8 +205,15 @@
   \usepackage{textcomp} % Cần thiết để tránh warning của gensymb
   \usepackage{gensymb}
   \usepackage{pifont}
+
+  % Tự động căn chỉnh và tối ưu hóa khoảng cách chữ, giúp hạn chế lỗi tràn viền (Overfull \hbox)
+  \usepackage{microtype}
 %-------------------------Schematic-----------------------------
   \usepackage[siunitx, american]{circuitikz}
 %------------------------Flow Chart-----------------------------
   \usepackage{tikz}
   \usetikzlibrary{shapes.geometric, arrows}
+
+  % -------------------- Tự động ngắt dòng/chống tràn viền toàn cục ---------------------
+  \setlength{\emergencystretch}{3em}
+  \sloppy

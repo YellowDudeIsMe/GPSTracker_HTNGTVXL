@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.4.24)  12 MAY 2026 17:16
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.4.24)  14 MAY 2026 22:29
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -482,7 +482,12 @@ Package fontspec Info:
 (fontspec)             - 'bold italic' (b/it) with NFSS spec.:
 (fontspec)             <->s*[0.8687846826180011]"Consolas/BI/OT:script=latn;language=dflt;"
 
- (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/xurl/xurl.sty
+Package: xurl 2022/01/09 v 0.10 modify URL breaks
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/url/url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/hyperref/hyperref.sty
 Package: hyperref 2026-01-29 v7.01p Hypertext links for LaTeX
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/kvsetkeys/kvsetkeys.sty
 Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
@@ -532,10 +537,6 @@ Package hyperref Info: Backreferencing OFF on input line 4221.
 Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
 Package hyperref Info: Bookmarks ON on input line 4468.
 \c@Hy@tempcnt=\count351
- (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/url/url.sty
-\Urlmuskip=\muskip18
-Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
-)
 LaTeX Info: Redefining \url on input line 4807.
 \XeTeXLinkMargin=\dimen282
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/bitset/bitset.sty
@@ -590,7 +591,7 @@ Package cleveref Info: `amsthm' support loaded on input line 3026.
 Package cleveref Info: `listings' support loaded on input line 3131.
 )
 ==> First Aid for cleveref.sty applied!
-Package hyperref Info: Option `colorlinks' set `true' on input line 192.
+Package hyperref Info: Option `colorlinks' set `true' on input line 200.
 (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/tcolorbox/tcolorbox.sty
 Package: tcolorbox 2025/11/28 version 6.9.0 text color boxes
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/pgf/frontendlayer/tikz.sty (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/pgf/basiclayer/pgf.sty (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/pgf/utilities/pgfrcs.sty (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/utilities/pgfutil-common.tex
@@ -815,93 +816,118 @@ File: upzd.fd 2001/06/04 font definitions for U/pzd.
 LaTeX Font Info:    Trying to load font information for U+psy on input line 64.
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/psnfss/upsy.fd
 File: upsy.fd 2001/06/04 font definitions for U/psy.
-)) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/circuitikz/circuitikz.sty
+)) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/microtype.sty
+Package: microtype 2026/03/01 v3.2d Micro-typographical refinements (RS)
+\MT@toks=\toks63
+\MT@tempbox=\box88
+\MT@count=\count386
+LaTeX Info: Redefining \noprotrusionifhmode on input line 1084.
+LaTeX Info: Redefining \leftprotrusion on input line 1085.
+\MT@prot@toks=\toks64
+LaTeX Info: Redefining \rightprotrusion on input line 1104.
+LaTeX Info: Redefining \textls on input line 1449.
+\MT@outer@kern=\dimen338
+LaTeX Info: Redefining \microtypecontext on input line 2053.
+LaTeX Info: Redefining \textmicrotypecontext on input line 2070.
+\MT@listname@count=\count387
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/microtype-xetex.def
+File: microtype-xetex.def 2026/03/01 v3.2d Definitions specific to xetex (RS)
+LaTeX Info: Redefining \lsstyle on input line 443.
+LaTeX Info: Redefining \lslig on input line 451.
+\MT@outer@space=\skip87
+)
+Package microtype Info: Loading configuration file microtype.cfg.
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/microtype.cfg
+File: microtype.cfg 2026/03/01 v3.2d microtype main configuration file (RS)
+)
+LaTeX Info: Redefining \microtypesetup on input line 3065.
+) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/circuitikz/circuitikz.sty
 Package: circuitikz 2026/02/04{} The CircuiTikz circuit drawing package version 1.8.5
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarycalc.code.tex
 File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex
 File: pgflibraryarrows.meta.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfarrowinset=\dimen338
-\pgfarrowlength=\dimen339
-\pgfarrowwidth=\dimen340
-\pgfarrowlinewidth=\dimen341
+\pgfarrowinset=\dimen339
+\pgfarrowlength=\dimen340
+\pgfarrowwidth=\dimen341
+\pgfarrowlinewidth=\dimen342
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybending.code.tex
 File: tikzlibrarybending.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfmodulebending.code.tex
 File: pgfmodulebending.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/modules/pgfmodulenonlineartransformations.code.tex
 File: pgfmodulenonlineartransformations.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgftransformnonlinearflatness=\dimen342
+\pgftransformnonlinearflatness=\dimen343
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibrarycurvilinear.code.tex
 File: pgflibrarycurvilinear.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@curvilinear@time@a=\dimen343
-\pgf@curvilinear@length@a=\dimen344
-\pgf@curvilinear@length@b=\dimen345
-\pgf@curvilinear@length@c=\dimen346
-\pgf@curvilinear@length@d=\dimen347
+\pgf@curvilinear@time@a=\dimen344
+\pgf@curvilinear@length@a=\dimen345
+\pgf@curvilinear@length@b=\dimen346
+\pgf@curvilinear@length@c=\dimen347
+\pgf@curvilinear@length@d=\dimen348
 )
-\pgf@arrows@the@rigidity=\dimen348
+\pgf@arrows@the@rigidity=\dimen349
 )) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfpu.code.tex (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex)) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcirc.defines.tex
-\pgf@circ@count@a=\count386
-\pgf@circ@count@b=\count387
-\pgf@circ@count@c=\count388
-\pgf@circ@res@up=\dimen349
-\pgf@circ@res@down=\dimen350
-\pgf@circ@res@zero=\dimen351
-\pgf@circ@res@left=\dimen352
-\pgf@circ@res@right=\dimen353
-\pgf@circ@res@other=\dimen354
-\pgf@circ@res@step=\dimen355
-\pgf@circ@res@temp=\dimen356
-\pgf@circ@Rlen=\dimen357
-\pgf@circ@scaled@Rlen=\dimen358
-\pgfstartlinewidth=\dimen359
+\pgf@circ@count@a=\count388
+\pgf@circ@count@b=\count389
+\pgf@circ@count@c=\count390
+\pgf@circ@res@up=\dimen350
+\pgf@circ@res@down=\dimen351
+\pgf@circ@res@zero=\dimen352
+\pgf@circ@res@left=\dimen353
+\pgf@circ@res@right=\dimen354
+\pgf@circ@res@other=\dimen355
+\pgf@circ@res@step=\dimen356
+\pgf@circ@res@temp=\dimen357
+\pgf@circ@Rlen=\dimen358
+\pgf@circ@scaled@Rlen=\dimen359
+\pgfstartlinewidth=\dimen360
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircutils.tex
-\ctikz@scratchbox=\box88
+\ctikz@scratchbox=\box89
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircpath.tex
-\ctikz@vif@count=\count389
+\ctikz@vif@count=\count391
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircshapes.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircmonopoles.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircbipoles.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcirctripoles.tex
-\pgf@circ@res@count=\count390
+\pgf@circ@res@count=\count392
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircquadpoles.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircmultipoles.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcirclabel.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircvoltage.tex
-\pgfcirc@labelshift=\dimen360
+\pgfcirc@labelshift=\dimen361
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcirccurrent.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/circuitikz/pgfcircflow.tex) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/xstring/xstring.sty (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/xstring/xstring.tex
-\xs_counta=\count391
-\xs_countb=\count392
+\xs_counta=\count393
+\xs_countb=\count394
 )
 Package: xstring 2023/08/22 v1.86 String manipulations (CT)
 ) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/siunitx/siunitx.sty
 Package: siunitx 2026-04-15 v3.5.4 A comprehensive (SI) units package
-\l__siunitx_number_uncert_offset_int=\count393
-\l__siunitx_number_exponent_fixed_int=\count394
-\l__siunitx_number_min_decimal_int=\count395
-\l__siunitx_number_min_integer_int=\count396
-\l__siunitx_number_round_precision_int=\count397
-\l__siunitx_number_lower_threshold_int=\count398
-\l__siunitx_number_upper_threshold_int=\count399
-\l__siunitx_number_group_first_int=\count400
-\l__siunitx_number_group_size_int=\count401
-\l__siunitx_number_group_min_int=\count402
-\l__siunitx_number_group_minimum_int=\count403
-\l__siunitx_compound_count_int=\count404
+\l__siunitx_number_uncert_offset_int=\count395
+\l__siunitx_number_exponent_fixed_int=\count396
+\l__siunitx_number_min_decimal_int=\count397
+\l__siunitx_number_min_integer_int=\count398
+\l__siunitx_number_round_precision_int=\count399
+\l__siunitx_number_lower_threshold_int=\count400
+\l__siunitx_number_upper_threshold_int=\count401
+\l__siunitx_number_group_first_int=\count402
+\l__siunitx_number_group_size_int=\count403
+\l__siunitx_number_group_min_int=\count404
+\l__siunitx_number_group_minimum_int=\count405
+\l__siunitx_compound_count_int=\count406
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/translations/translations.sty
 Package: translations 2022/02/05 v1.12 internationalization of LaTeX2e packages (CN)
 )
-\l__siunitx_table_tmp_box=\box89
-\l__siunitx_table_tmp_dim=\dimen361
-\l__siunitx_table_column_width_dim=\dimen362
-\l__siunitx_table_integer_box=\box90
-\l__siunitx_table_decimal_box=\box91
-\l__siunitx_table_uncert_box=\box92
-\l__siunitx_table_before_box=\box93
-\l__siunitx_table_after_box=\box94
-\l__siunitx_table_before_dim=\dimen363
-\l__siunitx_table_carry_dim=\dimen364
-\l__siunitx_unit_tmp_int=\count405
-\l__siunitx_unit_position_int=\count406
-\l__siunitx_unit_total_int=\count407
-\l__siunitx_sexagesimal_tmp_dim=\dimen365
-\l__siunitx_sexagesimal_marker_box=\box95
-\l__siunitx_sexagesimal_unit_box=\box96
+\l__siunitx_table_tmp_box=\box90
+\l__siunitx_table_tmp_dim=\dimen362
+\l__siunitx_table_column_width_dim=\dimen363
+\l__siunitx_table_integer_box=\box91
+\l__siunitx_table_decimal_box=\box92
+\l__siunitx_table_uncert_box=\box93
+\l__siunitx_table_before_box=\box94
+\l__siunitx_table_after_box=\box95
+\l__siunitx_table_before_dim=\dimen364
+\l__siunitx_table_carry_dim=\dimen365
+\l__siunitx_unit_tmp_int=\count407
+\l__siunitx_unit_position_int=\count408
+\l__siunitx_unit_total_int=\count409
+\l__siunitx_sexagesimal_tmp_dim=\dimen366
+\l__siunitx_sexagesimal_marker_box=\box96
+\l__siunitx_sexagesimal_unit_box=\box97
 )) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.geometric.code.tex
 File: tikzlibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.geometric.code.tex
@@ -910,8 +936,8 @@ File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 File: tikzlibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (d:/TexLive/Data/texlive/2026/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex
 File: pgflibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\arrowsize=\dimen366
-))) (./main.aux)
+\arrowsize=\dimen367
+))) (./main.aux (./Source/Introduction.aux) (./Source/Prototype.aux) (./Source/Test.aux))
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 10.
@@ -984,7 +1010,7 @@ Package pdflscape Info: Auto-detected driver: dvipdfm (xetex) on input line 98.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-\c@lstlisting=\count408
+\c@lstlisting=\count410
 
 Package fontspec Info: 
 (fontspec)             Adjusting the maths setup (use [no-math] to avoid
@@ -1057,26 +1083,104 @@ Package gensymb Info: Using text companion symbols for \degree, \celsius and \pe
 LaTeX Info: Redefining \ohm on input line 10.
 Package gensymb Info: Using \textohm for \ohm on input line 10.
 Package gensymb Info: Using \textmu for \micro on input line 10.
- (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
+LaTeX Info: Redefining \microtypecontext on input line 10.
+Package microtype Info: Applying patch `item' on input line 10.
+Package microtype Info: Applying patch `toc' on input line 10.
+Package microtype Info: Applying patch `eqnum' on input line 10.
+Package microtype Info: Applying patch `footnote' on input line 10.
+Package microtype Info: Applying patch `verbatim' on input line 10.
+LaTeX Info: Redefining \microtypesetup on input line 10.
+Package microtype Info: Character protrusion enabled (level 2).
+Package microtype Info: Using default protrusion set `alltext'.
+Package microtype Info: No adjustment of tracking.
+Package microtype Info: No adjustment of spacing.
+Package microtype Info: No adjustment of kerning.
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/mt-LatinModernRoman.cfg
+File: mt-LatinModernRoman.cfg 2026/02/26 v1.2 microtype config. file: Latin Modern Roman (RS)
+) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
 Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 10.
- (./main.toc
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf>
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf, page 1>
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf, page 1>
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf, page 1>
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf, page 1>
+File: Image/Bìa.pdf Graphic file (type pdf)
+<use Image/Bìa.pdf, page 1>
+ [1
+
+
+] (./main.toc
 Package cleveref Info: loaded `english' language definitions on input line 1.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 4.
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/mt-msa.cfg
+File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 4.
+ (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/mt-msb.cfg
+File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
+) (d:/TexLive/Data/texlive/2026/texmf-dist/tex/latex/microtype/mt-cmr.cfg
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `lmr' (encoding: TS1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
 )
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
- [1
-
-]
+ [2]
 \openout2 = `Source/Introduction.aux'.
 
- (./Source/Introduction.tex) [2
+ (./Source/Introduction.tex) [3
+
+]
+\openout2 = `Source/Prototype.aux'.
+
+ (./Source/Prototype.tex
+File: Image/Prototype/stm32_interface.png Graphic file (type bmp)
+<Image/Prototype/stm32_interface.png>
+File: Image/Prototype/gps_interface.png Graphic file (type bmp)
+<Image/Prototype/gps_interface.png>
+ [4
+
+
+
+] [5]
+File: Image/Prototype/sim_interface.png Graphic file (type bmp)
+<Image/Prototype/sim_interface.png>
+ [6]
+File: Image/Prototype/mpu6050_interface.jpg Graphic file (type bmp)
+<Image/Prototype/mpu6050_interface.jpg>
+ [7]
+File: Image/Prototype/sd_interface.jpg Graphic file (type bmp)
+<Image/Prototype/sd_interface.jpg>
+ [8]
+File: Image/Prototype/buzzer_interface.png Graphic file (type bmp)
+<Image/Prototype/buzzer_interface.png>
+File: Image/Prototype/pinout.png Graphic file (type bmp)
+<Image/Prototype/pinout.png>
+ [9] [10]) [11]
+\openout2 = `Source/Test.aux'.
+
+ (./Source/Test.tex) [12
+
+
 
 ] (./main.aux
 Package cleveref Info: loaded `english' language definitions on input line 7.
- (./Source/Introduction.aux))
+ (./Source/Introduction.aux) (./Source/Prototype.aux) (./Source/Test.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-03-20>
@@ -1088,16 +1192,16 @@ Package rerunfilecheck Warning: File `main.out' has changed.
 (rerunfilecheck)                or use package `bookmark'.
 
 Package rerunfilecheck Info: Checksums for `main.out':
-(rerunfilecheck)             Before: D41D8CD98F00B204E9800998ECF8427E;0
-(rerunfilecheck)             After:  9814C2D956916ADB9290ECA4E25C967A;103.
+(rerunfilecheck)             Before: 644ABFA453164FADC267C7F942604039;674
+(rerunfilecheck)             After:  FE0951FAE04689D2605FBAC8192CA4B8;804.
  ) 
 Here is how much of TeX's memory you used:
- 57029 strings out of 467992
- 1399052 string characters out of 5427158
- 2104387 words of memory out of 5000000
- 85336 multiletter control sequences out of 15000+600000
- 629188 words of font info for 57 fonts, out of 8000000 for 9000
+ 59102 strings out of 467992
+ 1439661 string characters out of 5427158
+ 2167165 words of memory out of 5000000
+ 87312 multiletter control sequences out of 15000+600000
+ 634981 words of font info for 82 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 103i,11n,116p,605b,938s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 103i,17n,116p,1136b,1127s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (2 pages).
+Output written on main.pdf (12 pages).

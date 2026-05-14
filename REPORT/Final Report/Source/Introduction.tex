@@ -1,1 +1,8 @@
 \section{Introduction}
+In the context of modern transportation, tracking devices must provide both real-time positioning and immediate accident alerts. Addressing this practical need, our project develops a Real-time Car Tracking Device Using GPS (GPS Tracker) based on the STM32\-F103\-C8T6 microcontroller.
+
+Beyond its practical application, this project is driven by a rigorous academic objective: mastering bare-metal programming. Rather than relying on high-level hardware abstraction libraries like HAL or the Standard Peripheral Library, we built the system entirely from scratch. By intervening directly at the ARM Cortex-M3 register level, we optimized resource management, handled complex interrupts, and deepened our understanding of embedded software design.
+
+To process multiple data streams simultaneously, we developed custom, register-level drivers tailored to specific hardware protocols. The UART protocol interfaces with the GPS and SIM modules, making it ideal for handling their asynchronous telecommunication data. For continuous local data logging, the SPI protocol connects an SD card module, utilizing its high-speed, synchronous transmission capabilities to prevent data bottlenecks. The I2C bus integrates an MPU6050 accelerometer, allowing efficient register configuration to detect collisions or abnormal movements. Additionally, a direct GPIO interface controls an active-low Buzzer to trigger immediate acoustic warnings.
+
+Ultimately, this project achieves a dual objective. It delivers a robust, multi-threaded GPS Tracker while demonstrating our fundamental engineering proficiency through the manual development of bit-manipulation macros and low-level peripheral drivers.
