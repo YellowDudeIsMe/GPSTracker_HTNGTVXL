@@ -1,5 +1,5 @@
 \section{Code}
-\subsection{Macro Files}
+\subsection{Library Files}
 
 % @Nguyễn Quang Thắng vào nhánh module_sd
 % -Inc: module_sd, spi, registers, macros
@@ -7,11 +7,10 @@
 %.h chứa nguyên mẫu hàm .c chứa định nghĩa hàm / 
 %-----------------------------------------------------------------
 The reason why we split the files into \texttt{.c} file and \texttt{.h} file is an optimal method for improving system performance. The header file (.h) contains macro definitions,
-data structures, and function prototypes, while the source file (.c) implements the SPI
-functionalities.
+data structures, and function prototypes, while the source file (.c) implements the various functionalities.
 
-\subsubsection{Macro File For SPI Configuration}
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration \texttt{.h} file.}]
+\subsubsection{Library File For SPI Configuration}
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Library File For SPI Configuration \texttt{.h} file.}]
 #ifndef STM32F103C8T6_SPI_H
 #define STM32F103C8T6_SPI_H
 
@@ -51,7 +50,7 @@ void SPI1_IRQHandler (void);
 #endif
 \end{lstlisting}
 %-----------------------------------------------------------------
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Macro File For SPI Configuration \texttt{.c} file.}]
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={library File For SPI Configuration \texttt{.c} file.}]
 
 #include "stm32f103c8t6_spi.h"
 #include <stm32f103c8t6_registers.h>
@@ -715,8 +714,7 @@ unsigned char SD_WriteSingleBlock(unsigned int dataAddress, unsigned char* dataB
 #endif /* MODULE_SD_H_ */
 \end{lstlisting}
 
-\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Implementation Of SPI1 Configuration And Communica-
-tion Functions For Micro Card Adapter \texttt{.c} file.}]
+\begin{lstlisting}[style=MyCStyle, numbers=none,caption={Implementation Of SPI1 Configuration And Communication Functions For Micro Card Adapter \texttt{.c} file.}]
 
 #include"module_sd.h"
 

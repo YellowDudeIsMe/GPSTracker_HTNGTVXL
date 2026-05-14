@@ -357,12 +357,12 @@ INPUT main.aux
 INPUT ./Source/1_Introduction.aux
 INPUT ./Source/1_Introduction.aux
 INPUT Source/1_Introduction.aux
-INPUT ./Source/2_Sensor Selection & Specification.aux
-INPUT ./Source/2_Sensor Selection & Specification.aux
-INPUT Source/2_Sensor Selection & Specification.aux
-INPUT ./Source/3_System Design & Interfacing.aux
-INPUT ./Source/3_System Design & Interfacing.aux
-INPUT Source/3_System Design & Interfacing.aux
+INPUT ./Source/2_Sensor Selection And Specification.aux
+INPUT ./Source/2_Sensor Selection And Specification.aux
+INPUT Source/2_Sensor Selection And Specification.aux
+INPUT ./Source/3_System Design And Interfacing.aux
+INPUT ./Source/3_System Design And Interfacing.aux
+INPUT Source/3_System Design And Interfacing.aux
 INPUT ./Source/4_SPI Protocol Implementation.aux
 INPUT ./Source/4_SPI Protocol Implementation.aux
 INPUT Source/4_SPI Protocol Implementation.aux
@@ -375,6 +375,15 @@ INPUT Source/6_Code.aux
 INPUT ./Source/7_Result And Discussion.aux
 INPUT ./Source/7_Result And Discussion.aux
 INPUT Source/7_Result And Discussion.aux
+INPUT ./Source1/1_Introduction.aux
+INPUT ./Source1/1_Introduction.aux
+INPUT Source1/1_Introduction.aux
+INPUT ./Source1/2_System Design And Interfacing.aux
+INPUT ./Source1/2_System Design And Interfacing.aux
+INPUT Source1/2_System Design And Interfacing.aux
+INPUT ./Source1/3_Code.aux
+INPUT ./Source1/3_Code.aux
+INPUT Source1/3_Code.aux
 OUTPUT main.aux
 INPUT d:/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape.sty
 INPUT d:/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape.sty
@@ -449,18 +458,18 @@ OUTPUT Source/1_Introduction.aux
 INPUT ./Source/1_Introduction.tex
 INPUT ./Source/1_Introduction.tex
 INPUT Source/1_Introduction.tex
-INPUT ./Source/2_Sensor Selection & Specification.tex
-INPUT ./Source/2_Sensor Selection & Specification.tex
-OUTPUT Source/2_Sensor Selection & Specification.aux
-INPUT ./Source/2_Sensor Selection & Specification.tex
-INPUT ./Source/2_Sensor Selection & Specification.tex
-INPUT Source/2_Sensor Selection & Specification.tex
-INPUT ./Source/3_System Design & Interfacing.tex
-INPUT ./Source/3_System Design & Interfacing.tex
-OUTPUT Source/3_System Design & Interfacing.aux
-INPUT ./Source/3_System Design & Interfacing.tex
-INPUT ./Source/3_System Design & Interfacing.tex
-INPUT Source/3_System Design & Interfacing.tex
+INPUT ./Source/2_Sensor Selection And Specification.tex
+INPUT ./Source/2_Sensor Selection And Specification.tex
+OUTPUT Source/2_Sensor Selection And Specification.aux
+INPUT ./Source/2_Sensor Selection And Specification.tex
+INPUT ./Source/2_Sensor Selection And Specification.tex
+INPUT Source/2_Sensor Selection And Specification.tex
+INPUT ./Source/3_System Design And Interfacing.tex
+INPUT ./Source/3_System Design And Interfacing.tex
+OUTPUT Source/3_System Design And Interfacing.aux
+INPUT ./Source/3_System Design And Interfacing.tex
+INPUT ./Source/3_System Design And Interfacing.tex
+INPUT Source/3_System Design And Interfacing.tex
 INPUT ./Image/Block Diagram.png
 INPUT ./Image/Block Diagram.png
 INPUT ./Image/Block Diagram.png
@@ -494,16 +503,37 @@ OUTPUT Source/7_Result And Discussion.aux
 INPUT ./Source/7_Result And Discussion.tex
 INPUT ./Source/7_Result And Discussion.tex
 INPUT Source/7_Result And Discussion.tex
+INPUT ./Source1/1_Introduction.tex
+INPUT ./Source1/1_Introduction.tex
+OUTPUT Source1/1_Introduction.aux
+INPUT ./Source1/1_Introduction.tex
+INPUT ./Source1/1_Introduction.tex
+INPUT Source1/1_Introduction.tex
+INPUT ./Source1/2_System Design And Interfacing.tex
+INPUT ./Source1/2_System Design And Interfacing.tex
+OUTPUT Source1/2_System Design And Interfacing.aux
+INPUT ./Source1/2_System Design And Interfacing.tex
+INPUT ./Source1/2_System Design And Interfacing.tex
+INPUT Source1/2_System Design And Interfacing.tex
+INPUT ./Image/T2_Block Diagram.png
+INPUT ./Image/T2_Block Diagram.png
+INPUT ./Image/T2_Block Diagram.png
+INPUT ./Source1/3_Code.tex
+INPUT ./Source1/3_Code.tex
+OUTPUT Source1/3_Code.aux
+INPUT ./Source1/3_Code.tex
+INPUT ./Source1/3_Code.tex
+INPUT Source1/3_Code.tex
 INPUT main.aux
 INPUT ./Source/1_Introduction.aux
 INPUT ./Source/1_Introduction.aux
 INPUT Source/1_Introduction.aux
-INPUT ./Source/2_Sensor Selection & Specification.aux
-INPUT ./Source/2_Sensor Selection & Specification.aux
-INPUT Source/2_Sensor Selection & Specification.aux
-INPUT ./Source/3_System Design & Interfacing.aux
-INPUT ./Source/3_System Design & Interfacing.aux
-INPUT Source/3_System Design & Interfacing.aux
+INPUT ./Source/2_Sensor Selection And Specification.aux
+INPUT ./Source/2_Sensor Selection And Specification.aux
+INPUT Source/2_Sensor Selection And Specification.aux
+INPUT ./Source/3_System Design And Interfacing.aux
+INPUT ./Source/3_System Design And Interfacing.aux
+INPUT Source/3_System Design And Interfacing.aux
 INPUT ./Source/4_SPI Protocol Implementation.aux
 INPUT ./Source/4_SPI Protocol Implementation.aux
 INPUT Source/4_SPI Protocol Implementation.aux
@@ -516,5 +546,14 @@ INPUT Source/6_Code.aux
 INPUT ./Source/7_Result And Discussion.aux
 INPUT ./Source/7_Result And Discussion.aux
 INPUT Source/7_Result And Discussion.aux
+INPUT ./Source1/1_Introduction.aux
+INPUT ./Source1/1_Introduction.aux
+INPUT Source1/1_Introduction.aux
+INPUT ./Source1/2_System Design And Interfacing.aux
+INPUT ./Source1/2_System Design And Interfacing.aux
+INPUT Source1/2_System Design And Interfacing.aux
+INPUT ./Source1/3_Code.aux
+INPUT ./Source1/3_Code.aux
+INPUT Source1/3_Code.aux
 INPUT ./main.out
 INPUT ./main.out
