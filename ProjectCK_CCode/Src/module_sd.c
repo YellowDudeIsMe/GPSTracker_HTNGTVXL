@@ -81,6 +81,11 @@ unsigned char SD_Init(void) {
     do
     {
     CS_LOW(); // Bắt đầu giao tiếp
+
+
+
+
+
     res = SD_SendCommand(CMD0, 0, 0x95);
     CS_HIGH(); // Tạm nghỉ
     SPI_Transmit_Receive(0xFF);
