@@ -146,21 +146,3 @@ void UART_Transmit_Buffer_IT(UART_Config *tmp, unsigned char *data, unsigned int
 
 	SET_BIT(USART_CR1(baseAddress), 7);
 }
-
-void USART1_IRQHandler(void) {
-
-}
-
-void USART2_IRQHandler(void) {
-
-}
-
-void USART3_IRQHandler(void) {
-
-}
-
-void _Generic_USART_IRQHandler(unsigned char idx) {
-
-}
-
-
