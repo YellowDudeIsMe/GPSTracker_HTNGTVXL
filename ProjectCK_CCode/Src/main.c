@@ -21,7 +21,7 @@
 
 // 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
 unsigned int current_sector = 67200;
-unsigned int sector_txt = 32896;
+unsigned int sector_txt = 67200;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
 char read_buffer[512];
