@@ -20,7 +20,7 @@
 #include "stm32f103c8t6_registers.h"
 
 // 1. ĐIỀN TỌA ĐỘ SECTOR CỦA BẠN VÀO ĐÂY (Lấy từ phần mềm HxD)
-unsigned int current_sector = 67200;
+unsigned int current_sector = 5;
 unsigned int sector_txt = 67200;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
@@ -30,7 +30,7 @@ char uint2str_buffer[512];
 unsigned char success = 2;
 unsigned char ok = 1;
 unsigned char init_status = 1 ;
-unsigned char read;
+unsigned char read =  1;
 unsigned char result;
 // ==========================================
 // CÁC HÀM TỰ VIẾT (THAY THẾ THƯ VIỆN C CHUẨN)
