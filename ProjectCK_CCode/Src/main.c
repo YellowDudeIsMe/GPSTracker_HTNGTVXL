@@ -22,85 +22,34 @@
 #include "stm32f103c8t6_macros.h"
 #include "util_math.h"
 #include "mcu_I2C.h"
-
-#define MPU6050_ADDR 0x68
-
-void MPU6050_Init(void)
-{
-	Master_Transmit(MPU6050_ADDR, 0x6B, 0x00);
-	Master_Transmit(MPU6050_ADDR, 0x19, 0x07);
-	Master_Transmit(MPU6050_ADDR, 0x1A, 0x00);
-	Master_Transmit(MPU6050_ADDR, 0x1B, 0x18);
-	Master_Transmit(MPU6050_ADDR, 0x1C, 0x08);
-}
-
-void Delay_ms(unsigned long ms)
-{
-    for (unsigned long i = 0; i < ms * 4000; i++)
-    {
-        asm("nop");
-    }
-}
-
-short acc_x, acc_y, acc_z;
-short gyro_x, gyro_y, gyro_z;
-float angle_x, angle_y, angle_z = 0.0f;
-
-long int current_ms = 0;
-long int start_ms, end_ms, dt;
+#include "mcu_stk.h"
+#include "drv_imu.h"
 
 I2C_Config myI2C;
+IMU_DataStruct myIMUData;
+
+extern unsigned char raw_data[14];
+extern short acc_x, acc_y, acc_z;
+extern short gyro_x, gyro_y, gyro_z;
+extern float angle_x, angle_y, angle_z;
+extern float start_ms, end_ms, dt;
+
+extern short gyro_z_offset;
+
+extern unsigned char collisionCnt;
 
 int main(void)
 {
-    unsigned char raw_data[14];
-
-    // SysTick timer
-    RCC_CFGR &= ~(0xF << 0);
-    SET_BIT(STK_CTRL, 0);
-    CLR_BIT(STK_CTRL, 1);
-    CLR_BIT(STK_CTRL, 2);
-    CLR_BIT(STK_CTRL, 16);
-    STK_VAL = 0;
-    STK_LOAD = 999;
-
     myI2C.address = MPU6050_ADDR;
     myI2C.clock = 8;
     myI2C.mode = I2C_StandardMode;
 
-    I2C1_Init(&myI2C);
-    MPU6050_Init();
-    Delay_ms(50);
+    SysTick_Init();
+    I2C_Init(&myI2C);
+    IMU_Init(&myIMUData, &myI2C);
 
     while (1)
     {
-        if (1 == GET_BIT(STK_CTRL, 16))
-        {
-            current_ms++;
-            CLR_BIT(STK_CTRL, 16);
-        }
-
-        if (current_ms - start_ms >= 50) {
-            end_ms = current_ms;
-        	Master_Receive(MPU6050_ADDR, 0x3B, raw_data, 14);
-
-            acc_x  = (raw_data[0] << 8) | raw_data[1];
-            acc_y  = (raw_data[2] << 8) | raw_data[3];
-            acc_z  = (raw_data[4] << 8) | raw_data[5];
-            gyro_x = (raw_data[8] << 8) | raw_data[9];
-            gyro_y = (raw_data[10] << 8) | raw_data[11];
-            gyro_z = (raw_data[12] << 8) | raw_data[13];
-
-            angle_y = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
-            angle_x = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
-
-            angle_z += ((float)gyro_z / 16.4f) * (end_ms - start_ms) / 1000.0;
-
-            start_ms = current_ms;
-        }
-
-
-//        Delay_ms(50);
-
+    	IMU_ReceiveIMUData(&myIMUData, &myI2C);
     }
 }

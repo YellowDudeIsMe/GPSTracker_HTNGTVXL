@@ -77,7 +77,7 @@
 #define ADDMODE (GET_BIT(I2C1_OAR1, 15))
 // Bit ADDMODE kiem tra xem dang o che do 7bit dia chi hay 10bit
 
-void I2C1_Init(I2C_Config *tmp)
+void I2C_Init(I2C_Config *tmp)
 {
 	unsigned long long freq = (tmp->clock)*1000000;
 	SET_BIT(RCC_APB2ENR, 3);
