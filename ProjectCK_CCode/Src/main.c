@@ -16,14 +16,37 @@
  ******************************************************************************
  */
 
-#include <stdint.h>
+//unsigned char address_slave = 0x0000000;
 
-#if !defined(__SOFT_FP__) && defined(__ARM_FP)
-  #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
-#endif
+#include "stm32f103c8t6_registers.h"
+#include "stm32f103c8t6_macros.h"
+#include "util_math.h"
+#include "mcu_I2C.h"
+#include "mcu_stk.h"
+#include "drv_imu.h"
+
+I2C_Config myI2C;
+IMU_DataStruct myIMUData;
+
+extern unsigned char raw_data[14];
+extern short acc_x, acc_y, acc_z;
+extern short gyro_x, gyro_y, gyro_z;
+extern float angle_x, angle_y, angle_z;
+extern float start_ms, end_ms, dt;
 
 int main(void)
 {
-    /* Loop forever */
-	for(;;);
+    myI2C.address = MPU6050_ADDR;
+    myI2C.clock = 8;
+    myI2C.mode = I2C_StandardMode;
+
+
+    I2C_Init(&myI2C);
+    IMU_Init(&myIMUData, &myI2C);
+    SysTick_Init();
+
+    while (1)
+    {
+    	IMU_ReceiveIMUData(&myIMUData, &myI2C);
+    }
 }

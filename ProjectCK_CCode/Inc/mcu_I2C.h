@@ -25,6 +25,7 @@ typedef struct
 	unsigned int clock; // gia tri tan so cua ABP1 (max 36MHz)
 	unsigned char address;
 }I2C_Config;
+void I2C_Bus_Recovery(void);
 void I2C_Init(I2C_Config *tmp);
 unsigned char Master_Transmit(unsigned char address_slave, unsigned char adr_reg, unsigned char data);
 unsigned char Master_Receive(unsigned char address_slave, unsigned char address_register, unsigned char *read_buffer, unsigned int size);

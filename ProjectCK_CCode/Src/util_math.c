@@ -33,7 +33,7 @@ float atan2_deg(float y, float x)
     if (abs_z > 1.0f)
     {
         float inv_z = 1.0f / abs_z;
-        angle_rad = 1.57079632679f - inv_z / (1.0f + 0.28125f * inv_z * inv_z);
+        angle_rad = HALF_PI - inv_z / (1.0f + 0.28125f * inv_z * inv_z);
     }
     else
     {
@@ -50,4 +50,27 @@ float atan2_deg(float y, float x)
         else return angle_deg - 180.0f;
     }
     return angle_deg;
+}
+
+float abs(float x) {
+    return (x < 0.0f) ? -x : x;
+}
+
+float sin(float x) {
+    while (x >  PI) x -= TWO_PI;
+    while (x < -PI) x += TWO_PI;
+
+    if (x > HALF_PI) {
+        x = PI - x;
+    } else if (x < -HALF_PI) {
+        x = -PI - x;
+    }
+
+    float x2 = x * x;
+
+    return x * (1.0f - x2 * (0.166666666f - x2 * 0.008333333f));
+}
+
+float cos(float x) {
+    return sin(x + HALF_PI);
 }
