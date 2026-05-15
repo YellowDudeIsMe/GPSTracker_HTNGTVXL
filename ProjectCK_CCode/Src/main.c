@@ -24,6 +24,9 @@
 #include "mcu_I2C.h"
 #include "mcu_stk.h"
 #include "drv_imu.h"
+#include "mcu_uart.h"
+#include "drv_gps.h"
+#include "cstring_helper.h"
 
 I2C_Config myI2C;
 IMU_DataStruct myIMUData;
@@ -34,19 +37,108 @@ extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
 
+
+GPS_DataStruct myGPSData;
+GPS_DataStruct tmpGPSData;
+UART_Config myUART;
+
+extern UART_IT_Config UART_IT_Tx[3];
+extern UART_IT_Config UART_IT_Rx[3];
+
+extern GPS_NMEASentence sentenceArr[2];
+extern unsigned char NMEABufferArr[2][128];
+extern char bufferLen;
+
+void USART1_IRQHandler(void) {
+	// Assume only receiving data buffer
+	// Assume we only work with USART1
+
+	if (GET_BIT(USART_SR(USART1_BASE), 7) == 1) {
+		UART_IT_Config *my = UART_IT_Tx;
+
+		if (my->data) {
+			if (--(my->len) && *(my->data)++ != my->endIndicator) {
+				// send more bytes
+				USART_DR(USART1_BASE) = *(my->data);
+			} else {
+				my->data = 0x0;
+				CLR_BIT(USART_CR1(USART1_BASE), 7);
+			}
+		}
+	}
+
+	if (GET_BIT(USART_SR(USART1_BASE), 3) == 1 || GET_BIT(USART_SR(USART1_BASE), 5) == 1) {
+		unsigned char incomingChar;
+		UART_IT_Config *my = UART_IT_Rx;
+
+		incomingChar = READ_FIELD(USART_DR(USART1_BASE), 0, 7);
+
+		if (my->data) {
+			// check if buffer exists first
+			*(my->data)++ = incomingChar;
+
+			if (--(my->len) && incomingChar != my->endIndicator) {
+				// get more bytes?
+			} else {
+				// the end of 1 sentence in the message
+				GPS_GetNMEASentence(NMEABufferArr[bufferLen], sentenceArr + bufferLen);
+				if (strcmp(sentenceArr[bufferLen++].type, "GNRMC") == 0) {
+					// the final sentence of the message
+					GPS_UpdateDataFromNMEAMessage(sentenceArr, bufferLen, &tmpGPSData);
+
+					// reset data
+					bufferLen = 0;
+
+					// stop getting more bytes
+					UART_Receive_Buffer_IT(&myUART, NMEABufferArr[bufferLen], 128, '\r');
+				} else {
+					// not the final sentence, so we just keep going
+
+					UART_Receive_Buffer_IT(&myUART, NMEABufferArr[bufferLen], 128, '\r');
+				}
+
+				strset(NMEABufferArr[bufferLen], '\0', 128);
+			}
+		}
+	}
+}
+
 int main(void)
 {
-    myI2C.address = MPU6050_ADDR;
+	myI2C.address = MPU6050_ADDR;
     myI2C.clock = 8;
     myI2C.mode = I2C_StandardMode;
 
+    myUART.baseAddress = USART1_BASE;
+    myUART.flags = UART_DEFAULT;
+    myUART.stopBit = UART_1_0_STOP_BIT;
+    myUART.baudrate = 9600;
 
     I2C_Init(&myI2C);
     IMU_Init(&myIMUData, &myI2C);
     SysTick_Init();
 
-    while (1)
-    {
-    	IMU_ReceiveIMUData(&myIMUData, &myI2C);
-    }
+    UART_Init(&myUART);
+    UART_Interrupt_Config(&myUART);
+    GPS_Init(&myUART);
+
+	while (1) {
+//		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
+
+		myGPSData = tmpGPSData;
+		IMU_ReceiveIMUData(&myIMUData, &myI2C);
+
+		// create a JSON string
+//		strset(JSONstr, '\0', 64);
+//		strset(latitudeStr, '\0', 12);
+//		strset(longitudeStr, '\0', 12);
+//
+//		float2str(myGPSData.space.latitude, myGPSData.space.latitude >= 100.0 ? 6U : 7U, latitudeStr);
+//		float2str(myGPSData.space.longitude, myGPSData.space.longitude >= 100.0 ? 6U : 7U, longitudeStr);
+//
+//		strcat(strcat(strcat(strcat(strcat(JSONstr, "{\"name\":\"STM32\",\"lat\":"), latitudeStr), ",\"lon\":"), longitudeStr), "}\r\n");
+//
+//		UART_Transmit_Buffer(&myUART, JSONstr, 64, '\n');
+
+	}
 }

@@ -7,6 +7,10 @@
 
 #include "mcu_uart.h"
 #include "sim_a7680c.h"
+
+UART_IT_Config UART_IT_Tx[3];
+UART_IT_Config UART_IT_Rx[3];
+
 void UART_Init(UART_Config *tmp) {
 	unsigned int baseAddress = tmp->baseAddress;
 	UART_Flag flags = tmp->flags;
@@ -70,6 +74,27 @@ void UART_Init(UART_Config *tmp) {
 
 	MODIFY_FIELD(USART_BRR(baseAddress), 0, 3, USARTDIV_Fraction);
 	MODIFY_FIELD(USART_BRR(baseAddress), 4, 15, USARTDIV_Mantissa);
+}
+
+void UART_Interrupt_Config(UART_Config *tmp) {
+	unsigned int baseAddress = tmp->baseAddress;
+//	UART_Flag flags = tmp->flags;
+//	UART_StopBit stopBit = tmp->stopBit;
+//	unsigned int baudrate = tmp->baudrate;
+
+	switch (baseAddress) {
+		case USART1_BASE:
+			NVIC_EnableIRQ(USART1);
+			break;
+		case USART2_BASE:
+			NVIC_EnableIRQ(USART2);
+			break;
+		case USART3_BASE:
+			NVIC_EnableIRQ(USART3);
+			break;
+		default:
+			return;
+	}
 }
 
 void UART_Transmit_Byte(UART_Config *tmp, unsigned char data) {
@@ -183,4 +208,44 @@ void UART_Print_String(UART_Config *tmp, char *str) {
         UART_Transmit_Byte(tmp, (unsigned char)*str);
         str++;
     }
+
+void UART_Transmit_Buffer_IT(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator) {
+	// Remember to write the corresponding handler
+
+	unsigned int baseAddress = tmp->baseAddress;
+
+	const unsigned long int baseAddressArr[3] = {USART1_BASE, USART2_BASE, USART3_BASE};
+	char i;
+
+	for (i = 0; i < 3; i++) {
+		if (baseAddress == baseAddressArr[i]) {
+			UART_IT_Tx[i].data = data;
+			UART_IT_Tx[i].len = len;
+			UART_IT_Tx[i].endIndicator = endIndicator;
+
+			// Start the chain reaction
+			USART_DR(baseAddress) = *(UART_IT_Tx[i].data);
+
+			SET_BIT(USART_CR1(baseAddress), 7);
+		}
+	}
+}
+
+void UART_Receive_Buffer_IT(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator) {
+	// Remember to write the corresponding handler
+
+	unsigned int baseAddress = tmp->baseAddress;
+
+	const unsigned long int baseAddressArr[3] = {USART1_BASE, USART2_BASE, USART3_BASE};
+	char i;
+
+	for (i = 0; i < 3; i++) {
+		if (baseAddress == baseAddressArr[i]) {
+			UART_IT_Rx[i].data = buffer;
+			UART_IT_Rx[i].len = len;
+			UART_IT_Rx[i].endIndicator = endIndicator;
+		}
+	}
+
+	SET_BIT(USART_CR1(baseAddress), 5);
 }

@@ -10,6 +10,7 @@
 
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
+#include "nvic.h"
 
 typedef enum {
 	UART_DEFAULT = 0,
@@ -32,7 +33,15 @@ typedef struct {
 	unsigned int baudrate;
 } UART_Config;
 
+typedef struct {
+	unsigned char *data;
+	unsigned char endIndicator;
+	unsigned int len;
+} UART_IT_Config;
+
 void UART_Init(UART_Config *tmp);
+
+void UART_Interrupt_Config(UART_Config *tmp);
 
 void UART_Transmit_Byte(UART_Config *tmp, unsigned char data);
 unsigned char UART_Receive_Byte(UART_Config *tmp);

@@ -62,7 +62,7 @@ typedef enum {
 // INTERRUPT PRIORITY REGISTER
 #define NVIC_IPR    ((volatile unsigned char  *)0xE000E400)
 
-void NVIC__EnableIRQ(IRQ_type IRQ);
+void NVIC_EnableIRQ(IRQ_type IRQ);
 void NVIC_DisableIRQ(IRQ_type IRQ);
 void NVIC_SetPendingIRQ(IRQ_type IRQ);
 unsigned int NVIC__GetPendingIRQ(IRQ_type IRQ);
