@@ -28,6 +28,8 @@
 #include "drv_gps.h"
 #include "cstring_helper.h"
 #include "stm32f103c8t6_spi.h"
+#include "module_sd.h"
+#include "sim_a7680c.h"
 
 // IMU
 I2C_Config myI2C;

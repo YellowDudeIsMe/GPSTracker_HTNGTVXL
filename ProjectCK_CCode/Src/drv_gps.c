@@ -23,10 +23,10 @@ char bufferLen = 0;
 unsigned char* GPS_GetNMEASentence(const unsigned char* NMEAMessageBuffer, GPS_NMEASentence* NMEASentence) {
 	// Assume that the buffer points to $
 	unsigned char *bufferPtr, *endBufferPtr, itemCnt;
-	if (!NMEAMessageBuffer || *NMEAMessageBuffer == "\0") return;
+	if (!NMEAMessageBuffer || *NMEAMessageBuffer == "\0") return 0x0;
 
 	NMEAMessageBuffer = strstr(NMEAMessageBuffer, "$");
-	if (!NMEAMessageBuffer || *NMEAMessageBuffer == "\0") return;
+	if (!NMEAMessageBuffer || *NMEAMessageBuffer == "\0") return 0x0;
 	if (*NMEAMessageBuffer == '\n') NMEAMessageBuffer++;
 	if (*NMEAMessageBuffer == '$') NMEAMessageBuffer++;
 	endBufferPtr = strstr(NMEAMessageBuffer, "\r");
@@ -158,7 +158,7 @@ void GPS_ConvertBuffer2Meta(const unsigned char buffer[3][4], GPS_DataStruct* GP
 }
 
 void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char sentenceCnt, GPS_DataStruct* GPSData) {
-	char timeBuffer[2][16], spaceBuffer[7][16], metaBuffer[3][4];
+	unsigned char timeBuffer[2][16], spaceBuffer[7][16], metaBuffer[3][4];
 	GPS_NMEASentence* NMEASentence;
 
 	strset(timeBuffer, '\0', 2 * 16);
