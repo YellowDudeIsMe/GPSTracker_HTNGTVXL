@@ -14,8 +14,8 @@
 
 float sqrt(float n);
 float atan2_deg(float x, float y);
-inline float abs(float x);
+float abs(float x);
 float sin(float x);
-inline float cos(float x);
+float cos(float x);
 
 #endif /* UTIL_MATH_H_ */

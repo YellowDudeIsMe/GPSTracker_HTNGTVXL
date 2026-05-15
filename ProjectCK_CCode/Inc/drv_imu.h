@@ -40,6 +40,7 @@ typedef struct {
 } IMU_DataStruct;
 
 void IMU_Init(IMU_DataStruct* IMUData, I2C_Config* myI2C);
+char IMU_HasCollision(IMU_DataStruct* imu);
 unsigned char IMU_ReceiveIMUData(IMU_DataStruct* IMUData, I2C_Config* myI2C);
 void IMU_UpdateKinematics(IMU_DataStruct* imu);
 

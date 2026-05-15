@@ -12,10 +12,6 @@ short acc_x, acc_y, acc_z;
 short gyro_x, gyro_y, gyro_z;
 float angle_x = 0.0f, angle_y = 0.0f, angle_z = 0.0f;
 float start_ms, end_ms, dt;
-short gyro_z_offset = 0;
-short total_bias = 0;
-
-unsigned char collisionCnt;
 
 void IMU_Init(IMU_DataStruct* IMUData, I2C_Config* myI2C)
 {
@@ -30,18 +26,6 @@ void IMU_Init(IMU_DataStruct* IMUData, I2C_Config* myI2C)
     {
         asm("nop");
     }
-
-	long int sum = 0;
-	short prev = 0;
-	const long int num_samples = 100;
-
-	for (int i = 0; i < num_samples; i++) {
-			while (IMU_ReceiveIMUData(IMUData, myI2C));
-			sum += (long int)(gyro_z - prev);
-			prev = gyro_z;
-	}
-
-	gyro_z_offset = sum;
 }
 
 unsigned char IMU_ReceiveIMUData(IMU_DataStruct* IMUData, I2C_Config* myI2C) {
@@ -62,21 +46,22 @@ unsigned char IMU_ReceiveIMUData(IMU_DataStruct* IMUData, I2C_Config* myI2C) {
 
         angle_y = atan2_deg((float)acc_x, sqrt((float)acc_y * acc_y + (float)acc_z * acc_z));
         angle_x = atan2_deg((float)acc_y, sqrt((float)acc_x * acc_x + (float)acc_z * acc_z));
-        angle_z += ((float)(gyro_z - gyro_z_offset) / 16.4f) * dt / 1000.0;
-
-        float ax_b = ((float)acc_x / 8192.0f);
-        float ay_b = ((float)acc_y / 8192.0f);
-        float az_b = ((float)acc_z / 8192.0f);
-
-        float acc;
-        acc = ax_b * ax_b + ay_b * ay_b + az_b * az_b;
-
-        if (acc > 36.0f) collisionCnt++;
+        angle_z += ((float)gyro_z / 16.4f) * dt / 1000.0;
 
         IMU_UpdateKinematics(IMUData);
 
         return 0;
     } else return 1;
+}
+
+char IMU_HasCollision(IMU_DataStruct* imu) {
+    float ax_b = ((float)acc_x / 8192.0f);
+    float ay_b = ((float)acc_y / 8192.0f);
+    float az_b = ((float)acc_z / 8192.0f);
+
+    float acc = ax_b * ax_b + ay_b * ay_b + az_b * az_b;
+
+    return acc >= 36.0f;
 }
 
 void IMU_UpdateKinematics(IMU_DataStruct* imu) {
@@ -104,17 +89,17 @@ void IMU_UpdateKinematics(IMU_DataStruct* imu) {
     imu->acceleration.z = ax_b*(-sy)   + ay_b*(sx*cy)            + az_b*(cx*cy);
 
     // 4. Remove Earth's Gravity from the Inertial Z-axis
-    imu->acceleration.z += GRAVITY;
+    imu->acceleration.z -= GRAVITY;
 
     // 5. Update Velocity (v = v + a*dt)
-    imu->velocity.x += imu->acceleration.x * dt;
-    imu->velocity.y += imu->acceleration.y * dt;
-    imu->velocity.z += imu->acceleration.z * dt;
+    imu->velocity.x += imu->acceleration.x * dt / 1000.0;
+    imu->velocity.y += imu->acceleration.y * dt / 1000.0;
+    imu->velocity.z += imu->acceleration.z * dt / 1000.0;
 
     // 6. Update Position (p = p + v*dt)
     // You can also add the + 0.5*a*dt^2 term, but for high sample rates (small dt),
     // it approaches zero so quickly it is often omitted to save CPU cycles.
-    imu->position.x += imu->velocity.x * dt + 0.5f * imu->acceleration.x * dt * dt;
-    imu->position.y += imu->velocity.y * dt + 0.5f * imu->acceleration.y * dt * dt;
-    imu->position.z += imu->velocity.z * dt + 0.5f * imu->acceleration.z * dt * dt;
+    imu->position.x += imu->velocity.x * dt / 1000.0 + 0.5f * imu->acceleration.x * dt / 1000.0 * dt / 1000.0;
+    imu->position.y += imu->velocity.y * dt / 1000.0 + 0.5f * imu->acceleration.y * dt / 1000.0 * dt / 1000.0;
+    imu->position.z += imu->velocity.z * dt / 1000.0 + 0.5f * imu->acceleration.z * dt / 1000.0 * dt / 1000.0;
 }

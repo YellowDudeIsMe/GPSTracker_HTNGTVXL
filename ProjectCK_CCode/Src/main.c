@@ -34,19 +34,16 @@ extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
 
-extern short gyro_z_offset;
-
-extern unsigned char collisionCnt;
-
 int main(void)
 {
     myI2C.address = MPU6050_ADDR;
     myI2C.clock = 8;
     myI2C.mode = I2C_StandardMode;
 
-    SysTick_Init();
+
     I2C_Init(&myI2C);
     IMU_Init(&myIMUData, &myI2C);
+    SysTick_Init();
 
     while (1)
     {

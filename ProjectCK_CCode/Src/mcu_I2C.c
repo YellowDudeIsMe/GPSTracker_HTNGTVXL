@@ -77,9 +77,62 @@
 #define ADDMODE (GET_BIT(I2C1_OAR1, 15))
 // Bit ADDMODE kiem tra xem dang o che do 7bit dia chi hay 10bit
 
+void I2C_Bus_Recovery(void)
+{
+    // Enable GPIOB clock (IOPBEN is bit 3)
+    RCC_APB2ENR |= (1 << 3);
+
+    // 1. Configure PB6 (SCL) and PB7 (SDA) as General Purpose Output Open-Drain (50MHz)
+    // Clear CNF and MODE bits for pins 6 and 7 (bits 24 to 31)
+    GPIOB_CRL &= ~(0xFF << 24);
+    // Set to 0111 (0x7) per pin: General Purpose Output Open-Drain, 50MHz
+    GPIOB_CRL |= (0x77 << 24);
+
+    // Set SDA and SCL high initially using BSRR (Set bits 6 and 7)
+    GPIOB_BSRR = (1 << 6) | (1 << 7);
+
+    // 2. Toggle SCL up to 9 times to clock out the MPU6050
+    for (int i = 0; i < 9; i++) {
+        // SCL High
+        GPIOB_BSRR = (1 << 6);
+        for (volatile int j = 0; j < 1000; j++); // Brief delay
+
+        // If SDA goes high, the MPU6050 has released the bus
+        if (GPIOB_IDR & (1 << 7)) {
+            break;
+        }
+
+        // SCL Low using BSRR reset half (bit 6 + 16 = 22)
+        GPIOB_BSRR = (1 << 22);
+        for (volatile int j = 0; j < 1000; j++); // Brief delay
+    }
+
+    // 3. Generate a manual STOP condition
+    GPIOB_BSRR = (1 << 22); // SCL Low
+    for (volatile int j = 0; j < 1000; j++);
+    GPIOB_BSRR = (1 << 23); // SDA Low (bit 7 + 16 = 23)
+    for (volatile int j = 0; j < 1000; j++);
+    GPIOB_BSRR = (1 << 6); // SCL High
+    for (volatile int j = 0; j < 1000; j++);
+    GPIOB_BSRR = (1 << 7); // SDA High (STOP: SDA low-to-high while SCL is high)
+    for (volatile int j = 0; j < 1000; j++);
+
+    // 4. Reconfigure PB6 and PB7 back to Alternate Function Open-Drain (50MHz)
+    GPIOB_CRL &= ~(0xFF << 24);
+    // Set to 1111 (0xF) per pin: Alternate Function Open-Drain, 50MHz
+    GPIOB_CRL |= (0xFF << 24);
+
+    // 5. Software Reset the I2C Peripheral
+    I2C1_CR1 |= (1 << 15); // Set SWRST
+    for (volatile int i = 0; i < 1000; i++);
+    I2C1_CR1 &= ~(1 << 15); // Clear SWRST
+}
+
 void I2C_Init(I2C_Config *tmp)
 {
 	unsigned long long freq = (tmp->clock)*1000000;
+	I2C_Bus_Recovery();
+
 	SET_BIT(RCC_APB2ENR, 3);
 	SET_BITS(RCC_APB1ENR, 21);
 	DISABLE_I2C1;

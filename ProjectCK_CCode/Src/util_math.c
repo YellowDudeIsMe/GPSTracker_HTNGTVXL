@@ -52,7 +52,7 @@ float atan2_deg(float y, float x)
     return angle_deg;
 }
 
-inline float abs(float x) {
+float abs(float x) {
     return (x < 0.0f) ? -x : x;
 }
 
@@ -71,6 +71,6 @@ float sin(float x) {
     return x * (1.0f - x2 * (0.166666666f - x2 * 0.008333333f));
 }
 
-inline float cos(float x) {
+float cos(float x) {
     return sin(x + HALF_PI);
 }
