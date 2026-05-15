@@ -31,7 +31,7 @@ int main(void) {
     UART_Init(&uart2); // UART2 (PA2, PA3)  - Đấu vào mạch chuyển đổi USB-TTL để cắm lên máy tính
 
     // Chờ 2-3 giây để module SIM khởi động xong phần cứng sau khi cấp nguồn
-    Delay_ms(3000);
+    Delay_ms(15000);
 
     // In log bắt đầu lên Hercules (máy tính)
     char *start_msg = "\r\n========== HE THONG KHOI DONG ==========\r\n";

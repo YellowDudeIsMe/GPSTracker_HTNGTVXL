@@ -39,14 +39,14 @@ char* my_sprintf(char *buffer, unsigned int sizebuf, char *format)
 	return buffer;
 }
 UART_Config uart1 = {
-    .baseAddress = USART1_BASE,
+    .baseAddress = USART2_BASE,
     .flags = UART_DEFAULT,
     .stopBit = UART_1_0_STOP_BIT,
     .baudrate = 115200
 };
 
 UART_Config uart2 = {
-    .baseAddress = USART2_BASE,
+    .baseAddress = USART3_BASE,
     .flags = UART_DEFAULT,
     .stopBit = UART_1_0_STOP_BIT,
     .baudrate = 115200
@@ -190,7 +190,7 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		// =========================================================
 	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
 	clear_mem(buf,50);
-	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, str_len(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\0');
