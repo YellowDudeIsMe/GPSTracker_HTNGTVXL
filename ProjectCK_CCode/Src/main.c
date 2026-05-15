@@ -27,7 +27,9 @@
 #include "mcu_uart.h"
 #include "drv_gps.h"
 #include "cstring_helper.h"
+#include "stm32f103c8t6_spi.h"
 
+// IMU
 I2C_Config myI2C;
 IMU_DataStruct myIMUData;
 
@@ -37,7 +39,9 @@ extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
 
+unsigned char hasCollision;
 
+// GPS
 GPS_DataStruct myGPSData;
 GPS_DataStruct tmpGPSData;
 UART_Config myUART;
@@ -49,10 +53,23 @@ extern GPS_NMEASentence sentenceArr[2];
 extern unsigned char NMEABufferArr[2][128];
 extern char bufferLen;
 
-void USART1_IRQHandler(void) {
-	// Assume only receiving data buffer
-	// Assume we only work with USART1
+// SMS
+unsigned char SMSData[512];
+extern UART_Config uart2;
 
+// SD
+SPI_config mySPI;
+const long int SDsector = 0x00;
+
+// Other vars
+unsigned char hasCollision = 0;
+long int time_lastUpdate = 0;
+
+unsigned char SMS_GPS_Message[512];
+unsigned char SD_GPS_Record[512];
+unsigned char latitudeStr[12], longitudeStr[12];
+
+void USART1_IRQHandler(void) {
 	if (GET_BIT(USART_SR(USART1_BASE), 7) == 1) {
 		UART_IT_Config *my = UART_IT_Tx;
 
@@ -114,6 +131,12 @@ int main(void)
     myUART.stopBit = UART_1_0_STOP_BIT;
     myUART.baudrate = 9600;
 
+    UART_Init(&uart2);
+    SIM_Init();
+
+    SPI1_Init(&mySPI);
+    SD_Init();
+
     I2C_Init(&myI2C);
     IMU_Init(&myIMUData, &myI2C);
     SysTick_Init();
@@ -123,22 +146,39 @@ int main(void)
     GPS_Init(&myUART);
 
 	while (1) {
-//		unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
 
+		// COPY GPS DATA
 		myGPSData = tmpGPSData;
+
+		// UPDATE IMU DATA - IMU HAS COLLISION OR NOT
+		IMU_ReceiveIMUData(&myIMUData, &myI2C);
+		if (IMU_HasCollision(&myIMUData)) {
+			hasCollision = 1;
+		}
+
+		// 10 SECONDS SINCE LAST UPDATE - SD CARD & SMS
+		if (SysTick_current_ms - time_lastUpdate >= 10000) {
+			unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
+
+			strset(SMS_GPS_Message, '\0', 512);
+			strset(SD_GPS_Record, '\0', 512);
+			strset(latitudeStr, '\0', 12);
+			strset(longitudeStr, '\0', 12);
+
+			// ---------------- SD Card --------------------------
+			// 1. Craft the record
+//			strcat(SD_GPS_Record, "");
+//			strcat;
+//			strcat(strcat(strcat(strcat(strcat(SD_GPS_Record, "lat:"), latitudeStr), ",\"lon\":"), longitudeStr), "}\r\n");
+//			SD_WriteSingleBlock()
+		}
+
+		// BUZZER CODE
+
+
 		IMU_ReceiveIMUData(&myIMUData, &myI2C);
 
-		// create a JSON string
-//		strset(JSONstr, '\0', 64);
-//		strset(latitudeStr, '\0', 12);
-//		strset(longitudeStr, '\0', 12);
-//
-//		float2str(myGPSData.space.latitude, myGPSData.space.latitude >= 100.0 ? 6U : 7U, latitudeStr);
-//		float2str(myGPSData.space.longitude, myGPSData.space.longitude >= 100.0 ? 6U : 7U, longitudeStr);
-//
-//		strcat(strcat(strcat(strcat(strcat(JSONstr, "{\"name\":\"STM32\",\"lat\":"), latitudeStr), ",\"lon\":"), longitudeStr), "}\r\n");
-//
-//		UART_Transmit_Buffer(&myUART, JSONstr, 64, '\n');
+
 
 	}
 }

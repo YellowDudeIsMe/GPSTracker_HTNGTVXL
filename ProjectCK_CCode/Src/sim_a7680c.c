@@ -32,7 +32,7 @@ char clear_mem(char *buffer, unsigned int size)
 char* my_sprintf(char *buffer, unsigned int sizebuf, char *format)
 {
 	clear_mem(buffer, sizebuf);
-	for(unsigned int i = 0; i < str_len(format); i++)
+	for(unsigned int i = 0; i < strlen(format); i++)
 	{
 		buffer[i] = format[i];
 	}
@@ -62,7 +62,7 @@ unsigned char SIM_Init(void)
 	do
 	{
 		clear_mem(buf, 50);
-		UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
+		UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\n');
 		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 1000);
 
 		//Delay_ms(1000);
@@ -72,11 +72,11 @@ unsigned char SIM_Init(void)
 do{
 	clear_mem(buf, 50);
 	my_sprintf(cmd,my_sizeof(cmd), "ATE1\r\n");
-	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd),'\n');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	//Delay_ms(1000);
 }while(!strstr(buf, "OK"));
-UART_Transmit_Buffer(&uart2, (unsigned char *)buf, str_len(buf), '\0'); // In nguyên văn mảng buf
+UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 //my_sprintf(cmd, 50, "AT+IPR=9600\r\n");
 //	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd), '\n');
@@ -85,7 +85,7 @@ UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 	my_sprintf(cmd,my_sizeof(cmd), "AT+CFUN=1\r\n");
 	do {
 			clear_mem(buf, 50);
-			UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, str_len(cmd),'\n');
+			UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd),'\n');
 
 			// Lệnh này tốn nhiều thời gian, set timeout cao lên một chút
 			UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 10000);
@@ -95,12 +95,12 @@ UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 						Delay_ms(1000);
 					}
 		} while(!strstr(buf, "OK")); // Chờ đến khi nào module hết "bận" và trả về OK
-	UART_Transmit_Buffer(&uart2, (unsigned char *)buf, str_len(buf), '\0'); // In nguyên văn mảng buf
+	UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 
 		// 4. Nếu vượt qua được 3 vòng lặp trên nghĩa là thành công 100%
 		my_sprintf(msg, my_sizeof(msg), "Connect Success!!!\r\n");
-		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, str_len(msg),'\n');
+		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
 return 0;
 }
 

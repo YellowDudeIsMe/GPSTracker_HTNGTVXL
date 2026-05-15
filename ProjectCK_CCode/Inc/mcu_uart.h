@@ -48,5 +48,8 @@ unsigned char UART_Receive_Byte(UART_Config *tmp);
 
 void UART_Transmit_Buffer(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator);
 unsigned char* UART_Receive_Buffer(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator);
-void UART_Print_String(UART_Config *tmp, char *str) ;
+void UART_Print_String(UART_Config *tmp, char *str);
+void UART_Transmit_Buffer_IT(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator);
+void UART_Receive_Buffer_IT(UART_Config *tmp, unsigned char *buffer, unsigned int len, unsigned char endIndicator);
+
 #endif /* MCU_UART_H_ */
