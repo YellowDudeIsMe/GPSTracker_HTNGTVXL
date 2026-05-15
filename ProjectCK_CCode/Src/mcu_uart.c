@@ -208,6 +208,7 @@ void UART_Print_String(UART_Config *tmp, char *str) {
         UART_Transmit_Byte(tmp, (unsigned char)*str);
         str++;
     }
+}
 
 void UART_Transmit_Buffer_IT(UART_Config *tmp, unsigned char *data, unsigned int len, unsigned char endIndicator) {
 	// Remember to write the corresponding handler
