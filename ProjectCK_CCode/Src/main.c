@@ -57,11 +57,12 @@ extern char bufferLen;
 
 // SMS
 unsigned char SMSData[512];
+extern UART_Config uart1;
 extern UART_Config uart2;
 
 // SD
 SPI_config mySPI;
-const long int SDsector = 0x00;
+long int SDsector = 32930;
 
 // Other vars
 unsigned char hasCollision = 0;
@@ -71,6 +72,19 @@ unsigned char SMS_GPS_Message[512];
 unsigned char SD_GPS_Record[512];
 unsigned char latitudeStr[12], longitudeStr[12];
 unsigned char* phone = "+84934906182";
+
+unsigned int current_sector = 5;
+unsigned int sector_txt = 67200;
+// 2. Mảng bắt buộc 512 byte để gửi qua CMD24
+unsigned char tx_buffer[512];
+char read_buffer[512];
+char write_buffer[512];
+char uint2str_buffer[512];
+unsigned char success = 2;
+unsigned char ok = 1;
+unsigned char init_status = 1 ;
+unsigned char read =  1;
+unsigned char result;
 
 void USART1_IRQHandler(void) {
 	if (GET_BIT(USART_SR(USART1_BASE), 7) == 1) {
@@ -134,13 +148,21 @@ int main(void)
     myUART.stopBit = UART_1_0_STOP_BIT;
     myUART.baudrate = 9600;
 
-    UART_Init(&uart2);
-    SIM_Init();
-    SIM_Check_NetWork();
-    SIM_SMS_Mode();
+    mySPI.mode = 0;        // Mode 0 (CPOL=0, CPHA=0) là chuẩn của thẻ SD
+    mySPI.role = 1;        // Master
+    mySPI.dataframe = 8;   // 8-bit
+    mySPI.baudrate = 256;  // Bắt đầu với tốc độ chậm nhất để Init cho an toàn
 
     SPI1_Init(&mySPI);
     SD_Init();
+
+
+//    UART_Init(&uart1);
+//    UART_Init(&uart2);
+//    SIM_Init();
+//    SIM_Check_NetWork();
+//    SIM_SMS_Mode();
+
 
     I2C_Init(&myI2C);
     IMU_Init(&myIMUData, &myI2C);
@@ -177,26 +199,99 @@ int main(void)
 			// 1. Craft the record
 			strcat(strcat(strcat(strcat(strcat(SD_GPS_Record, "lat:"), latitudeStr), ",lon:"), longitudeStr), "\r\n");
 
-			// 2. Write the record to SD
-			SD_WriteSingleBlock(SDsector, SD_GPS_Record);
+//			// 2. Write the record to SD
+//			SD_WriteSingleBlock(SDsector, SD_GPS_Record);
+
+		    for (unsigned int i = 0; i < 512; i++) {
+		        tx_buffer[i] = 0x20;
+		    }
+		    // 1. CHUẨN BỊ CÂU TEXT (Bắt buộc phải có \r\n ở cuối để xuống dòng)
+		        unsigned int msg_length = strlen(SD_GPS_Record);
+
+		            // 2. ĐỌC FILE PHỤ LÊN (ĐỂ LẤY SECTOR CHÍNH)
+		            read = SDCard_ReadSingleBlock(sector_txt, read_buffer);
+		            if(read == 0) {
+		                for(unsigned int c = 0; c < 512; c++) {
+		                    if(read_buffer[c] < '0' || read_buffer[c] > '9') {read_buffer[c] = '\0'; break;}
+		                }
+		                current_sector = str2uint(read_buffer);
+		            }
+
+		            // =========================================================
+		            // THUẬT TOÁN ĐỌC - SỬA - GHI (READ - MODIFY - WRITE)
+		            // =========================================================
+
+		            // A. Đọc Sector dữ liệu hiện tại lên tx_buffer
+		            SDCard_ReadSingleBlock(current_sector, tx_buffer);
+
+		            // B. Tìm vị trí kết thúc của dữ liệu cũ (Tìm byte 0x00 hoặc 0xFF)
+		            unsigned int end_pos = 0;
+		            while (end_pos < 512 && tx_buffer[end_pos] != 0x00 && tx_buffer[end_pos] != 0xFF) {
+		                end_pos++;
+		            }
+
+		            // C. Kiểm tra xem Sector này còn đủ chỗ nhét câu mới không?
+		            if (end_pos + msg_length < 512) {
+		                // C1. Nếu CÒN CHỖ -> Nối thẳng câu chữ vào đuôi dữ liệu cũ
+		                for (unsigned int i = 0; i < msg_length; i++) {
+		                    tx_buffer[end_pos + i] = SD_GPS_Record[i];
+		                }
+
+		                // Xóa sạch các byte thừa phía sau thành 0x00 (Để Excel không in ra rác)
+		                for (unsigned int i = end_pos + msg_length; i < 512; i++) {
+		                    tx_buffer[i] = 0x00;
+		                }
+
+		                // Ghi đè lại chính Sector đó
+		                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+		                // GHI CHÚ: Lúc này ta KHÔNG TĂNG current_sector++
+		                // vì ta vẫn đang dùng chung Sector cũ!
+
+		            } else {
+		                // C2. Nếu HẾT CHỖ (Sector đã đầy 512 byte) -> Nhảy sang Sector mới
+		                current_sector++;
+
+		                // Tạo mảng mới sạch sẽ tinh tươm
+		                for (unsigned int i = 0; i < 512; i++) tx_buffer[i] = 0x00;
+
+		                // Nhét câu chữ vào đầu mảng mới
+		                for (unsigned int i = 0; i < msg_length; i++) {
+		                    tx_buffer[i] = SD_GPS_Record[i];
+		                }
+
+		                // Bắn xuống Sector mới
+		                result = SD_WriteSingleBlock(current_sector, tx_buffer);
+
+		                // === VÀ BÂY GIỜ MỚI CẦN CẬP NHẬT LẠI FILE PHỤ ===
+		                if (result == 0xE5) {
+		                    for(int i = 0; i < 512; i++) uint2str_buffer[i] = 0x00;
+		                    uint2str(current_sector, uint2str_buffer);
+		                    SD_WriteSingleBlock(sector_txt, (unsigned char*)uint2str_buffer);
+		                }
+		            }
+
+		            // =========================================================
 
 
-			// ---------------- SMS --------------------------
-			// 1. Craft the SMS
-			strcat(strcat(strcat(strcat(strcat(SMS_GPS_Message, "https://www.google.com/maps/@"), latitudeStr), ","), longitudeStr), "\r\n");
+//			// ---------------- SMS --------------------------
+//			// 1. Craft the SMS
+//			strcat(strcat(strcat(strcat(strcat(SMS_GPS_Message, "https://www.google.com/maps/@"), latitudeStr), ","), longitudeStr), "\r\n");
+//
+//			// 2. Send the SMS
+//			unsigned char status = SIM_Send_SMS(phone, "hello!!!");
+//
+//			// 3. Check if collision
+//			if (hasCollision) {
+//				strset(SD_GPS_Record, '\0', 512);
+//				strcpy(SMS_GPS_Message, "CANH BAO VA CHAM!!!!\r\n");
+//
+//				unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
+//
+//				hasCollision = 0;
+//			}
 
-			// 2. Send the SMS
-			unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
-
-			// 3. Check if collision
-			if (hasCollision) {
-				strset(SD_GPS_Record, '\0', 512);
-				strcpy(SMS_GPS_Message, "CANH BAO VA CHAM!!!!\r\n");
-
-				unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
-
-				hasCollision = 0;
-			}
+			time_lastUpdate = SysTick_current_ms;
 		}
 
 		// BUZZER CODE

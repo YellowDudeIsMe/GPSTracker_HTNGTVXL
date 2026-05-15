@@ -72,6 +72,11 @@ unsigned char SD_Init(void) {
 
     // 1. GIAI ĐOẠN ĐÁNH THỨC THẺ (80 XUNG CLOCK MỒI)
     // BẮT BUỘC CS PHẢI ĐANG Ở MỨC HIGH
+    unsigned char dummy_read;
+    dummy_read = SPI1_SR; // Read Status Register
+    dummy_read = SPI1_DR; // Read Data Register
+    (void)dummy_read;     // Prevent compiler warning
+
     CS_HIGH();
     for(int i = 0; i < 10; i++) {
         SPI_Transmit_Receive(0xFF); // 10 byte * 8 bit = 80 xung clock
