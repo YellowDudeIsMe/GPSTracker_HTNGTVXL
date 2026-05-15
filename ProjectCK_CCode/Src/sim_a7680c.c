@@ -39,14 +39,14 @@ char* my_sprintf(char *buffer, unsigned int sizebuf, char *format)
 	return buffer;
 }
 UART_Config uart1 = {
-    .baseAddress = USART3_BASE,
+    .baseAddress = USART2_BASE,
     .flags = UART_DEFAULT,
     .stopBit = UART_1_0_STOP_BIT,
     .baudrate = 115200
 };
 
 UART_Config uart2 = {
-    .baseAddress = USART2_BASE,
+    .baseAddress = USART3_BASE,
     .flags = UART_DEFAULT,
     .stopBit = UART_1_0_STOP_BIT,
     .baudrate = 115200
