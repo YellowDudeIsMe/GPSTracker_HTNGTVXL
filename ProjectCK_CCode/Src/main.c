@@ -70,6 +70,7 @@ long int time_lastUpdate = 0;
 unsigned char SMS_GPS_Message[512];
 unsigned char SD_GPS_Record[512];
 unsigned char latitudeStr[12], longitudeStr[12];
+unsigned char* phone = "+84934906182";
 
 void USART1_IRQHandler(void) {
 	if (GET_BIT(USART_SR(USART1_BASE), 7) == 1) {
@@ -135,6 +136,8 @@ int main(void)
 
     UART_Init(&uart2);
     SIM_Init();
+    SIM_Check_NetWork();
+    SIM_SMS_Mode();
 
     SPI1_Init(&mySPI);
     SD_Init();
@@ -160,19 +163,40 @@ int main(void)
 
 		// 10 SECONDS SINCE LAST UPDATE - SD CARD & SMS
 		if (SysTick_current_ms - time_lastUpdate >= 10000) {
-			unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12];
+			unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12], i;
 
 			strset(SMS_GPS_Message, '\0', 512);
 			strset(SD_GPS_Record, '\0', 512);
 			strset(latitudeStr, '\0', 12);
 			strset(longitudeStr, '\0', 12);
 
+			float2str(myGPSData.space.latitude, myGPSData.space.latitude >= 100.0 ? 6U : 7U, latitudeStr);
+			float2str(myGPSData.space.longitude, myGPSData.space.longitude >= 100.0 ? 6U : 7U, longitudeStr);
+
 			// ---------------- SD Card --------------------------
 			// 1. Craft the record
-//			strcat(SD_GPS_Record, "");
-//			strcat;
-//			strcat(strcat(strcat(strcat(strcat(SD_GPS_Record, "lat:"), latitudeStr), ",\"lon\":"), longitudeStr), "}\r\n");
-//			SD_WriteSingleBlock()
+			strcat(strcat(strcat(strcat(strcat(SD_GPS_Record, "lat:"), latitudeStr), ",lon:"), longitudeStr), "\r\n");
+
+			// 2. Write the record to SD
+			SD_WriteSingleBlock(SDsector, SD_GPS_Record);
+
+
+			// ---------------- SMS --------------------------
+			// 1. Craft the SMS
+			strcat(strcat(strcat(strcat(strcat(SMS_GPS_Message, "https://www.google.com/maps/@"), latitudeStr), ","), longitudeStr), "\r\n");
+
+			// 2. Send the SMS
+			unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
+
+			// 3. Check if collision
+			if (hasCollision) {
+				strset(SD_GPS_Record, '\0', 512);
+				strcpy(SMS_GPS_Message, "CANH BAO VA CHAM!!!!\r\n");
+
+				unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
+
+				hasCollision = 0;
+			}
 		}
 
 		// BUZZER CODE
