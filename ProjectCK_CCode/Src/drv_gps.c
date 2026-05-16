@@ -161,10 +161,10 @@ void GPS_UpdateDataFromNMEAMessage(GPS_NMEASentence* NMEAMessage, unsigned char 
 	unsigned char timeBuffer[2][16], spaceBuffer[7][16], metaBuffer[3][4];
 	GPS_NMEASentence* NMEASentence;
 
-	strset(timeBuffer, '\0', 2 * 16);
-	strset(spaceBuffer, '\0', 7 * 16);
-	strset(metaBuffer, '\0', 3 * 4);
-	strset(GPSData, 0U, sizeof(GPS_DataStruct));
+	strset((unsigned char *)timeBuffer, '\0', 2 * 16);
+	strset((unsigned char *)spaceBuffer, '\0', 7 * 16);
+	strset((unsigned char *)metaBuffer, '\0', 3 * 4);
+	strset((unsigned char *)GPSData, 0U, sizeof(GPS_DataStruct));
 
 	// Looking for GNGGA and GNRMC sentences
 	while (sentenceCnt--) {
