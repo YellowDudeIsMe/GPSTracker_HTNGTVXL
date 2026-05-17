@@ -9,10 +9,7 @@
 #include "mcu_uart.h"
 #include "cstring_helper.h"
 
-#define OK 0x0U
-#define ERROR 0xFFU
-#define STD "0934906182"
-#define my_sizeof(var) (unsigned int)((char *)(&(var) + 1) - (char *)(&(var)))
+
 void Delay_ms(unsigned long ms)
 {
     for (unsigned long i = 0; i < ms * 1600; i++)
@@ -83,6 +80,22 @@ UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 //	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 1000);
 
 	my_sprintf(cmd,my_sizeof(cmd), "AT+CFUN=1\r\n");
+	do {
+			clear_mem(buf, 50);
+			UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd),'\n');
+
+			// Lệnh này tốn nhiều thời gian, set timeout cao lên một chút
+			UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 10000);
+			//Delay_ms(200);
+			// Nếu chưa thấy OK, nghỉ 1 giây thực tế rồi mới gửi lại lệnh
+					if(!strstr(buf, "OK")) {
+						Delay_ms(1000);
+					}
+		} while(!strstr(buf, "OK")); // Chờ đến khi nào module hết "bận" và trả về OK
+	UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
+	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
+
+	my_sprintf(cmd,my_sizeof(cmd), "AT+CNMI=2,2,0,0,0\r\n");
 	do {
 			clear_mem(buf, 50);
 			UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd),'\n');
@@ -190,7 +203,7 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		// =========================================================
 	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
 	clear_mem(buf,50);
-	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, strlen(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\0');
@@ -217,6 +230,8 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 					return OK; // Gửi thành công
 				}
 		else {
+			UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
+
 					return ERROR; // Gửi thất bại
 				}
 			}

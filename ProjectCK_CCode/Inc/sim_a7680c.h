@@ -10,6 +10,10 @@
 #define SIM_A7680C_H_
 #include "mcu_uart.h"
 #include "cstring_helper.h"
+#define OK 0x0U
+#define ERROR 0xFFU
+#define STD "0934906182"
+#define my_sizeof(var) (unsigned int)((char *)(&(var) + 1) - (char *)(&(var)))
 void Delay_ms(unsigned long ms);
 
 char clear_mem(char *buffer, unsigned int size);

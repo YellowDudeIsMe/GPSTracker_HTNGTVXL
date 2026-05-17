@@ -30,7 +30,7 @@
 #include "stm32f103c8t6_spi.h"
 #include "module_sd.h"
 #include "sim_a7680c.h"
-
+#include "buzzer.h"
 // IMU
 I2C_Config myI2C;
 IMU_DataStruct myIMUData;
@@ -86,6 +86,8 @@ unsigned char init_status = 1 ;
 unsigned char read =  1;
 unsigned char result;
 
+
+
 void USART1_IRQHandler(void) {
 	if (GET_BIT(USART_SR(USART1_BASE), 7) == 1) {
 		UART_IT_Config *my = UART_IT_Tx;
@@ -136,10 +138,46 @@ void USART1_IRQHandler(void) {
 		}
 	}
 }
+unsigned char mess[100];
+unsigned char buf[50];
+volatile unsigned char buzzer_state = 0;
+volatile unsigned char sms_printf = 0;
+void USART2_IRQHandler(void)
+{
+	(void)(USART_SR(USART2_BASE));
+	static unsigned char require_inx = 0;
+	if(GET_BIT(USART_SR(USART2_BASE), 5) == 1)
+	{
+		unsigned char c = (unsigned char)USART_DR(USART2_BASE);
+		if(0x00 != c && 0xFF != c)
+		{
+			if(('\r' == c && 0 == require_inx) || ('\n' == c && 0 == require_inx) ) return;
+			mess[require_inx] = c;
 
+
+	if(mess[require_inx] == '\n' || require_inx >= 98)
+		{
+			mess[require_inx+1] = '\0';
+
+			sms_printf = 1;
+			require_inx = 0;
+		}
+
+	else require_inx++;
+		}
+}
+}
+volatile unsigned char *readptr = 0;
+//unsigned long long readOff = 5;
+
+unsigned char status_sms = 5;
 int main(void)
 {
-	myI2C.address = MPU6050_ADDR;
+
+
+	Buzzer_PWM_Init() ;
+
+/*	myI2C.address = MPU6050_ADDR;
     myI2C.clock = 8;
     myI2C.mode = I2C_StandardMode;
 
@@ -154,28 +192,58 @@ int main(void)
     mySPI.baudrate = 256;  // Bắt đầu với tốc độ chậm nhất để Init cho an toàn
 
     SPI1_Init(&mySPI);
-    SD_Init();
+    SD_Init();*/
 
 
-//    UART_Init(&uart1);
-//    UART_Init(&uart2);
-//    SIM_Init();
-//    SIM_Check_NetWork();
-//    SIM_SMS_Mode();
+    UART_Init(&uart1);
+    UART_Init(&uart2);
+  //  CLR_BIT(USART_CR1(USART2_BASE), 5);
+    SIM_Init();
+  //  SIM_Check_NetWork();
+    SIM_SMS_Mode();
+    UART_Interrupt_Config(&uart1);
 
+	status_sms = SIM_Send_SMS(phone, (unsigned char *)"vinamuse");
 
-    I2C_Init(&myI2C);
+	unsigned char data [] = "GUI SMS THANH CONG!!!\r\n";
+	unsigned char dat [] = "GUI SMS THAT BAI!!!\r\n";
+	if(OK == status_sms)
+	{
+		UART_Transmit_Buffer(&uart2, data, strlen(data), '\n');
+	}
+	else
+	{
+		UART_Transmit_Buffer(&uart2, dat, strlen(dat), '\n');
+	}
+/*    I2C_Init(&myI2C);
     IMU_Init(&myIMUData, &myI2C);
     SysTick_Init();
 
     UART_Init(&myUART);
     UART_Interrupt_Config(&myUART);
-    GPS_Init(&myUART);
+    GPS_Init(&myUART);*/
+SET_BITS(USART_CR1(USART2_BASE), 5);
 
-	while (1) {
+	while (1)
+	{
+
+		//BUZZER CODE
+		if(1 == buzzer_state) Play_Tone(NOTE_C5, 1000);
+		else Play_Tone(REST, 1000);
+if(sms_printf == 1)
+{
+	sms_printf = 0;
+
+	if(strstr(mess, (unsigned char *)"bat buzzer")) buzzer_state = 1;
+	else if(strstr(mess, (unsigned char *)"tat buzzer")) buzzer_state = 0;
+
+	UART_Transmit_Buffer(&uart2, (unsigned char*)"\r\n[SMS RECEIVED]: ", 18, '\0');
+	UART_Print_String(&uart2, mess);
+}
+
 
 		// COPY GPS DATA
-		myGPSData = tmpGPSData;
+		/*myGPSData = tmpGPSData;
 
 		// UPDATE IMU DATA - IMU HAS COLLISION OR NOT
 		IMU_ReceiveIMUData(&myIMUData, &myI2C);
@@ -219,7 +287,7 @@ int main(void)
 
 		            // =========================================================
 		            // THUẬT TOÁN ĐỌC - SỬA - GHI (READ - MODIFY - WRITE)
-		            // =========================================================
+		          	  // =========================================================
 
 		            // A. Đọc Sector dữ liệu hiện tại lên tx_buffer
 		            SDCard_ReadSingleBlock(current_sector, tx_buffer);
@@ -300,6 +368,6 @@ int main(void)
 		IMU_ReceiveIMUData(&myIMUData, &myI2C);
 
 
-
+*/
 	}
 }

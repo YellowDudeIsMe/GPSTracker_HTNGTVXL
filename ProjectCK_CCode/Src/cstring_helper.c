@@ -54,7 +54,7 @@ unsigned char* strcat(unsigned char* des, const unsigned char* src) {
 	return des;
 }
 
-unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
+/*unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 	unsigned long i = 0, j;
 	if (substr[0] == '\0') return str;
 	while (str[i] != '\0') {
@@ -63,9 +63,41 @@ unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 		if (substr[j] == '\0') return str + i;
 		i++;
 	}
-	return str;
-}
+	return 0;
+}*/
+unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
+    const unsigned char *h;
+    const unsigned char *n;
 
+    // 1. Nếu chuỗi cần tìm là chuỗi rỗng, mặc định trả về chuỗi gốc
+    if (*substr == '\0') {
+        return (unsigned char*)str;
+    }
+
+    // 2. Duyệt qua từng ký tự của chuỗi gốc (mảng mess)
+    for (; *str != '\0'; ++str) {
+
+        // 3. Nếu ký tự đầu tiên khớp, bắt đầu soi các ký tự tiếp theo
+        if (*str == *substr) {
+            h = str;
+            n = substr;
+
+            // Chạy vòng lặp so sánh chừng nào còn giống nhau và chưa hết chuỗi
+            while (*h != '\0' && *n != '\0' && *h == *n) {
+                ++h;
+                ++n;
+            }
+
+            // 4. Nếu con trỏ 'n' đã chạy đến cõi '\0' -> Tức là khớp 100%
+            if (*n == '\0') {
+                return (unsigned char*)str; // Trả về con trỏ tại vị trí bắt đầu khớp
+            }
+        }
+    }
+
+    // 5. CHỖ CHÍ MẠNG: Quét hết mảng mà không thấy -> BẮT BUỘC TRẢ VỀ 0 (NULL)
+    return 0;
+}
 int strcmp(const unsigned char* str1, const unsigned char* str2) {
 	while (*str1 == *str2 && *str1) str1++, str2++;
 	return *str1 - *str2;

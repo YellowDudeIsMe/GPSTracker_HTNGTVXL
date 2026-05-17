@@ -10,6 +10,7 @@
 
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
+extern volatile unsigned char sms_printf ;
 
 // Dinh nghia tan so cac not nhac cho quang 8 (Hz)
 #define NOTE_C4  262 // Do
@@ -19,12 +20,13 @@
 #define NOTE_G4  392 // Son
 #define NOTE_A4  440 // La
 #define NOTE_B4  494 // Si
-#define NOTE_C5  523 // Do (cao)
+#define NOTE_C5  2000 // Do (cao)
 #define REST     0   // Not lang (tat tieng)
 
 // Ham delay ms
-void Delay_ms(unsigned long ms) {
+void Buzz_Delay_ms(unsigned long ms) {
     for (unsigned long i = 0; i < ms * 1000; i++) {
+    	if(sms_printf == 1) return;
         asm("nop");
     }
 }
@@ -54,7 +56,7 @@ void Play_Tone(unsigned long freq_hz, unsigned long duration_ms) {
         TIM_ARR(TIM2_BASE) = arr_val - 1;
         TIM_CCR2(TIM2_BASE) = arr_val / 2;
     }
-    Delay_ms(duration_ms);
+    Buzz_Delay_ms(duration_ms);
 }
 void Run_Buzzer(unsigned char state)
 {
@@ -71,15 +73,16 @@ void Run_Buzzer(unsigned char state)
 
     int numNotes = sizeof(melody) / sizeof(melody[0]);
     while(state == 1)
-    { for (int i = 0; i < numNotes; i++) {
-        Play_Tone(melody[i], noteDurations[i]);
+    {
+        Play_Tone(melody[7], noteDurations[7]);
+    	if(sms_printf == 1) return;
 
         // Ngat am ngan giua cac not de nghe ro tung tieng bac thang
         Play_Tone(REST, 50);
-    }
+
 
     // Nghi 2 giay roi danh lai tu dau
-    Play_Tone(REST, 2000);
+    //Play_Tone(REST, 2000);
     }
 }
 
