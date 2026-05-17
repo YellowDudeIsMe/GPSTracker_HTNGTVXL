@@ -10,7 +10,7 @@
 
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
-
+extern volatile unsigned char sms_printf;
 // Dinh nghia tan so cac not nhac cho quang 8 (Hz)
 #define NOTE_C4  262 // Do
 #define NOTE_D4  294 // Re
@@ -23,8 +23,9 @@
 #define REST     0   // Not lang (tat tieng)
 
 // Ham delay ms
-void Delay_ms(unsigned long ms) {
+void Buzzer_Delay_ms(unsigned long ms) {
     for (unsigned long i = 0; i < ms * 1000; i++) {
+    	if(1 == sms_printf) return;
         asm("nop");
     }
 }
@@ -54,7 +55,7 @@ void Play_Tone(unsigned long freq_hz, unsigned long duration_ms) {
         TIM_ARR(TIM2_BASE) = arr_val - 1;
         TIM_CCR2(TIM2_BASE) = arr_val / 2;
     }
-    Delay_ms(duration_ms);
+    Buzzer_Delay_ms(duration_ms);
 }
 void Run_Buzzer(unsigned char state)
 {
