@@ -338,7 +338,7 @@ int main(void)
 			if(strstr(mess, (unsigned char *)"bat buzzer")) buzzer_state = 1;
 			else if(strstr(mess, (unsigned char *)"tat buzzer")) buzzer_state = 0;
 
-			UART_Transmit_Buffer(&uart2, (unsigned char*)"\r\n[SMS RECEIVED]: ", 18, '\0');
+			UART_Transmit_Buffer(&uart2, (unsigned char*)"\r\nSMS RECEIVED: ", 18, '\0');
 			UART_Print_String(&uart2, mess);
 		}
 
