@@ -193,7 +193,7 @@ int main(void)
     UART_Init(&uart1);
     UART_Init(&uart2);
     SIM_Init();
-    SIM_Check_NetWork();
+    //SIM_Check_NetWork();
     SIM_SMS_Mode();
 
 
@@ -204,6 +204,8 @@ int main(void)
     UART_Init(&myUART);
     UART_Interrupt_Config(&myUART);
     GPS_Init(&myUART);
+    UART_Interrupt_Config(&uart1);
+
     SET_BITS(USART_CR1(USART2_BASE), 5);
 	while (1) {
 
@@ -305,27 +307,25 @@ int main(void)
 		            }
 
 		            // =========================================================
+					// ---------------- SMS --------------------------
+					// 1. Craft the SMS
+					strcat(strcat(strcat(strcat(strcat(SMS_GPS_Message, "https://www.google.com/maps/?q="), latitudeStr), ","), longitudeStr), "\r\n");
 
+					// 2. Send the SMS
+					unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
 
-//			// ---------------- SMS --------------------------
-//			// 1. Craft the SMS
-//			strcat(strcat(strcat(strcat(strcat(SMS_GPS_Message, "https://www.google.com/maps/@"), latitudeStr), ","), longitudeStr), "\r\n");
-//
-//			// 2. Send the SMS
-//			unsigned char status = SIM_Send_SMS(phone, "hello!!!");
-//
-//			// 3. Check if collision
-//			if (hasCollision) {
-//				strset(SD_GPS_Record, '\0', 512);
-//				strcpy(SMS_GPS_Message, "CANH BAO VA CHAM!!!!\r\n");
-//
-//				unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
-//
-//				hasCollision = 0;
-//			}
+					// 3. Check if collision
+					if (hasCollision) {
+						strset(SD_GPS_Record, '\0', 512);
+						strcpy(SMS_GPS_Message, "CANH BAO VA CHAM!!!!\r\n");
 
-			time_lastUpdate = SysTick_current_ms;
-		}
+						unsigned char status = SIM_Send_SMS(phone, SMS_GPS_Message);
+
+						hasCollision = 0;
+					}
+
+					time_lastUpdate = SysTick_current_ms;
+				}
 
 		// BUZZER CODE
 		//BUZZER CODE
@@ -335,8 +335,8 @@ int main(void)
 		{
 			sms_printf = 0;
 
-			if(strstr(mess, (unsigned char *)"bat buzzer")) buzzer_state = 1;
-			else if(strstr(mess, (unsigned char *)"tat buzzer")) buzzer_state = 0;
+			if(strstr2(mess, (unsigned char *)"bat buzzer")) buzzer_state = 1;
+			else if(strstr2(mess, (unsigned char *)"tat buzzer")) buzzer_state = 0;
 
 			UART_Transmit_Buffer(&uart2, (unsigned char*)"\r\nSMS RECEIVED: ", 18, '\0');
 			UART_Print_String(&uart2, mess);
@@ -347,4 +347,9 @@ int main(void)
 
 
 	}
+
+
+
+
+
 }

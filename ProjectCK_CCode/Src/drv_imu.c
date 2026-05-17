@@ -61,7 +61,7 @@ char IMU_HasCollision(IMU_DataStruct* imu) {
 
     float acc = ax_b * ax_b + ay_b * ay_b + az_b * az_b;
 
-    return acc >= 36.0f;
+    return acc >= 4.0f;
 }
 
 void IMU_UpdateKinematics(IMU_DataStruct* imu) {

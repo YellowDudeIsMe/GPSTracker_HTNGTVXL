@@ -66,7 +66,7 @@ unsigned char SIM_Init(void)
 		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 1000);
 
 		//Delay_ms(1000);
-	}while(!strstr(buf,"OK"));
+	}while(!strstr2(buf,"OK"));
 	UART_Print_String(&uart2, buf); // In nguyên văn mảng buf
 	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 do{
@@ -75,7 +75,7 @@ do{
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd),'\n');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	//Delay_ms(1000);
-}while(!strstr(buf, "OK"));
+}while(!strstr2(buf, "OK"));
 UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 //my_sprintf(cmd, 50, "AT+IPR=9600\r\n");
@@ -91,10 +91,10 @@ UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 			UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 50, 10000);
 			//Delay_ms(200);
 			// Nếu chưa thấy OK, nghỉ 1 giây thực tế rồi mới gửi lại lệnh
-					if(!strstr(buf, "OK")) {
+					if(!strstr2(buf, "OK")) {
 						Delay_ms(1000);
 					}
-		} while(!strstr(buf, "OK")); // Chờ đến khi nào module hết "bận" và trả về OK
+		} while(!strstr2(buf, "OK")); // Chờ đến khi nào module hết "bận" và trả về OK
 	UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 
@@ -116,7 +116,7 @@ unsigned char SIM_Check_NetWork(void)
 	Delay_ms(5000);
 	UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 	UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
-	if(strstr(buf, "READY"))
+	if(strstr2(buf, "READY"))
 	{
 		my_sprintf(msg, my_sizeof(msg),"SIM READY!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
@@ -140,7 +140,7 @@ unsigned char SIM_Check_NetWork(void)
 		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 		Delay_ms(2000);
 
-	}while(!strstr(buf, "0,1"));
+	}while(!strstr2(buf, "0,1"));
 	clear_mem(buf, 50);
 	return 0;
 
@@ -154,7 +154,7 @@ unsigned char SIM_SMS_Mode(void)
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\n');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(2000);
-	if(strstr(buf, "OK"))
+	if(strstr2(buf, "OK"))
 	{
 		my_sprintf(msg,my_sizeof(msg), "SIM IN TEXT MODE!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
@@ -164,7 +164,7 @@ unsigned char SIM_SMS_Mode(void)
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\n');
 	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 500);
 	Delay_ms(2000);
-	if(strstr(buf, "OK"))
+	if(strstr2(buf, "OK"))
 	{
 		my_sprintf(msg,my_sizeof(msg), "GSM!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
@@ -190,7 +190,7 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		// =========================================================
 	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
 	clear_mem(buf,50);
-	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CSGM=\"", 9, '\0');
+	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, strlen(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\0');
@@ -205,7 +205,7 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
 		UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 		// ---------------------------------------------------------
-	if(strstr(buf, ">"))
+	if(strstr2(buf, ">"))
 	{
 		my_sprintf(msg,my_sizeof(msg), "KET NOI TOI SDT THANH CONG!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
@@ -213,7 +213,7 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 		UART_Transmit_Byte(&uart1, 0x1A); //GỬI MÃ CHỐT 0x1A BẮT BUỘC
 		clear_mem(buf, 50);
 		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 20000);
-		if(strstr(buf, "OK")) {
+		if(strstr2(buf, "OK")) {
 					return OK; // Gửi thành công
 				}
 		else {

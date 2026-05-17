@@ -65,6 +65,17 @@ unsigned char* strstr(const unsigned char* str, const unsigned char* substr) {
 	}
 	return str;
 }
+unsigned char* strstr2(const unsigned char* str, const unsigned char* substr) {
+	unsigned long i = 0, j;
+	if (substr[0] == '\0') return 0;
+	while (str[i] != '\0') {
+		j = 0;
+		while (str[i + j] == substr[j] && substr[j] != '\0') j++;
+		if (substr[j] == '\0') return str + i;
+		i++;
+	}
+	return 0;
+}
 
 int strcmp(const unsigned char* str1, const unsigned char* str2) {
 	while (*str1 == *str2 && *str1) str1++, str2++;
