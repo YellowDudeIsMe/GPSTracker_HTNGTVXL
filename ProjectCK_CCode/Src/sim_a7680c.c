@@ -8,11 +8,25 @@
 #include "sim_a7680c.h"
 #include "mcu_uart.h"
 #include "cstring_helper.h"
+#include "drv_imu.h"
 
 #define OK 0x0U
 #define ERROR 0xFFU
 #define STD "0934906182"
 #define my_sizeof(var) (unsigned int)((char *)(&(var) + 1) - (char *)(&(var)))
+
+extern I2C_Config myI2C;
+extern IMU_DataStruct myIMUData;
+
+extern unsigned char raw_data[14];
+extern short acc_x, acc_y, acc_z;
+extern short gyro_x, gyro_y, gyro_z;
+extern float angle_x, angle_y, angle_z;
+extern float start_ms, end_ms, dt;
+extern acc;
+
+extern unsigned char hasCollision;
+
 void Delay_ms(unsigned long ms)
 {
     for (unsigned long i = 0; i < ms * 1600; i++)
@@ -189,12 +203,18 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, strlen(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
-	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\0');
+//	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\0');
 	//UART_Receive_SIM_Buffer_IT(&uart1, (unsigned char *)buf, 30, 'k');
 	start_ms = SysTick_current_ms;
 	while(SysTick_current_ms - start_ms < 5000)
 	{
 		if(strstr2(buff_sensms, (unsigned char*)">")) break;
+		else {
+			IMU_ReceiveIMUData(&myIMUData, &myI2C);
+			if (IMU_HasCollision(&myIMUData)) {
+				hasCollision = 1;
+			}
+		}
 	}
 
 		my_sprintf(msg, my_sizeof(msg), "\r\nSIM TRA LOI LENH CMGS: \r\n");
@@ -227,6 +247,10 @@ unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 				                UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 						return ERROR; // Gửi thất bại
 					}
+			IMU_ReceiveIMUData(&myIMUData, &myI2C);
+			if (IMU_HasCollision(&myIMUData)) {
+				hasCollision = 1;
+			}
 		}
 		return ERROR; // Gửi thất bại
 		}

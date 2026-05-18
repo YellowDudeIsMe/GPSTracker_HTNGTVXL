@@ -32,16 +32,17 @@
 #include "sim_a7680c.h"
 #include "buzzer.h"
 // IMU
-I2C_Config myI2C;
-IMU_DataStruct myIMUData;
+extern I2C_Config myI2C;
+extern IMU_DataStruct myIMUData;
 
 extern unsigned char raw_data[14];
 extern short acc_x, acc_y, acc_z;
 extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
+extern acc;
 
-unsigned char hasCollision;
+extern unsigned char hasCollision;
 
 // GPS
 GPS_DataStruct myGPSData;
@@ -65,7 +66,6 @@ SPI_config mySPI;
 long int SDsector = 32930;
 
 // Other vars
-unsigned char hasCollision = 0;
 long int time_lastUpdate = 0;
 
 unsigned char SMS_GPS_Message[512];
@@ -212,9 +212,9 @@ volatile unsigned char *readptr = 0;
 unsigned char status_sms = 5;
 int main(void)
 {
-	myI2C.address = MPU6050_ADDR;
-    myI2C.clock = 8;
-    myI2C.mode = I2C_StandardMode;
+//	myI2C.address = MPU6050_ADDR;
+//    myI2C.clock = 8;
+//    myI2C.mode = I2C_StandardMode;
 
     myUART.baseAddress = USART1_BASE;
     myUART.flags = UART_DEFAULT;
@@ -260,7 +260,7 @@ int main(void)
 		}
 
 		// 10 SECONDS SINCE LAST UPDATE - SD CARD & SMS
-		if (SysTick_current_ms - time_lastUpdate >= 10000) {
+		if (SysTick_current_ms - time_lastUpdate >= 30000) {
 			unsigned char JSONstr[40], latitudeStr[12], longitudeStr[12], i;
 
 			strset(SMS_GPS_Message, '\0', 512);

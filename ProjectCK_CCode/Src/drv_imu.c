@@ -7,11 +7,22 @@
 
 #include "drv_imu.h"
 
+I2C_Config myI2C = {
+	.address = MPU6050_ADDR,
+	.clock = 8,
+	.mode = I2C_StandardMode
+};
+
+IMU_DataStruct myIMUData;
+
+unsigned char hasCollision = 0;
+
 unsigned char raw_data[14];
 short acc_x, acc_y, acc_z;
 short gyro_x, gyro_y, gyro_z;
 float angle_x = 0.0f, angle_y = 0.0f, angle_z = 0.0f;
 float start_ms, end_ms, dt;
+float acc;
 
 void IMU_Init(IMU_DataStruct* IMUData, I2C_Config* myI2C)
 {
@@ -59,8 +70,9 @@ char IMU_HasCollision(IMU_DataStruct* imu) {
     float ay_b = ((float)acc_y / 8192.0f);
     float az_b = ((float)acc_z / 8192.0f);
 
-    float acc = ax_b * ax_b + ay_b * ay_b + az_b * az_b;
+    acc = ax_b * ax_b + ay_b * ay_b + az_b * az_b;
 
+    if (acc >= 4.0f) hasCollision = 1;
     return acc >= 4.0f;
 }
 

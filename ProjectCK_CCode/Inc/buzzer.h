@@ -11,6 +11,19 @@
 #include "stm32f103c8t6_registers.h"
 #include "stm32f103c8t6_macros.h"
 extern volatile unsigned char sms_printf;
+
+extern I2C_Config myI2C;
+extern IMU_DataStruct myIMUData;
+
+extern unsigned char raw_data[14];
+extern short acc_x, acc_y, acc_z;
+extern short gyro_x, gyro_y, gyro_z;
+extern float angle_x, angle_y, angle_z;
+extern float start_ms, end_ms, dt;
+extern acc;
+
+extern unsigned char hasCollision;
+
 // Dinh nghia tan so cac not nhac cho quang 8 (Hz)
 #define NOTE_C4  262 // Do
 #define NOTE_D4  294 // Re
@@ -24,9 +37,14 @@ extern volatile unsigned char sms_printf;
 
 // Ham delay ms
 void Buzzer_Delay_ms(unsigned long ms) {
-    for (unsigned long i = 0; i < ms * 1000; i++) {
+    for (unsigned long i = 0; i < ms * 66; i++) {
     	if(1 == sms_printf) return;
         asm("nop");
+
+		IMU_ReceiveIMUData(&myIMUData, &myI2C);
+		if (IMU_HasCollision(&myIMUData)) {
+			hasCollision = 1;
+		}
     }
 }
 
