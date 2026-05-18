@@ -40,7 +40,7 @@ extern short acc_x, acc_y, acc_z;
 extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
-extern acc;
+extern float acc;
 
 extern unsigned char hasCollision;
 
@@ -74,7 +74,7 @@ unsigned char latitudeStr[12], longitudeStr[12];
 unsigned char* phone = "+84934906182";
 
 unsigned int current_sector = 5;
-unsigned int sector_txt = 67200;
+unsigned int sector_txt = 32896;
 // 2. Mảng bắt buộc 512 byte để gửi qua CMD24
 unsigned char tx_buffer[512];
 char read_buffer[512];
@@ -216,7 +216,8 @@ int main(void)
 //    myI2C.clock = 8;
 //    myI2C.mode = I2C_StandardMode;
 
-    myUART.baseAddress = USART1_BASE;
+
+	myUART.baseAddress = USART1_BASE;
     myUART.flags = UART_DEFAULT;
     myUART.stopBit = UART_1_0_STOP_BIT;
     myUART.baudrate = 9600;

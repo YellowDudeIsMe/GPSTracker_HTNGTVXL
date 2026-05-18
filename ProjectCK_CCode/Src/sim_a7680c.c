@@ -23,7 +23,7 @@ extern short acc_x, acc_y, acc_z;
 extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
-extern acc;
+extern float acc;
 
 extern unsigned char hasCollision;
 

@@ -20,7 +20,7 @@ extern short acc_x, acc_y, acc_z;
 extern short gyro_x, gyro_y, gyro_z;
 extern float angle_x, angle_y, angle_z;
 extern float start_ms, end_ms, dt;
-extern acc;
+extern float acc;
 
 extern unsigned char hasCollision;
 
@@ -37,7 +37,7 @@ extern unsigned char hasCollision;
 
 // Ham delay ms
 void Buzzer_Delay_ms(unsigned long ms) {
-    for (unsigned long i = 0; i < ms * 66; i++) {
+    for (unsigned long i = 0; i < ms * 25; i++) {
     	if(1 == sms_printf) return;
         asm("nop");
 
