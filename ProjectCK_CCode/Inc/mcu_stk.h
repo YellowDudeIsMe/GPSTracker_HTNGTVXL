@@ -15,5 +15,5 @@ extern volatile long int SysTick_current_ms;
 
 void SysTick_Init(void);
 void SysTick_Handler(void);
-
+void Sys_Delay(long int ms);
 #endif /* MCU_STK_H_ */

@@ -241,6 +241,8 @@ void UART_Receive_Buffer_IT(UART_Config *tmp, unsigned char *buffer, unsigned in
 	char i;
 
 	for (i = 0; i < 3; i++) {
+
+
 		if (baseAddress == baseAddressArr[i]) {
 			UART_IT_Rx[i].data = buffer;
 			UART_IT_Rx[i].len = len;

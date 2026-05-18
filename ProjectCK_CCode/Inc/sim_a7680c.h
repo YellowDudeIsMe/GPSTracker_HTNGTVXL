@@ -10,6 +10,7 @@
 #define SIM_A7680C_H_
 #include "mcu_uart.h"
 #include "cstring_helper.h"
+#include "mcu_stk.h"
 void Delay_ms(unsigned long ms);
 
 char clear_mem(char *buffer, unsigned int size);

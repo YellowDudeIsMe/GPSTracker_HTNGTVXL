@@ -137,9 +137,14 @@ void USART1_IRQHandler(void) {
 	}
 }
 unsigned char mess[100];
-unsigned char buf[50];
+unsigned char ring_buff[100];
 volatile unsigned char buzzer_state = 0;
 volatile unsigned char sms_printf = 0;
+extern unsigned char buff_sensms[100] ;
+const char SMSbegin[] = "CMT";
+unsigned char SMScmpIndex, isSMS = 0;
+unsigned char nextIsSMS = 0;
+
 void USART2_IRQHandler(void)
 {
 	(void)(USART_SR(USART2_BASE));
@@ -147,22 +152,58 @@ void USART2_IRQHandler(void)
 	if(GET_BIT(USART_SR(USART2_BASE), 5) == 1)
 	{
 		unsigned char c = (unsigned char)USART_DR(USART2_BASE);
+
 		if(0x00 != c && 0xFF != c)
 		{
 			if(('\r' == c && 0 == require_inx) || ('\n' == c && 0 == require_inx) ) return;
-			mess[require_inx] = c;
-
-
-	if(mess[require_inx] == '\n' || require_inx >= 98)
+			ring_buff[require_inx] = c;
+		if(c == '>')
 		{
-			mess[require_inx+1] = '\0';
-
-			sms_printf = 1;
+			buff_sensms[0] = '>';
+			buff_sensms[1] = '\0';
 			require_inx = 0;
+			return;
 		}
 
-	else require_inx++;
+	if(ring_buff[require_inx] == '\n' || require_inx >= 98)
+		{
+			ring_buff[require_inx+1] = '\0';
+if(isSMS)
+{
+			nextIsSMS = 1;
+			require_inx = 0;
+}
+else if(nextIsSMS == 1)
+{
+	unsigned char i = 0;
+	while(ring_buff[i] != '\0')
+	{
+		mess[i] = ring_buff[i];
+		i++;
+	}
+	mess[i] =  '\0';
+	sms_printf = 1;
+	nextIsSMS = 0;
+}
+else
+{ unsigned int i = 0;
+	while(ring_buff[i] != '\0')
+	{
+		buff_sensms[i] = ring_buff[i];
+		i++;
+	}
+	buff_sensms[i] = '\0';
+}
+SMScmpIndex = 0; isSMS = 0; require_inx = 0;
 		}
+
+	else
+		{
+		if(ring_buff[require_inx] ==  SMSbegin[SMScmpIndex]) SMScmpIndex++;
+		else SMScmpIndex = 0;
+		if(SMScmpIndex == 3) isSMS = 1;
+		require_inx++;
+		}}
 }
 }
 volatile unsigned char *readptr = 0;
@@ -344,12 +385,5 @@ int main(void)
 
 		IMU_ReceiveIMUData(&myIMUData, &myI2C);
 
-
-
 	}
-
-
-
-
-
 }

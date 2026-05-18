@@ -26,3 +26,12 @@ void SysTick_Init(void) {
 void SysTick_Handler(void) {
 	SysTick_current_ms++;
 }
+
+void Sys_Delay(long int ms)
+{
+	long int start_ms = SysTick_current_ms;
+	while(SysTick_current_ms - start_ms < ms)
+	{
+		asm("nop");
+	}
+}

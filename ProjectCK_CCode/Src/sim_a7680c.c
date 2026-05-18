@@ -172,60 +172,71 @@ unsigned char SIM_SMS_Mode(void)
 	}
 	return 0;
 }
+unsigned char buff_sensms[100] = {0};
 unsigned char SIM_Send_SMS(unsigned char *phone, unsigned char *text)
 {
 	unsigned char cmd[50] = {0};
 	unsigned char msg[50] = {0};
 	unsigned char buf[50] = {0};
-	//UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
-	//UART_Transmit_Buffer(&uart1, phone, strlen(phone), '\0');
-	//UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
-	// =========================================================
-		// VŨ KHÍ TỐI THƯỢNG: XẢ RÁC VÀ XÓA CỜ LỖI PHẦN CỨNG (ORE/FE)
-		// Ép đọc SR và DR để phần cứng STM32 "mở cửa" nhận dữ liệu trở lại
+	long int start_ms;
+
 		volatile char dummy;
 		dummy = READ_FIELD(USART_SR(uart1.baseAddress), 0, 7);
 		dummy = READ_FIELD(USART_DR(uart1.baseAddress), 0, 7);
 		(void)dummy;
-		// =========================================================
-	//my_sprintf(cmd, my_sizeof(cmd),"AT+CMGS=\"+84934906182\"\r\n");
+
 	clear_mem(buf,50);
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"AT+CMGS=\"", 9, '\0');
 	UART_Transmit_Buffer(&uart1, phone, strlen(phone), '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)"\"\r\n", 3, '\0');
 	UART_Transmit_Buffer(&uart1, (unsigned char *)cmd, strlen(cmd), '\0');
-	UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 5000);
+	//UART_Receive_SIM_Buffer_IT(&uart1, (unsigned char *)buf, 30, 'k');
+	start_ms = SysTick_current_ms;
+	while(SysTick_current_ms - start_ms < 5000)
+	{
+		if(strstr2(buff_sensms, (unsigned char*)">")) break;
+	}
 
-
-	// ---------------------------------------------------------
-		// ĐÂY LÀ BƯỚC X-RAY QUAN TRỌNG NHẤT: In thẳng ra màn hình
-		// ---------------------------------------------------------
 		my_sprintf(msg, my_sizeof(msg), "\r\nSIM TRA LOI LENH CMGS: \r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg), '\0');
-		UART_Transmit_Buffer(&uart2, (unsigned char *)buf, strlen(buf), '\0'); // In nguyên văn mảng buf
+		UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
+		UART_Transmit_Buffer(&uart2, (unsigned char *)buff_sensms, strlen(buff_sensms), '\0'); // In nguyên văn mảng buf
 		UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
 		// ---------------------------------------------------------
-	if(strstr2(buf, ">"))
+	if(strstr2(buff_sensms, (unsigned char*)">"))
 	{
 		my_sprintf(msg,my_sizeof(msg), "KET NOI TOI SDT THANH CONG!\r\n");
 		UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
+		clear_mem((char*)buff_sensms, 100);
 		UART_Transmit_Buffer(&uart1, text, strlen(text), '\0');
 		UART_Transmit_Byte(&uart1, 0x1A); //GỬI MÃ CHỐT 0x1A BẮT BUỘC
-		clear_mem(buf, 50);
-		UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 20000);
-		if(strstr2(buf, "OK")) {
-					return OK; // Gửi thành công
-				}
-		else {
-					return ERROR; // Gửi thất bại
-				}
-			}
-			else
-			{
+
+		//UART_Receive_SIM_Buffer(&uart1, (unsigned char *)buf, 30, 20000);
+		start_ms = SysTick_current_ms;
+		while(SysTick_current_ms - start_ms < 20000)
+		{
+			if(strstr2(buff_sensms, "OK")) {
+						return OK; // Gửi thành công
+					}
+			if(strstr2(buff_sensms, "ERROR")) {
+				my_sprintf((char*)msg, my_sizeof(msg), "GUI SMS THAT BAI (LOI NHA MANG)!!!\r\n");
+				                UART_Transmit_Buffer(&uart2, msg, strlen((char*)msg),'\n');
+
+				                // In nguyên văn câu chửi (Ví dụ: +CMS ERROR...) để dễ bắt bệnh
+				                UART_Transmit_Buffer(&uart2, buff_sensms, strlen((char*)buff_sensms), '\0');
+				                UART_Transmit_Buffer(&uart2, (unsigned char *)"\r\n", 2, '\0');
+						return ERROR; // Gửi thất bại
+					}
+		}
+		return ERROR; // Gửi thất bại
+		}
+	else
+		{
 				my_sprintf(msg,my_sizeof(msg), "KET NOI TOI SDT THAT BAI!\r\n");
 				UART_Transmit_Buffer(&uart2, (unsigned char *)msg, strlen(msg),'\n');
 				return ERROR; // Không thấy dấu >
-			}
+		}
 
 	return OK;
 }
+
